@@ -74,7 +74,7 @@
      inkscape:pageshadow="2"
      inkscape:zoom="0.7"
      inkscape:cx="94.541275"
-     inkscape:cy="720.23527"
+     inkscape:cy="720.94956"
      inkscape:document-units="px"
      inkscape:current-layer="layer1"
      showgrid="false"
@@ -105,67 +105,79 @@
      inkscape:groupmode="layer"
      id="layer1">
     <g
-       id="g4237">
+       id="g4253"
+       inkscape:export-xdpi="132.86"
+       inkscape:export-ydpi="132.86">
       <g
-         id="g4222">
-        <circle
-           r="74.754898"
-           cy="271.29681"
-           cx="351.42859"
-           id="circle4172"
-           style="fill:#b40000;fill-opacity:1" />
-        <circle
-           style="fill:#ff0000;fill-opacity:1"
-           id="path4136"
-           cx="351.42859"
-           cy="271.29681"
-           r="70.714287" />
-        <path
-           style="fill:url(#radialGradient4155);fill-opacity:1"
-           d="m 350.02001,213.93945 a 55.949662,55.949662 0 0 0 -55.94774,55.94999 55.949662,55.949662 0 0 0 11.97863,34.57847 68.1134,68.1134 0 0 1 -2.07396,-16.40247 68.1134,68.1134 0 0 1 68.11332,-68.1133 68.1134,68.1134 0 0 1 3.37351,0.16911 55.949662,55.949662 0 0 0 -25.44376,-6.1818 z"
-           id="circle4144"
-           inkscape:connector-curvature="0" />
+         id="g4237">
+        <g
+           id="g4222">
+          <circle
+             style="fill:#b40000;fill-opacity:1"
+             id="circle4172"
+             cx="351.42859"
+             cy="271.29681"
+             r="74.754898" />
+          <circle
+             r="70.714287"
+             cy="271.29681"
+             cx="351.42859"
+             id="path4136"
+             style="fill:#ff0000;fill-opacity:1" />
+          <path
+             inkscape:connector-curvature="0"
+             id="circle4144"
+             d="m 350.02001,213.93945 a 55.949662,55.949662 0 0 0 -55.94774,55.94999 55.949662,55.949662 0 0 0 11.97863,34.57847 68.1134,68.1134 0 0 1 -2.07396,-16.40247 68.1134,68.1134 0 0 1 68.11332,-68.1133 68.1134,68.1134 0 0 1 3.37351,0.16911 55.949662,55.949662 0 0 0 -25.44376,-6.1818 z"
+             style="fill:url(#radialGradient4155);fill-opacity:1" />
+        </g>
+        <g
+           id="g4227">
+          <circle
+             r="74.754898"
+             cy="419.34277"
+             cx="265.95419"
+             id="circle4180"
+             style="fill:#00b400;fill-opacity:1" />
+          <circle
+             style="fill:#00ff00;fill-opacity:1"
+             id="circle4138"
+             cx="265.95419"
+             cy="419.34277"
+             r="70.714287" />
+          <path
+             style="fill:url(#radialGradient4186);fill-opacity:1"
+             d="m 264.54561,361.98541 a 55.949662,55.949662 0 0 0 -55.94774,55.94999 55.949662,55.949662 0 0 0 11.97863,34.57847 68.1134,68.1134 0 0 1 -2.07396,-16.40247 68.1134,68.1134 0 0 1 68.11332,-68.1133 68.1134,68.1134 0 0 1 3.37351,0.16911 55.949662,55.949662 0 0 0 -25.44376,-6.1818 z"
+             id="path4182"
+             inkscape:connector-curvature="0" />
+        </g>
+        <g
+           id="g4232">
+          <circle
+             style="fill:#0000b4;fill-opacity:1"
+             id="circle4190"
+             cx="436.90295"
+             cy="419.34277"
+             r="74.754898" />
+          <circle
+             r="70.714287"
+             cy="419.34277"
+             cx="436.90295"
+             id="circle4140"
+             style="fill:#0000ff;fill-opacity:1" />
+          <path
+             inkscape:connector-curvature="0"
+             id="path4192"
+             d="m 435.49437,361.98541 a 55.949662,55.949662 0 0 0 -55.94773,55.94999 55.949662,55.949662 0 0 0 11.97862,34.57847 68.1134,68.1134 0 0 1 -2.07395,-16.40247 68.1134,68.1134 0 0 1 68.11331,-68.1133 68.1134,68.1134 0 0 1 3.37351,0.16911 55.949662,55.949662 0 0 0 -25.44376,-6.1818 z"
+             style="fill:url(#radialGradient4194);fill-opacity:1" />
+        </g>
       </g>
-      <g
-         id="g4227">
-        <circle
-           style="fill:#00b400;fill-opacity:1"
-           id="circle4180"
-           cx="265.95419"
-           cy="419.34277"
-           r="74.754898" />
-        <circle
-           r="70.714287"
-           cy="419.34277"
-           cx="265.95419"
-           id="circle4138"
-           style="fill:#00ff00;fill-opacity:1" />
-        <path
-           inkscape:connector-curvature="0"
-           id="path4182"
-           d="m 264.54561,361.98541 a 55.949662,55.949662 0 0 0 -55.94774,55.94999 55.949662,55.949662 0 0 0 11.97863,34.57847 68.1134,68.1134 0 0 1 -2.07396,-16.40247 68.1134,68.1134 0 0 1 68.11332,-68.1133 68.1134,68.1134 0 0 1 3.37351,0.16911 55.949662,55.949662 0 0 0 -25.44376,-6.1818 z"
-           style="fill:url(#radialGradient4186);fill-opacity:1" />
-      </g>
-      <g
-         id="g4232">
-        <circle
-           r="74.754898"
-           cy="419.34277"
-           cx="436.90295"
-           id="circle4190"
-           style="fill:#0000b4;fill-opacity:1" />
-        <circle
-           style="fill:#0000ff;fill-opacity:1"
-           id="circle4140"
-           cx="436.90295"
-           cy="419.34277"
-           r="70.714287" />
-        <path
-           style="fill:url(#radialGradient4194);fill-opacity:1"
-           d="m 435.49437,361.98541 a 55.949662,55.949662 0 0 0 -55.94773,55.94999 55.949662,55.949662 0 0 0 11.97862,34.57847 68.1134,68.1134 0 0 1 -2.07395,-16.40247 68.1134,68.1134 0 0 1 68.11331,-68.1133 68.1134,68.1134 0 0 1 3.37351,0.16911 55.949662,55.949662 0 0 0 -25.44376,-6.1818 z"
-           id="path4192"
-           inkscape:connector-curvature="0" />
-      </g>
+      <rect
+         y="175.97151"
+         x="182.08029"
+         height="338.69656"
+         width="338.69656"
+         id="rect4251"
+         style="fill:none;fill-opacity:1;stroke:none;stroke-width:0.87486196" />
     </g>
   </g>
 </svg>
