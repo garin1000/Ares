@@ -73,6 +73,19 @@ namespace Ares.Tests.CommonGUI
         }
 
         [TestMethod]
+        public void BrokenBitmap_BlackNoThrow()
+        {
+            // an exception in OnPaint would make WinForms draw a red cross until restart
+            Bitmap broken = Solid(10, 10, Color.Red);
+            broken.Dispose();
+
+            using (Bitmap canvas = Render(new LoadedImage(broken, ImageFitMode.Fit, 80), NoOverlays()))
+            {
+                AssertColor(Color.Black, canvas, 50, 25);
+            }
+        }
+
+        [TestMethod]
         public void NoBackground_Black()
         {
             using (Bitmap canvas = Render(null, NoOverlays()))

@@ -21,6 +21,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Windows.Forms;
 
 namespace Ares.CommonGUI
 {
@@ -35,6 +36,15 @@ namespace Ares.CommonGUI
             DeviceName = deviceName;
             Bounds = bounds;
             IsPrimary = isPrimary;
+        }
+
+        /// <summary>The screens attached now.</summary>
+        public static IList<ScreenCandidate> ReadAttached()
+        {
+            List<ScreenCandidate> screens = new List<ScreenCandidate>();
+            foreach (Screen screen in Screen.AllScreens)
+                screens.Add(new ScreenCandidate(screen.DeviceName, screen.Bounds, screen.Primary));
+            return screens;
         }
 
         public String DeviceName { get; private set; }
@@ -66,6 +76,30 @@ namespace Ares.CommonGUI
                     return IsSelectable(screen, excludedDeviceName) ? screen : null;
             }
             return null;
+        }
+
+        /// <summary>
+        /// The size images are decoded for: the largest screen (per axis) that
+        /// may show them, so the primary screen doesn't count unless it's the
+        /// only one.
+        /// </summary>
+        public static Size DecodeLimit(IList<ScreenCandidate> screens)
+        {
+            Size largest = Size.Empty;
+            Size largestPrimary = Size.Empty;
+            foreach (ScreenCandidate screen in screens)
+            {
+                if (screen.IsPrimary)
+                    largestPrimary = Larger(largestPrimary, screen.Bounds.Size);
+                else
+                    largest = Larger(largest, screen.Bounds.Size);
+            }
+            return largest.IsEmpty ? largestPrimary : largest;
+        }
+
+        private static Size Larger(Size size, Size otherSize)
+        {
+            return new Size(Math.Max(size.Width, otherSize.Width), Math.Max(size.Height, otherSize.Height));
         }
 
         private static bool SameDevice(String deviceName, String otherDeviceName)

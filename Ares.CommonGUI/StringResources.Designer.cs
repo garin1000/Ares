@@ -194,5 +194,14 @@ namespace Ares.CommonGUI {
                 return ResourceManager.GetString("ImageFileUnreadable", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Image display error: {0}.
+        /// </summary>
+        internal static string ImageDisplayError {
+            get {
+                return ResourceManager.GetString("ImageDisplayError", resourceCulture);
+            }
+        }
     }
 }

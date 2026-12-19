@@ -225,13 +225,17 @@ namespace Ares.Tests.CommonGUI
             Assert.IsFalse(IsDisposed(m_Loader.BitmapFor("a.jpg")));
         }
 
+        /// <summary>Guard (wiring; the rule itself is tested in ScreenSelectionTests).</summary>
         [TestMethod]
-        public void DecodeLimit_IsSizeOfTheViewsScreen()
+        public void DecodeLimit_FromAttachedScreens()
         {
+            // the view may still be on another screen than the one it will show on
+            m_View.Size = new Size(1, 1);
+
             ShowBackground("a.jpg");
 
             Assert.IsTrue(PumpUntil(() => ViewShows("a.jpg")));
-            Assert.AreEqual(Screen.FromControl(m_View).Bounds.Size, m_Loader.LastMaximumSize);
+            Assert.AreEqual(ScreenSelection.DecodeLimit(ScreenCandidate.ReadAttached()), m_Loader.LastMaximumSize);
         }
 
         private ImageCompositionSnapshot PullSnapshot()

@@ -63,6 +63,10 @@
     <Compile Include="ImageDisplayFanOut.cs" />
     <Compile Include="ImageLayout.cs" />
     <Compile Include="ImageLoader.cs" />
+    <Compile Include="ImageScreenForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="ImageScreenHost.cs" />
     <Compile Include="ImagesSettingsPage.cs" />
     <Compile Include="KeyChecks.cs" />
     <Compile Include="PathLabel.cs">

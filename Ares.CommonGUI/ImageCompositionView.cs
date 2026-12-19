@@ -23,6 +23,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Ares.Data;
 
@@ -81,7 +82,36 @@ namespace Ares.CommonGUI
             Render(e.Graphics, ClientSize, Background, Overlays);
         }
 
+        /// <summary>
+        /// Never throws for broken images: an exception in OnPaint would make
+        /// WinForms draw a red cross instead of the images until restart.
+        /// </summary>
         public static void Render(Graphics graphics, Size size, LoadedImage background, IList<LoadedImage> overlays)
+        {
+            try
+            {
+                RenderImages(graphics, size, background, overlays);
+            }
+            catch (ArgumentException)
+            {
+                graphics.Clear(Color.Black);
+            }
+            catch (ExternalException)
+            {
+                graphics.Clear(Color.Black);
+            }
+            catch (InvalidOperationException)
+            {
+                graphics.Clear(Color.Black);
+            }
+            catch (OutOfMemoryException)
+            {
+                // GDI+ reports many errors this way
+                graphics.Clear(Color.Black);
+            }
+        }
+
+        private static void RenderImages(Graphics graphics, Size size, LoadedImage background, IList<LoadedImage> overlays)
         {
             graphics.Clear(Color.Black);
             graphics.InterpolationMode = InterpolationMode.HighQualityBicubic;

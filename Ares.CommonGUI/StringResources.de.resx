@@ -162,4 +162,7 @@
   <data name="ImageFileUnreadable" xml:space="preserve">
     <value>Bilddatei kann nicht gelesen werden: {0}</value>
   </data>
+  <data name="ImageDisplayError" xml:space="preserve">
+    <value>Fehler in der Bildanzeige: {0}</value>
+  </data>
 </root>

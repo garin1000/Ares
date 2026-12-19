@@ -41,6 +41,28 @@ namespace Ares.Tests.CommonGUI
         private static readonly IList<ScreenCandidate> Screens = new List<ScreenCandidate> { Primary, Second };
 
         [TestMethod]
+        public void DecodeLimit_IgnoresPrimary()
+        {
+            ScreenCandidate primary4K = new ScreenCandidate(PrimaryName, new Rectangle(0, 0, 3840, 2160), true);
+
+            Assert.AreEqual(new Size(1280, 1024), ScreenSelection.DecodeLimit(new List<ScreenCandidate> { primary4K, Second }));
+        }
+
+        [TestMethod]
+        public void DecodeLimit_LargestPerAxisOfTheOthers()
+        {
+            ScreenCandidate portrait = new ScreenCandidate(@"\\.\DISPLAY3", new Rectangle(3200, 0, 1080, 1920), false);
+
+            Assert.AreEqual(new Size(1280, 1920), ScreenSelection.DecodeLimit(new List<ScreenCandidate> { Primary, Second, portrait }));
+        }
+
+        [TestMethod]
+        public void DecodeLimit_OnlyPrimary_PrimarySize()
+        {
+            Assert.AreEqual(new Size(1920, 1080), ScreenSelection.DecodeLimit(new List<ScreenCandidate> { Primary }));
+        }
+
+        [TestMethod]
         public void Primary_NotSelectable()
         {
             Assert.IsFalse(ScreenSelection.IsSelectable(Primary, null));

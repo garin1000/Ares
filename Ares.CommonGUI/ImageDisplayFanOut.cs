@@ -227,19 +227,14 @@ namespace Ares.CommonGUI
         }
 
         /// <summary>
-        /// The decode limit. The screen, not the view's current size: a view
-        /// that isn't laid out yet or is minimized would give tiny or unlimited
-        /// images, and they stay cached for as long as they are shown.
+        /// The decode limit comes from the screens, not from the view's current
+        /// size or screen: a view that isn't laid out yet, is minimized or still
+        /// waits on the primary screen would give unsuitable sizes, and the
+        /// images stay cached for as long as they are shown.
         /// </summary>
-        private Size LargestScreenSize()
+        private static Size LargestScreenSize()
         {
-            Size largest = Size.Empty;
-            foreach (ImageCompositionView view in m_Views)
-            {
-                Size screen = Screen.FromControl(view).Bounds.Size;
-                largest = new Size(Math.Max(largest.Width, screen.Width), Math.Max(largest.Height, screen.Height));
-            }
-            return largest;
+            return ScreenSelection.DecodeLimit(ScreenCandidate.ReadAttached());
         }
 
         private static IEnumerable<ImageItem> ItemsOf(ImageCompositionSnapshot snapshot)
