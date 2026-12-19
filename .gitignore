@@ -13,3 +13,4 @@ Ares.AudioSource.Test/Resources/sound.mp3
 /packages
 /.vs/Ares/v15/Server/sqlite3
 /.vs
+/tmp/

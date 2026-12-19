@@ -494,6 +494,15 @@ namespace Ares.Editor {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Files can&apos;t be moved between the music and the sounds directory: their tags and their use in projects would be lost. Copy them instead. ähnelt.
+        /// </summary>
+        internal static string MoveAcrossLibraries {
+            get {
+                return ResourceManager.GetString("MoveAcrossLibraries", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Moving ... ähnelt.
         /// </summary>
         internal static string Moving {
