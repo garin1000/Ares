@@ -66,14 +66,27 @@ namespace Ares.Tests.CommonGUI
         }
 
         [TestMethod]
-        public void Large_Downscaled_KeepsAspect()
+        public void Large_DownscaledUntilItStillCoversMaximumSize_KeepsAspect()
         {
-            string path = SaveImage("large.png", 400, 200, ImageFormat.Png, Color.Red);
+            // a Fill background must cover the screen, so it must not get smaller than that
+            string path = SaveImage("large.png", 800, 200, ImageFormat.Png, Color.Red);
             string error;
 
             using (Bitmap loaded = ImageLoader.Load(path, new Size(100, 100), out error))
             {
-                Assert.AreEqual(new Size(100, 50), loaded.Size);
+                Assert.AreEqual(new Size(400, 100), loaded.Size);
+            }
+        }
+
+        [TestMethod]
+        public void Wide_CoveringMaximumHeightOnly_NotScaled()
+        {
+            string path = SaveImage("wide.png", 400, 100, ImageFormat.Png, Color.Red);
+            string error;
+
+            using (Bitmap loaded = ImageLoader.Load(path, new Size(100, 100), out error))
+            {
+                Assert.AreEqual(new Size(400, 100), loaded.Size);
             }
         }
 
@@ -164,6 +177,53 @@ namespace Ares.Tests.CommonGUI
                 Assert.IsTrue(IsReddish(loaded.GetPixel(10, 3)), "the red left edge must be at the top");
                 Assert.IsFalse(IsReddish(loaded.GetPixel(10, 36)));
             }
+        }
+
+        /// <summary>Guard: transpose, the top left corner stays at the top left.</summary>
+        [TestMethod]
+        public void ExifTransposed_Upright()
+        {
+            string path = SaveWithRedTopLeftCorner("transposed.jpg", 5);
+            string error;
+
+            using (Bitmap loaded = ImageLoader.Load(path, NoLimit, out error))
+            {
+                Assert.AreEqual(new Size(32, 48), loaded.Size);
+                Assert.IsTrue(IsReddish(loaded.GetPixel(8, 8)), "red corner must be at the top left");
+                Assert.IsFalse(IsReddish(loaded.GetPixel(24, 40)));
+            }
+        }
+
+        /// <summary>Guard: transverse, the top left corner goes to the bottom right.</summary>
+        [TestMethod]
+        public void ExifTransversed_Upright()
+        {
+            string path = SaveWithRedTopLeftCorner("transversed.jpg", 7);
+            string error;
+
+            using (Bitmap loaded = ImageLoader.Load(path, NoLimit, out error))
+            {
+                Assert.AreEqual(new Size(32, 48), loaded.Size);
+                Assert.IsTrue(IsReddish(loaded.GetPixel(24, 40)), "red corner must be at the bottom right");
+                Assert.IsFalse(IsReddish(loaded.GetPixel(8, 8)));
+            }
+        }
+
+        /// <summary>48x32 JPEG, white with a red 16x16 corner (aligned to the JPEG blocks).</summary>
+        private string SaveWithRedTopLeftCorner(string name, short orientation)
+        {
+            string path = Path.Combine(m_Dir, name);
+            using (Bitmap bitmap = new Bitmap(48, 32))
+            {
+                using (Graphics graphics = Graphics.FromImage(bitmap))
+                {
+                    graphics.Clear(Color.White);
+                    graphics.FillRectangle(Brushes.Red, 0, 0, 16, 16);
+                }
+                bitmap.SetPropertyItem(CreateOrientation(orientation));
+                bitmap.Save(path, ImageFormat.Jpeg);
+            }
+            return path;
         }
 
         private string SaveImage(string name, int width, int height, ImageFormat format, Color color)

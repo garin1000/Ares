@@ -31,14 +31,15 @@ namespace Ares.CommonGUI
     /// Loads image files for the image screen. The file is read into memory
     /// first, so it is never kept locked. Photos are turned upright by their
     /// EXIF orientation; images larger than the maximum size are scaled down
-    /// (never up). Unreadable files give null and an error message instead of
-    /// an exception. Can be called on any thread.
+    /// (never up) as far as they still cover it. Unreadable files give null
+    /// and an error message instead of an exception. Can be called on any
+    /// thread.
     /// </summary>
     public static class ImageLoader
     {
         private const int ExifOrientationId = 0x0112;
 
-        /// <param name="maximumSize">Size to fit into; Size.Empty for no limit.</param>
+        /// <param name="maximumSize">Size the result must still cover; Size.Empty for no limit.</param>
         public static Bitmap Load(String filePath, Size maximumSize, out String errorMessage)
         {
             errorMessage = null;
@@ -161,9 +162,10 @@ namespace Ares.CommonGUI
         {
             if (maximumSize.Width <= 0 || maximumSize.Height <= 0)
                 return imageSize;
-            if (imageSize.Width <= maximumSize.Width && imageSize.Height <= maximumSize.Height)
+            // the result still covers the maximum size, so a Fill background isn't enlarged again
+            double scale = Math.Max((double)maximumSize.Width / imageSize.Width, (double)maximumSize.Height / imageSize.Height);
+            if (scale >= 1.0)
                 return imageSize;
-            double scale = Math.Min((double)maximumSize.Width / imageSize.Width, (double)maximumSize.Height / imageSize.Height);
             return new Size(Math.Max(1, (int)Math.Round(imageSize.Width * scale)), Math.Max(1, (int)Math.Round(imageSize.Height * scale)));
         }
     }
