@@ -47,6 +47,7 @@
     <Compile Include="Action.cs" />
     <Compile Include="Actions.cs" />
     <Compile Include="EffectActions.cs" />
+    <Compile Include="ImageActions.cs" />
     <Compile Include="ElementActions.cs" />
     <Compile Include="ElementChanges.cs" />
     <Compile Include="ElementEditorActions.cs" />
