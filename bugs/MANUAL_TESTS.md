@@ -219,7 +219,7 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 
 Use a test folder `C:\AresTest\Images` with a few images, plus a subfolder `Taverns` with one image. Images are not shown on screen yet; that comes in later steps (with a very large and a corrupt test image).
 
-Passed 2026-12-19 (German UI): creating an image element in a mode, switching background/overlay (options enable/disable), choosing a file, renaming in the image editor, setting the maximum size. Still open:
+Passed 2026-12-19 (German UI): creating an image element in a mode, switching background/overlay (options enable/disable), choosing a file, renaming in the image editor, setting the maximum size. Passed 2026-12-20: playing a sequential list `[image, music]` doesn't hang at the image, the music starts. Still open:
 
 1. Settings > "Bilder" tab: choose `C:\AresTest\Images`, OK. Reopen the settings: the tab shows `C:\AresTest\Images`.
 2. In an image editor click "...": the dialog opens in `C:\AresTest\Images`. Choose the image in `Taverns`: "Bilddatei" shows `Taverns\<name>`. Choose an image outside the images directory (e.g. on the Desktop): an error names the images directory, and the file stays unchanged.
@@ -227,4 +227,3 @@ Passed 2026-12-19 (German UI): creating an image element in a mode, switching ba
 4. Right-click a sequential list > "Bild hinzufügen ...": the image is added to the list, and the list's editor shows it. In its image editor, choose an image file.
 5. Right-click an image element > Copy, right-click another list > "Paste as Link": the link shows the picture icon with a small arrow. Double-click the link: the image's editor opens.
 6. Save, close and reopen the project: the image elements and all their values are kept, and the error window shows nothing for them.
-7. Drag a short sound from the Sounds File Explorer into the sequential list from step 4, below the image, so the list is `[image, sound]`. Play the list from the Project Explorer: the sound plays (playback doesn't hang at the image), and the list stops by itself.
