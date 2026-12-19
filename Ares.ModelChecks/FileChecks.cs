@@ -150,6 +150,11 @@ namespace Ares.ModelInfo
             // don't need to follow the link: will be checked through its normal 'element path'
         }
 
+        public void VisitImageEffect(IImageEffect imageEffect)
+        {
+            // image files are checked separately
+        }
+
         public void VisitMusicByTags(IMusicByTags musicByTags)
         {
             // don't need to check, files are determined dynamically

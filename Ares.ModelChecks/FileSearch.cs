@@ -161,6 +161,11 @@ namespace Ares.ModelInfo
             }
         }
 
+        public void VisitImageEffect(IImageEffect imageEffect)
+        {
+            // images are not sound files
+        }
+
         public void VisitMusicByTags(IMusicByTags musicByTags)
         {
             if (m_CurrentModeElement != null)

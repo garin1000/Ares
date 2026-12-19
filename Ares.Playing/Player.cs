@@ -240,6 +240,7 @@ namespace Ares.Playing
         }
 
         public virtual void VisitMusicByTags(IMusicByTags musicByTags) { }
+        public virtual void VisitImageEffect(IImageEffect imageEffect) { }
 
         public abstract bool StopMusic(int crossFadeMusicTime);
         public abstract bool StopSounds(int fadeTime);

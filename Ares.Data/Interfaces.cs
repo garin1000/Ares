@@ -72,6 +72,10 @@ namespace Ares.Data
         /// Visits a music by tags element.
         /// </summary>
         void VisitMusicByTags(IMusicByTags musicByTags);
+        /// <summary>
+        /// Visits an image effect.
+        /// </summary>
+        void VisitImageEffect(IImageEffect imageEffect);
     }
 
     /// <summary>
