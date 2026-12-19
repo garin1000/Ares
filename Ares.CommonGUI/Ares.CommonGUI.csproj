@@ -57,6 +57,10 @@
     <Compile Include="InvokableForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="ImageCompositionView.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="ImageDisplayFanOut.cs" />
     <Compile Include="ImageLayout.cs" />
     <Compile Include="ImageLoader.cs" />
     <Compile Include="ImagesSettingsPage.cs" />
@@ -93,6 +97,11 @@
     <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj">
       <Project>{50EA19EE-5337-499C-8B7B-1B22EA9E24A6}</Project>
       <Name>Ares.ModelInfo</Name>
+      <Private>False</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\Ares.Playing\Ares.Playing.csproj">
+      <Project>{6C55F933-0F49-489C-AFF4-E0E0A8581E42}</Project>
+      <Name>Ares.Playing</Name>
       <Private>False</Private>
     </ProjectReference>
     <ProjectReference Include="..\Ares.Settings\Ares.Settings.csproj">

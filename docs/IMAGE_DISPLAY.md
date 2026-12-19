@@ -54,6 +54,7 @@ The Player shows images on a second monitor as an additional effect during a ses
 - One drawing control renders a composition at any size. It is used for the full-screen window and for the mirrors. It lives in a shared assembly used by Player and Editor (`Ares.CommonGUI`).
 - `Ares.Playing` stays free of WinForms: playback calls an interface, the GUI implements it. Playback threads marshal to the UI thread.
 - Robustness (a Player crash interrupts a game): decode images off the UI thread, catch corrupt or unsupported files and log them, dispose replaced bitmaps.
+- Decoding: large images are scaled down to the size of the display screen, but only as far as they still cover it, so a Fill background is never enlarged again. An image already being decoded is not decoded a second time when the composition changes meanwhile.
 
 ## Player
 
