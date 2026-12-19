@@ -249,6 +249,24 @@ namespace Ares.Playing
         /// Sets a volume.
         /// </summary>
         void SetVolume(VolumeTarget target, Int32 value);
+
+        /// <summary>
+        /// Sets the base directory for image files.
+        /// </summary>
+        void SetImagePath(String path);
+    }
+
+    /// <summary>
+    /// Shows the image composition, e.g. on a second screen.
+    /// </summary>
+    public interface IImageDisplay
+    {
+        /// <summary>
+        /// The composition has changed. May be called on any thread. Must return
+        /// quickly and must not call into the player; fetch the new state later
+        /// with PlayingModule.GetImageComposition.
+        /// </summary>
+        void CompositionChanged();
     }
 
     /// <summary>

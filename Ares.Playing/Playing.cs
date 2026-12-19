@@ -373,6 +373,22 @@ namespace Ares.Playing
             sPlayer.ElementCallbacks = callbacks;
         }
 
+        /// <summary>
+        /// Sets the display which shows the images; null for none.
+        /// </summary>
+        public static void SetImageDisplay(IImageDisplay display)
+        {
+            sPlayer.Images.SetDisplay(display);
+        }
+
+        /// <summary>
+        /// What the image screen shows now. Thread-safe.
+        /// </summary>
+        public static ImageCompositionSnapshot GetImageComposition()
+        {
+            return sPlayer.Images.GetSnapshot();
+        }
+
         internal static Player ThePlayer
         {
             get { return sPlayer; }

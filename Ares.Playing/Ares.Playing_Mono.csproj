@@ -45,6 +45,7 @@
     <Compile Include="FilePlayer.cs" />
     <Compile Include="Interfaces.cs" />
     <Compile Include="ImageComposition.cs" />
+    <Compile Include="ImagePlayer.cs" />
     <Compile Include="Player.cs" />
     <Compile Include="Playing.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

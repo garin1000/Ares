@@ -83,6 +83,7 @@
     <Compile Include="MacroPlayer.cs" />
     <Compile Include="MusicPlayer.cs" />
     <Compile Include="ImageComposition.cs" />
+    <Compile Include="ImagePlayer.cs" />
     <Compile Include="Player.cs" />
     <Compile Include="Playing.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

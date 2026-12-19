@@ -85,6 +85,11 @@ namespace Ares.Playing
             return handle;
         }
 
+        public void ShowImage(IImageEffect imageEffect)
+        {
+            PlayingModule.ThePlayer.Images.ShowBackground(imageEffect, this);
+        }
+
         public bool Stopped
         {
             get

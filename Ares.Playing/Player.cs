@@ -202,6 +202,7 @@ namespace Ares.Playing
     {
         int PlayFile(IFileElement fileElement, int fadeInTime, Action<bool> afterPlayed, bool loop);
         int PlayWebRadio(IWebRadioElement webRadioElement, int fadeInTime, Action<bool> afterPlayed);
+        void ShowImage(IImageEffect imageEffect);
 
         bool Stopped { get; }
 
@@ -431,6 +432,11 @@ namespace Ares.Playing
             return Client.PlayWebRadio(element, fadeInTime, afterPlayed);
         }
 
+        public void ShowImage(IImageEffect imageEffect)
+        {
+            Client.ShowImage(imageEffect);
+        }
+
         public void SetMusicOnAllSpeakers(bool onAllSpeakers)
         {
             Client.SetMusicOnAllSpeakers(onAllSpeakers);
@@ -550,6 +556,16 @@ namespace Ares.Playing
             {
                 Next();
             }
+        }
+
+        public override void VisitImageEffect(IImageEffect imageEffect)
+        {
+            // overlays follow in a later step
+            if (imageEffect.Layer == ImageLayer.Background)
+            {
+                Client.ShowImage(imageEffect);
+            }
+            Next();
         }
 
         public override void VisitWebRadioElement(IWebRadioElement webRadio)
@@ -769,6 +785,61 @@ namespace Ares.Playing
             return false;
         }
 
+        /// <summary>
+        /// True if playing the content of the element takes no time (only images,
+        /// possibly in containers without delays), so it finishes synchronously.
+        /// </summary>
+        private static bool HasOnlyInstantContent(IElement repeatedElement)
+        {
+            IContainerElement containerElement = repeatedElement as IContainerElement;
+            IElement content = containerElement != null ? containerElement.InnerElement : repeatedElement;
+            return IsInstant(new HashSet<IElement>(), content);
+        }
+
+        private static bool IsInstant(HashSet<IElement> visiting, IElement element)
+        {
+            if (element is IImageEffect)
+                return true;
+            if (!visiting.Add(element))
+                return false;
+            bool result = IsInstantComposite(visiting, element);
+            visiting.Remove(element);
+            return result;
+        }
+
+        private static bool IsInstantComposite(HashSet<IElement> visiting, IElement element)
+        {
+            if (element is IGeneralElementContainer)
+            {
+                foreach (IContainerElement inner in (element as IGeneralElementContainer).GetGeneralElements())
+                {
+                    if (!IsInstant(visiting, inner))
+                        return false;
+                }
+                return true;
+            }
+            if (element is IContainerElement)
+            {
+                return !TakesDelayTime(element) && IsInstant(visiting, (element as IContainerElement).InnerElement);
+            }
+            if (element is IReferenceElement)
+            {
+                IElement referencedElement = Data.DataModule.ElementRepository.GetElement((element as IReferenceElement).ReferencedId);
+                return referencedElement != null && IsInstant(visiting, referencedElement);
+            }
+            return false;
+        }
+
+        private static bool TakesDelayTime(IElement element)
+        {
+            IDelayableElement delayable = element as IDelayableElement;
+            if (delayable != null && (delayable.FixedStartDelay.Ticks > 0 || delayable.MaximumRandomStartDelay.Ticks > 0))
+                return true;
+            IRepeatableElement repeatable = element as IRepeatableElement;
+            return repeatable != null && repeatable.RepeatCount != 1
+                && (repeatable.FixedIntermediateDelay.Ticks > 0 || repeatable.MaximumRandomIntermediateDelay.Ticks > 0);
+        }
+
         private void Next()
         {
             if (Client.Stopped)
@@ -800,6 +871,12 @@ namespace Ares.Playing
                 {
                     m_ElementQueue.RemoveAt(0);
                     m_LoopElement = true;
+                }
+                else if (repeatable.MaximumRandomIntermediateDelay.Ticks == 0 && repeatable.FixedIntermediateDelay.Ticks == 0
+                    && HasOnlyInstantContent(element.Element))
+                {
+                    // repeating it would change nothing and recurse on this stack
+                    m_ElementQueue.RemoveAt(0);
                 }
                 Monitor.Exit(syncObject);
                 if (firstPlay)
@@ -1236,6 +1313,15 @@ namespace Ares.Playing
         {
             SoundPath = path;
         }
+
+        public void SetImagePath(String path)
+        {
+            Images.SetImagePath(path);
+        }
+
+        internal ImagePlayer Images { get { return m_Images; } }
+
+        private readonly ImagePlayer m_Images = new ImagePlayer();
 
         private bool TriggerElement(int keyCode)
         {
