@@ -219,7 +219,6 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 
 Use a test folder `C:\AresTest\Images` with a few images, plus a subfolder `Taverns` with one image. Images are not shown on screen yet; that comes in later steps (with a very large and a corrupt test image).
 
-Passed 2026-12-19 (German UI): creating an image element in a mode, switching background/overlay (options enable/disable), choosing a file, renaming in the image editor, setting the maximum size. Passed 2026-12-20: adding an image to a sequential list; playing the list `[image, music]` doesn't hang at the image, the music starts; the images directory on the settings tab "Bilder" is kept; a file in a subfolder is stored as `Taverns\<name>`, a file outside the images directory is refused; undo/redo of image changes, one step per change. Still open:
+Passed 2026-12-19 (German UI): creating an image element in a mode, switching background/overlay (options enable/disable), choosing a file, renaming in the image editor, setting the maximum size. Passed 2026-12-20: adding an image to a sequential list; playing the list `[image, music]` doesn't hang at the image, the music starts; the images directory on the settings tab "Bilder" is kept; a file in a subfolder is stored as `Taverns\<name>`, a file outside the images directory is refused; undo/redo of image changes, one step per change; a link to an image shows the link icon and opens the image's editor. Still open:
 
-1. Right-click an image element > Copy, right-click another list > "Paste as Link": the link shows the picture icon with a small arrow. Double-click the link: the image's editor opens.
-2. Save, close and reopen the project: the image elements and all their values are kept, and the error window shows nothing for them.
+1. Save, close and reopen the project: the image elements and all their values are kept, and the error window shows nothing for them.
