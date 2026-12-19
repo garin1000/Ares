@@ -1,0 +1,76 @@
+﻿/*
+ Copyright (c) 2026  [Norbert Langermann]
+ Ares is (c) Joerg Ruedenauer, image display implemented by Norbert Langermann
+
+ This file is part of Ares.
+
+ Ares is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+
+ Ares is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with Ares; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+ */
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+
+namespace Ares.CommonGUI
+{
+    /// <summary>
+    /// A screen as far as the image display is concerned (taken from
+    /// System.Windows.Forms.Screen, but independent of it for tests).
+    /// </summary>
+    public class ScreenCandidate
+    {
+        public ScreenCandidate(String deviceName, Rectangle bounds, bool isPrimary)
+        {
+            DeviceName = deviceName;
+            Bounds = bounds;
+            IsPrimary = isPrimary;
+        }
+
+        public String DeviceName { get; private set; }
+        public Rectangle Bounds { get; private set; }
+        public bool IsPrimary { get; private set; }
+    }
+
+    /// <summary>
+    /// Chooses the screen for the images (pure). Only the configured screen is
+    /// used, and never the primary screen or the excluded one (the screen of a
+    /// player's main window): the images must never cover the main screen,
+    /// even when a monitor is unplugged.
+    /// </summary>
+    public static class ScreenSelection
+    {
+        public static bool IsSelectable(ScreenCandidate screen, String excludedDeviceName)
+        {
+            return !screen.IsPrimary && !SameDevice(screen.DeviceName, excludedDeviceName);
+        }
+
+        /// <returns>The screen to show the images on, or null for none.</returns>
+        public static ScreenCandidate Choose(IList<ScreenCandidate> screens, bool enabled, String configuredDeviceName, String excludedDeviceName)
+        {
+            if (!enabled)
+                return null;
+            foreach (ScreenCandidate screen in screens)
+            {
+                if (SameDevice(screen.DeviceName, configuredDeviceName))
+                    return IsSelectable(screen, excludedDeviceName) ? screen : null;
+            }
+            return null;
+        }
+
+        private static bool SameDevice(String deviceName, String otherDeviceName)
+        {
+            return !String.IsNullOrEmpty(otherDeviceName) && String.Equals(deviceName, otherDeviceName, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+}

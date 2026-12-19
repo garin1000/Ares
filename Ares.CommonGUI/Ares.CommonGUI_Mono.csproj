@@ -56,6 +56,7 @@
     <Compile Include="AboutDialog.designer.cs">
       <DependentUpon>AboutDialog.cs</DependentUpon>
     </Compile>
+    <Compile Include="ImageLayout.cs" />
     <Compile Include="ImagesSettingsPage.cs" />
     <Compile Include="PathLabel.cs">
       <SubType>Component</SubType>
@@ -67,6 +68,7 @@
       <DependentUpon>ProgressDialog.cs</DependentUpon>
     </Compile>
     <Compile Include="ProgressMonitor.cs" />
+    <Compile Include="ScreenSelection.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="SettingsDialog.cs">
       <SubType>Form</SubType>
