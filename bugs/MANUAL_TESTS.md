@@ -219,13 +219,12 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 
 Use a test folder `C:\AresTest\Images` with a few images, plus a subfolder `Taverns` with one image. Images are not shown on screen yet; that comes in later steps (with a very large and a corrupt test image).
 
-1. Settings > "Images" tab: before the change it shows your Pictures folder. Click "...", choose `C:\AresTest\Images`, OK. Reopen the settings: the tab shows `C:\AresTest\Images`.
-2. Right-click a mode > "Add Image ...": a new element "New Image" with a picture icon appears and its name is in edit mode. Type "Tavern" and press Enter: the image editor "Tavern" opens.
-3. In the editor click "...": the file dialog opens in `C:\AresTest\Images` and shows only images. Choose an image: "Image file" shows its name. Choose the image in `Taverns`: it shows `Taverns\<name>`. Choose an image outside the images directory (e.g. on the Desktop): an error names the images directory, and the file stays unchanged.
-4. Layer "Background": "Maximum size" is disabled, "Hide all overlays" is enabled. Switch to "Overlay": the other way round.
-5. With layer "Background", change the scaling, then untick "Hide all overlays"; switch to "Overlay" and change the maximum size: the title shows `*` after each change. Ctrl+Z undoes one change per press and the editor shows the previous values (layer, scaling, checkbox, size); Ctrl+Y redoes them. Changing the name in the editor renames the tree node.
-6. Right-click a sequential list > "Add Image ...": the image is added to the list, and the list's editor shows it. In its image editor, choose an image file.
-7. Right-click "Tavern" > Copy, right-click another list > "Paste as Link": the link shows the picture icon with a small arrow. Double-click the link: the "Tavern" editor opens.
-8. Save, close and reopen the project: the image elements and all their values are kept, and the error window shows nothing for them.
-9. Drag a short sound from the Sounds File Explorer into the sequential list from step 6, below the image, so the list is `[image, sound]`. Play the list from the Project Explorer: the sound plays (playback doesn't hang at the image), and the list stops by itself.
-10. Switch the Editor to German: the menu shows "Bild hinzufügen ...", the editor's labels and the settings tab ("Bilder") are German.
+Passed 2026-12-19 (German UI): creating an image element in a mode, switching background/overlay (options enable/disable), choosing a file, renaming in the image editor, setting the maximum size. Still open:
+
+1. Settings > "Bilder" tab: choose `C:\AresTest\Images`, OK. Reopen the settings: the tab shows `C:\AresTest\Images`.
+2. In an image editor click "...": the dialog opens in `C:\AresTest\Images`. Choose the image in `Taverns`: "Bilddatei" shows `Taverns\<name>`. Choose an image outside the images directory (e.g. on the Desktop): an error names the images directory, and the file stays unchanged.
+3. Make several changes one at a time (scaling, layer, checkbox, size): the title shows `*` after each. Ctrl+Z undoes one change per press and the editor shows the previous values; Ctrl+Y redoes them.
+4. Right-click a sequential list > "Bild hinzufügen ...": the image is added to the list, and the list's editor shows it. In its image editor, choose an image file.
+5. Right-click an image element > Copy, right-click another list > "Paste as Link": the link shows the picture icon with a small arrow. Double-click the link: the image's editor opens.
+6. Save, close and reopen the project: the image elements and all their values are kept, and the error window shows nothing for them.
+7. Drag a short sound from the Sounds File Explorer into the sequential list from step 4, below the image, so the list is `[image, sound]`. Play the list from the Project Explorer: the sound plays (playback doesn't hang at the image), and the list stops by itself.
