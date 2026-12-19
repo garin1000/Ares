@@ -76,6 +76,7 @@
     <Compile Include="FileChecks.cs" />
     <Compile Include="FileLists.cs" />
     <Compile Include="FileSearch.cs" />
+    <Compile Include="ImageFiles.cs" />
     <Compile Include="ImportExport.cs" />
     <Compile Include="ModelChecks.cs" />
     <Compile Include="Playlists.cs" />

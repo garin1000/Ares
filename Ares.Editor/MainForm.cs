@@ -90,6 +90,7 @@ namespace Ares.Editor
             }
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
+            Actions.Playing.Instance.SetImagesDirectory(Ares.Settings.Settings.Instance.ImagesDirectory);
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Tags.TagsModule.GetTagsDB().FilesInterface.CloseDatabase();
             LoadTagsDB();
@@ -189,6 +190,7 @@ namespace Ares.Editor
             CommonGUI.SettingsDialog dialog = new CommonGUI.SettingsDialog(Ares.Settings.Settings.Instance, m_BasicSettings);
             dialog.AddPage(new Dialogs.ToolsPageHost());
             dialog.AddPage(new Dialogs.OnlineDbPageHost());
+            dialog.AddPage(new CommonGUI.ImagesSettingsPage(Ares.Settings.Settings.Instance));
             dialog.SetVisiblePage(pageIndex);
             if (dialog.ShowDialog(this) == System.Windows.Forms.DialogResult.OK)
             {
@@ -928,6 +930,7 @@ namespace Ares.Editor
             tagsMenuItem.Checked = m_VolumeWindow != null && !m_VolumeWindow.IsHidden;
             Actions.Actions.Instance.UpdateGUI = UpdateGUI;
             Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
+            Actions.Playing.Instance.SetImagesDirectory(Ares.Settings.Settings.Instance.ImagesDirectory);
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Actions.Playing.Instance.ErrorHandling = new Actions.Playing.ErrorHandler(this, HandlePlayingError);
             UpdateGUI();

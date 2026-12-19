@@ -22,6 +22,7 @@
     <ProjectReference Include="..\Ares.Editor.Controls\Ares.Editor.Controls.csproj" />
     <ProjectReference Include="..\Ares.Settings\Ares.Settings.csproj" />
     <ProjectReference Include="..\Ares.Playing\Ares.Playing.csproj" />
+    <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" />
   </ItemGroup>
 
   <ItemGroup>

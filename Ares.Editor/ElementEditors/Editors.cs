@@ -116,6 +116,12 @@ namespace Ares.Editor.ElementEditors
                     editor.SetElement(element as Ares.Data.IWebRadioElement, project, modeElement);
                     ShowEditor(editor, parent);
                 }
+                else if (element is Ares.Data.IImageEffect)
+                {
+                    ImageEffectEditor editor = new ImageEffectEditor();
+                    editor.SetElement(element as Ares.Data.IImageEffect, project, modeElement);
+                    ShowEditor(editor, parent);
+                }
                 else if (element is Ares.Data.IFileElement)
                 {
                     Ares.Data.IFileElement fileElement = (Ares.Data.IFileElement)element;

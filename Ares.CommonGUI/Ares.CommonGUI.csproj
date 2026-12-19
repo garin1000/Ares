@@ -57,6 +57,7 @@
     <Compile Include="InvokableForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="ImagesSettingsPage.cs" />
     <Compile Include="KeyChecks.cs" />
     <Compile Include="PathLabel.cs">
       <SubType>Component</SubType>

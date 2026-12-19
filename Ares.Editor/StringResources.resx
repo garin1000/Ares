@@ -524,4 +524,49 @@ You should adapt some settings first.</value>
   <data name="PleaseSelectOnlyEntriesOfTheSameType" xml:space="preserve">
     <value>Please select only entries of the same type!</value>
   </data>
+  <data name="AddImageMenu" xml:space="preserve">
+    <value>Add Image ...</value>
+  </data>
+  <data name="NewImage" xml:space="preserve">
+    <value>New Image</value>
+  </data>
+  <data name="ImageName" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="ImageFile" xml:space="preserve">
+    <value>Image file:</value>
+  </data>
+  <data name="ImageLayer" xml:space="preserve">
+    <value>Layer:</value>
+  </data>
+  <data name="ImageLayerBackground" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="ImageLayerOverlay" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="ImageFitMode" xml:space="preserve">
+    <value>Scaling:</value>
+  </data>
+  <data name="ImageFitModeFit" xml:space="preserve">
+    <value>Fit (whole image visible)</value>
+  </data>
+  <data name="ImageFitModeFill" xml:space="preserve">
+    <value>Fill (edges cut off)</value>
+  </data>
+  <data name="ImageFitModeStretch" xml:space="preserve">
+    <value>Stretch</value>
+  </data>
+  <data name="ImageMaximumSize" xml:space="preserve">
+    <value>Maximum size (% of screen):</value>
+  </data>
+  <data name="ImageHidesOverlays" xml:space="preserve">
+    <value>Hide all overlays</value>
+  </data>
+  <data name="ImageFilesFilter" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="ImageOutsideImagesDirectory" xml:space="preserve">
+    <value>The image must be in the images directory ({0}). You can change the directory in the settings.</value>
+  </data>
 </root>

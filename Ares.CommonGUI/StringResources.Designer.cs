@@ -158,5 +158,23 @@ namespace Ares.CommonGUI {
                 return ResourceManager.GetString("NeedDirectory", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Images.
+        /// </summary>
+        internal static string ImagesPageTitle {
+            get {
+                return ResourceManager.GetString("ImagesPageTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Images directory:.
+        /// </summary>
+        internal static string ImagesDirectory {
+            get {
+                return ResourceManager.GetString("ImagesDirectory", resourceCulture);
+            }
+        }
     }
 }

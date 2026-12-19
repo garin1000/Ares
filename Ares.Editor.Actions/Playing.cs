@@ -156,6 +156,11 @@ namespace Ares.Editor.Actions
             Ares.Playing.PlayingModule.ElementPlayer.SetSoundPath(soundsDir);
         }
 
+        public void SetImagesDirectory(String imagesDir)
+        {
+            Ares.Playing.PlayingModule.ElementPlayer.SetImagePath(imagesDir);
+        }
+
         public bool IsPlaying { get; private set; }
 
         public bool IsElementPlaying(Ares.Data.IElement element)

@@ -214,3 +214,18 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 3. Open the Volume dialog again, set 30, click Play, and click Cancel while A is playing: playback stops, A's volume stays 50.
 4. Repeat step 2 with Pitch, Balance, Volume (dB), Tempo, Reverb and Speakers: OK during preview keeps the new value, and Cancel during preview keeps the old one.
 5. Best effort, the timing is hard to hit by hand, so a pass doesn't prove the race was reached: open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.
+
+## IMG1: image elements in the Editor (branch `feature/image-display`, commit "Image display: minimal Editor")
+
+Use a test folder `C:\AresTest\Images` with a few images, plus a subfolder `Taverns` with one image. Images are not shown on screen yet; that comes in later steps (with a very large and a corrupt test image).
+
+1. Settings > "Images" tab: before the change it shows your Pictures folder. Click "...", choose `C:\AresTest\Images`, OK. Reopen the settings: the tab shows `C:\AresTest\Images`.
+2. Right-click a mode > "Add Image ...": a new element "New Image" with a picture icon appears and its name is in edit mode. Type "Tavern" and press Enter: the image editor "Tavern" opens.
+3. In the editor click "...": the file dialog opens in `C:\AresTest\Images` and shows only images. Choose an image: "Image file" shows its name. Choose the image in `Taverns`: it shows `Taverns\<name>`. Choose an image outside the images directory (e.g. on the Desktop): an error names the images directory, and the file stays unchanged.
+4. Layer "Background": "Maximum size" is disabled, "Hide all overlays" is enabled. Switch to "Overlay": the other way round.
+5. With layer "Background", change the scaling, then untick "Hide all overlays"; switch to "Overlay" and change the maximum size: the title shows `*` after each change. Ctrl+Z undoes one change per press and the editor shows the previous values (layer, scaling, checkbox, size); Ctrl+Y redoes them. Changing the name in the editor renames the tree node.
+6. Right-click a sequential list > "Add Image ...": the image is added to the list, and the list's editor shows it. In its image editor, choose an image file.
+7. Right-click "Tavern" > Copy, right-click another list > "Paste as Link": the link shows the picture icon with a small arrow. Double-click the link: the "Tavern" editor opens.
+8. Save, close and reopen the project: the image elements and all their values are kept, and the error window shows nothing for them.
+9. Drag a short sound from the Sounds File Explorer into the sequential list from step 6, below the image, so the list is `[image, sound]`. Play the list from the Project Explorer: the sound plays (playback doesn't hang at the image), and the list stops by itself.
+10. Switch the Editor to German: the menu shows "Bild hinzufügen ...", the editor's labels and the settings tab ("Bilder") are German.

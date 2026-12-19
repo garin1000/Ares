@@ -1,0 +1,245 @@
+﻿/*
+ Copyright (c) 2026  [Norbert Langermann]
+ Ares is (c) Joerg Ruedenauer, image display implemented by Norbert Langermann
+
+ This file is part of Ares.
+
+ Ares is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+
+ Ares is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with Ares; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+ */
+using System;
+using System.Windows.Forms;
+using Ares.Data;
+using Ares.ModelInfo;
+
+namespace Ares.Editor.ElementEditors
+{
+    /// <summary>
+    /// Editor for an image element. The layout is built in code (no designer
+    /// file). Every change is its own undo step.
+    /// </summary>
+    class ImageEffectEditor : EditorBase
+    {
+        private IImageEffect m_Element;
+        private IModeElement m_ModeElement;
+        private IProject m_Project;
+        private bool listen = true;
+
+        private readonly TextBox nameBox = new TextBox();
+        private readonly TextBox fileBox = new TextBox();
+        private readonly Button selectFileButton = new Button();
+        private readonly ComboBox layerBox = new ComboBox();
+        private readonly ComboBox fitModeBox = new ComboBox();
+        private readonly NumericUpDown maximumSizeBox = new NumericUpDown();
+        private readonly CheckBox hidesOverlaysBox = new CheckBox();
+
+        public ImageEffectEditor()
+        {
+            BuildLayout();
+        }
+
+        public void SetElement(IImageEffect element, IProject project, IModeElement modeElement)
+        {
+            ElementId = element.Id;
+            m_Element = element;
+            m_ModeElement = modeElement;
+            m_Project = project;
+            Update(m_Element.Id, Actions.ElementChanges.ChangeType.Renamed);
+            Update(m_Element.Id, Actions.ElementChanges.ChangeType.Changed);
+            Actions.ElementChanges.Instance.AddListener(ElementId, Update);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && m_Element != null)
+            {
+                Actions.ElementChanges.Instance.RemoveListener(m_Element.Id, Update);
+            }
+            base.Dispose(disposing);
+        }
+
+        private void BuildLayout()
+        {
+            TableLayoutPanel table = new TableLayoutPanel();
+            table.Dock = DockStyle.Fill;
+            table.Padding = new Padding(6);
+            table.ColumnCount = 3;
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            table.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+
+            nameBox.Dock = DockStyle.Fill;
+            nameBox.TextChanged += nameBox_TextChanged;
+            AddRow(table, StringResources.ImageName, nameBox, null);
+
+            fileBox.Dock = DockStyle.Fill;
+            fileBox.ReadOnly = true;
+            selectFileButton.Text = "...";
+            selectFileButton.AutoSize = true;
+            selectFileButton.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            selectFileButton.Click += selectFileButton_Click;
+            AddRow(table, StringResources.ImageFile, fileBox, selectFileButton);
+
+            layerBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            layerBox.Items.Add(StringResources.ImageLayerBackground);
+            layerBox.Items.Add(StringResources.ImageLayerOverlay);
+            layerBox.Width = 250;
+            layerBox.SelectedIndexChanged += (sender, e) => ApplyChange();
+            AddRow(table, StringResources.ImageLayer, layerBox, null);
+
+            fitModeBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            fitModeBox.Items.Add(StringResources.ImageFitModeFit);
+            fitModeBox.Items.Add(StringResources.ImageFitModeFill);
+            fitModeBox.Items.Add(StringResources.ImageFitModeStretch);
+            fitModeBox.Width = 250;
+            fitModeBox.SelectedIndexChanged += (sender, e) => ApplyChange();
+            AddRow(table, StringResources.ImageFitMode, fitModeBox, null);
+
+            maximumSizeBox.Minimum = 1;
+            maximumSizeBox.Maximum = 100;
+            maximumSizeBox.Width = 70;
+            maximumSizeBox.ValueChanged += (sender, e) => ApplyChange();
+            AddRow(table, StringResources.ImageMaximumSize, maximumSizeBox, null);
+
+            hidesOverlaysBox.Text = StringResources.ImageHidesOverlays;
+            hidesOverlaysBox.AutoSize = true;
+            hidesOverlaysBox.CheckedChanged += (sender, e) => ApplyChange();
+            table.Controls.Add(hidesOverlaysBox, 1, table.RowCount);
+            table.RowCount++;
+
+            // the last row takes the remaining space
+            table.RowCount++;
+            for (int i = 0; i < table.RowCount - 1; ++i)
+                table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+            Controls.Add(table);
+            ClientSize = new System.Drawing.Size(500, 250);
+        }
+
+        private static void AddRow(TableLayoutPanel table, String caption, Control control, Control extra)
+        {
+            Label label = new Label();
+            label.Text = caption;
+            label.AutoSize = true;
+            label.Anchor = AnchorStyles.Left;
+            int row = table.RowCount;
+            table.Controls.Add(label, 0, row);
+            table.Controls.Add(control, 1, row);
+            if (extra != null)
+                table.Controls.Add(extra, 2, row);
+            table.RowCount++;
+        }
+
+        private void Update(int elementId, Actions.ElementChanges.ChangeType changeType)
+        {
+            if (!listen || elementId != m_Element.Id)
+                return;
+            listen = false;
+            if (changeType == Actions.ElementChanges.ChangeType.Renamed)
+            {
+                Text = m_Element.Title;
+                nameBox.Text = m_Element.Title;
+            }
+            else if (changeType == Actions.ElementChanges.ChangeType.Changed)
+            {
+                ShowValues();
+            }
+            else if (changeType == Actions.ElementChanges.ChangeType.Removed)
+            {
+                Close();
+            }
+            listen = true;
+        }
+
+        private void ShowValues()
+        {
+            fileBox.Text = m_Element.FilePath;
+            layerBox.SelectedIndex = m_Element.Layer == ImageLayer.Overlay ? 1 : 0;
+            fitModeBox.SelectedIndex = (int)m_Element.FitMode;
+            maximumSizeBox.Value = m_Element.MaximumSizePercent;
+            hidesOverlaysBox.Checked = m_Element.HidesOverlays;
+            EnableLayerOptions();
+        }
+
+        /// <summary>
+        /// The maximum size applies only to overlays, hiding overlays only to backgrounds.
+        /// </summary>
+        private void EnableLayerOptions()
+        {
+            bool isOverlay = layerBox.SelectedIndex == 1;
+            maximumSizeBox.Enabled = isOverlay;
+            hidesOverlaysBox.Enabled = !isOverlay;
+        }
+
+        private void ApplyChange()
+        {
+            ApplyChange(m_Element.FilePath);
+        }
+
+        private void ApplyChange(String filePath)
+        {
+            if (!listen)
+                return;
+            listen = false;
+            ImageLayer layer = layerBox.SelectedIndex == 1 ? ImageLayer.Overlay : ImageLayer.Background;
+            ImageFitMode fitMode = (ImageFitMode)fitModeBox.SelectedIndex;
+            Actions.Actions.Instance.AddNew(new Actions.ImageEffectChangeAction(m_Element, filePath, layer, fitMode,
+                (int)maximumSizeBox.Value, hidesOverlaysBox.Checked), m_Project);
+            fileBox.Text = m_Element.FilePath;
+            EnableLayerOptions();
+            listen = true;
+        }
+
+        private void selectFileButton_Click(object sender, EventArgs e)
+        {
+            String imagesDirectory = Ares.Settings.Settings.Instance.ImagesDirectory;
+            using (OpenFileDialog dialog = new OpenFileDialog())
+            {
+                dialog.Filter = StringResources.ImageFilesFilter + "|" + ImageFiles.FileDialogPattern;
+                dialog.InitialDirectory = imagesDirectory;
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+                String relativePath;
+                if (!ImageFiles.TryGetRelativePath(imagesDirectory, dialog.FileName, out relativePath))
+                {
+                    MessageBox.Show(this, String.Format(StringResources.ImageOutsideImagesDirectory, imagesDirectory),
+                        StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                ApplyChange(relativePath);
+            }
+        }
+
+        private void nameBox_TextChanged(object sender, EventArgs e)
+        {
+            if (!listen)
+                return;
+            String newName = nameBox.Text;
+            listen = false;
+            Actions.ElementRenamedAction action = Actions.Actions.Instance.LastAction as Actions.ElementRenamedAction;
+            if (action != null && action.Element == m_Element)
+            {
+                action.SetName(newName);
+                action.Do(m_Project);
+            }
+            else
+            {
+                Actions.Actions.Instance.AddNew(new Actions.ElementRenamedAction(m_Element, m_ModeElement, newName), m_Project);
+            }
+            Text = newName;
+            listen = true;
+        }
+    }
+}

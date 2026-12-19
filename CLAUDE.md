@@ -74,6 +74,13 @@ Adding a new element type (as done for `ILightEffects`) touches many places:
 - Playback: `Ares.Playing/LightEffectsPlayer.cs` is a singleton held by `PlayingModule` (`Playing.cs`). It keeps the current light state and sends tpm2.net "Jinx! remote control" packets synchronously over UDP (fire-and-forget, errors swallowed). Each change is sent, followed 50 ms later by a state packet without scene changes. Played via `StartElementPlayer.PlayLightEffects`; `MusicPlayer`/`MacroPlayer` throw `NotImplementedException` for light effects.
 - Target host/port: `Ares.Settings` (`Tpm2NetTargetHost`/`Tpm2NetTargetPort`, default `localhost:65506`), editable in the Player's `LightEffectsPage`.
 
+### Image display (fork-specific, branch `feature/image-display`)
+
+Design: `docs/IMAGE_DISPLAY.md`. Work in progress, step by step.
+- Model: `Ares.Data/ImageEffect.cs` (`IImageEffect`: file path relative to the images directory, layer background/overlay, fit mode, maximum size, hides overlays). Images directory and display settings in `Ares.Settings` (`ImagesDirectory`, `ImageDisplayEnabled`, `ImageDisplayScreen`).
+- Playback: `Ares.Playing/ImageComposition.cs` (pure state: background, overlays, idle image) inside `ImagePlayer.cs`, which notifies an `IImageDisplay` (pull model: the display fetches `PlayingModule.GetImageComposition()`). Never report errors or call the display while holding `ImagePlayer`'s lock.
+- Editor: `ImageEffectEditor` and `Ares.CommonGUI/ImagesSettingsPage` are built in code (no designer files); the ProjectExplorer menu items and icons for images are added in code too (`ImageElementIcons`, named icon indices instead of literals). `Ares.ModelChecks/ImageFiles.cs` holds the extensions and the "inside the images directory" path check.
+
 ## Conventions
 
 - Visual Studio designer files (`*.Designer.cs`, `*.resx`) often get large churn diffs when regenerated; keep that in mind when reviewing or diffing. Edit them minimally by hand; never let a designer regeneration ride along with a fix.
@@ -89,6 +96,7 @@ Adding a new element type (as done for `ILightEffects`) touches many places:
   - **Delegated work must show its reds.** An implementing subagent's report MUST contain the actual RED output for each test it wrote and the GREEN output afterwards, verbatim, not summarized. A report without them is rejected and the work redone.
   - **GUI-only behavior** (WinForms event handlers, context-menu state, drag & drop) often can't be unit-tested without a UI harness. First try to move the decision into a testable method (e.g. "may this node be deleted?") and test that. What remains GUI-only gets manual verification steps in `bugs/MANUAL_TESTS.md`, and the fix is reported as "built, not verified in the running app" until the user has checked it.
   - **`bugs/MANUAL_TESTS.md` holds only open checks, no history.** Each fix gets one section: the issue ID, a title, the commit, and numbered steps. When the user reports an entry as passed, delete the section, set the issue's status to "fixed, verified" in its `bugs/ISSUES.md` row and in `bugs/issues/<ID>.md`, and commit all of them. If a step fails, it stays, the failure is noted under it, and the issue is reopened.
+  - **Feature work without an issue** (e.g. image display) gets sections `## IMG<n>: <title> (<commit>)` in `bugs/MANUAL_TESTS.md`, numbered in order, with no issue file. When one passes, just delete the section.
 - **Minimal, focused changes.** This is legacy upstream code. Fix the issue at hand, no drive-by refactoring or reformatting, so diffs stay reviewable and portable between `master` and the upstream-based bugfix branches.
 - **Human-readable code.** Intention-revealing names, small single-purpose methods, early returns over deep nesting.
 - **English** for code, identifiers, comments and commit messages. User-visible strings go into `StringResources.resx` **and** `StringResources.de.resx`.

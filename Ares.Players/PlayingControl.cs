@@ -44,6 +44,7 @@ namespace Ares.Players
             Settings.Settings settings = Settings.Settings.Instance;
             PlayingModule.ProjectPlayer.SetMusicPath(settings.MusicDirectory);
             PlayingModule.ProjectPlayer.SetSoundPath(settings.SoundDirectory);
+            PlayingModule.ProjectPlayer.SetImagePath(settings.ImagesDirectory);
         }
 
         private int ModifyVolume(ref int volume, bool up)

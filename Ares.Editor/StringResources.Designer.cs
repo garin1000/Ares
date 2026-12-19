@@ -672,6 +672,141 @@ namespace Ares.Editor {
                 return ResourceManager.GetString("NewWebRadio", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add Image ....
+        /// </summary>
+        internal static string AddImageMenu {
+            get {
+                return ResourceManager.GetString("AddImageMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to New Image.
+        /// </summary>
+        internal static string NewImage {
+            get {
+                return ResourceManager.GetString("NewImage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Name:.
+        /// </summary>
+        internal static string ImageName {
+            get {
+                return ResourceManager.GetString("ImageName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Image file:.
+        /// </summary>
+        internal static string ImageFile {
+            get {
+                return ResourceManager.GetString("ImageFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Layer:.
+        /// </summary>
+        internal static string ImageLayer {
+            get {
+                return ResourceManager.GetString("ImageLayer", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Background.
+        /// </summary>
+        internal static string ImageLayerBackground {
+            get {
+                return ResourceManager.GetString("ImageLayerBackground", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Overlay.
+        /// </summary>
+        internal static string ImageLayerOverlay {
+            get {
+                return ResourceManager.GetString("ImageLayerOverlay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Scaling:.
+        /// </summary>
+        internal static string ImageFitMode {
+            get {
+                return ResourceManager.GetString("ImageFitMode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fit (whole image visible).
+        /// </summary>
+        internal static string ImageFitModeFit {
+            get {
+                return ResourceManager.GetString("ImageFitModeFit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fill (edges cut off).
+        /// </summary>
+        internal static string ImageFitModeFill {
+            get {
+                return ResourceManager.GetString("ImageFitModeFill", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stretch.
+        /// </summary>
+        internal static string ImageFitModeStretch {
+            get {
+                return ResourceManager.GetString("ImageFitModeStretch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum size (% of screen):.
+        /// </summary>
+        internal static string ImageMaximumSize {
+            get {
+                return ResourceManager.GetString("ImageMaximumSize", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hide all overlays.
+        /// </summary>
+        internal static string ImageHidesOverlays {
+            get {
+                return ResourceManager.GetString("ImageHidesOverlays", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Images.
+        /// </summary>
+        internal static string ImageFilesFilter {
+            get {
+                return ResourceManager.GetString("ImageFilesFilter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The image must be in the images directory ({0}). You can change the directory in the settings..
+        /// </summary>
+        internal static string ImageOutsideImagesDirectory {
+            get {
+                return ResourceManager.GetString("ImageOutsideImagesDirectory", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to None of these elements can be dropped here..

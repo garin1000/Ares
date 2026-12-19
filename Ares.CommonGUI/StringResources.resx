@@ -150,4 +150,10 @@
   <data name="NeedDirectory" xml:space="preserve">
     <value>Please choose a directory for the settings.</value>
   </data>
+  <data name="ImagesPageTitle" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="ImagesDirectory" xml:space="preserve">
+    <value>Images directory:</value>
+  </data>
 </root>

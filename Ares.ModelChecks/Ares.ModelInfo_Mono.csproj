@@ -50,6 +50,7 @@
       <DependentUpon>StringResources.resx</DependentUpon>
     </Compile>
     <Compile Include="FileSearch.cs" />
+    <Compile Include="ImageFiles.cs" />
     <Compile Include="Playlists.cs" />
     <Compile Include="ReferenceChecks.cs" />
     <Compile Include="Progress.cs" />

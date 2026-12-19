@@ -73,11 +73,22 @@ namespace Ares.Editor
             sImageList.Images.Add(ImageResources.SeriousWarning_ref);
             sImageList.Images.Add(ImageResources.musicbytags_ref);
             sImageList.Images.Add(ImageResources.WebRadio_Ref);
+
+            // named indices instead of literals: other features append icons, too
+            sImageEffectIconIndex = sImageList.Images.Count;
+            sImageList.Images.Add(ImageElementIcons.Create());
+            sImageEffectReferenceIconIndex = sImageList.Images.Count;
+            sImageList.Images.Add(ImageElementIcons.CreateReference());
         }
+
+        private static int sImageEffectIconIndex;
+        private static int sImageEffectReferenceIconIndex;
 
         public ProjectExplorer()
         {
             InitializeComponent();
+            AddImageMenuItem(modeContextMenu, webRadioMenuItem);
+            AddImageMenuItem(containerContextMenu, webRadioItem2);
             projectTree.ImageList = sImageList;
             ensureDefaultImageIndex(projectTree);
             RecreateTree();
@@ -327,6 +338,10 @@ namespace Ares.Editor
             {
                 return elementContextMenu;
             }
+            else if (element is IImageEffect)
+            {
+                return elementContextMenu;
+            }
             else
                 return null;
         }
@@ -376,9 +391,15 @@ namespace Ares.Editor
             {
                 return 12;
             }
+            else if (element is IImageEffect)
+            {
+                return sImageEffectIconIndex;
+            }
             else if (element is IReferenceElement)
             {
                 IElement referencedElement = Data.DataModule.ElementRepository.GetElement((element as IReferenceElement).ReferencedId);
+                if (referencedElement is IImageEffect)
+                    return sImageEffectReferenceIconIndex;
                 if (referencedElement != null)
                     return GetNodeImageIndex(referencedElement) + 13;
                 else
@@ -604,6 +625,35 @@ namespace Ares.Editor
                 EditElement(SelectedNode.Tag as IElement);
             };
             RenameElement();
+        }
+
+        private void AddImage()
+        {
+            String name = StringResources.NewImage;
+            IImageEffect element = DataModule.ElementFactory.CreateImageEffect(name);
+            if (SelectedNode.Tag is IMode)
+            {
+                AddModeElement(element, name);
+            }
+            else
+            {
+                AddContainerElement(element);
+            }
+            m_AfterEditAction = () =>
+            {
+                m_AfterEditAction = null;
+                EditElement(SelectedNode.Tag as IElement);
+            };
+            RenameElement();
+        }
+
+        /// <summary>
+        /// Added in code, not in the designer, to keep the designer files untouched.
+        /// </summary>
+        private void AddImageMenuItem(ContextMenuStrip menu, ToolStripItem insertAfter)
+        {
+            ToolStripMenuItem item = new ToolStripMenuItem(StringResources.AddImageMenu, ImageElementIcons.Create(), (sender, e) => AddImage());
+            menu.Items.Insert(menu.Items.IndexOf(insertAfter) + 1, item);
         }
 
         private void AddRandomPlaylist()
@@ -1044,7 +1094,7 @@ namespace Ares.Editor
             if (element is IModeElement)
             {
                 IElement inner = (element as IModeElement).StartElement;
-                IModeElement modeElement = (inner is IWebRadioElement) ? element as IModeElement : null;
+                IModeElement modeElement = (inner is IWebRadioElement || inner is IImageEffect) ? element as IModeElement : null;
                 ElementEditors.Editors.ShowEditor(inner, modeElement, m_Project, DockPanel);
             }
             else
