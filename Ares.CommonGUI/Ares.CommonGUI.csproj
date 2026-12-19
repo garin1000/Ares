@@ -58,6 +58,7 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="ImageLayout.cs" />
+    <Compile Include="ImageLoader.cs" />
     <Compile Include="ImagesSettingsPage.cs" />
     <Compile Include="KeyChecks.cs" />
     <Compile Include="PathLabel.cs">

@@ -156,4 +156,10 @@
   <data name="ImagesDirectory" xml:space="preserve">
     <value>Bilderverzeichnis:</value>
   </data>
+  <data name="ImageFileNotFound" xml:space="preserve">
+    <value>Bilddatei nicht gefunden: {0}</value>
+  </data>
+  <data name="ImageFileUnreadable" xml:space="preserve">
+    <value>Bilddatei kann nicht gelesen werden: {0}</value>
+  </data>
 </root>

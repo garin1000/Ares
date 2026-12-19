@@ -57,6 +57,7 @@
       <DependentUpon>AboutDialog.cs</DependentUpon>
     </Compile>
     <Compile Include="ImageLayout.cs" />
+    <Compile Include="ImageLoader.cs" />
     <Compile Include="ImagesSettingsPage.cs" />
     <Compile Include="PathLabel.cs">
       <SubType>Component</SubType>
