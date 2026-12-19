@@ -95,6 +95,28 @@ namespace Ares.Settings
 
         public int OutputDeviceIndex { get; set; }
 
+        // Explicit fields: settings travel between Player and Editor by BinaryFormatter,
+        // so a version without these fields must still be readable.
+        [System.Runtime.Serialization.OptionalField]
+        private String m_ImagesDirectory;
+        [System.Runtime.Serialization.OptionalField]
+        private bool m_ImageDisplayEnabled;
+        [System.Runtime.Serialization.OptionalField]
+        private String m_ImageDisplayScreen;
+
+        public String ImagesDirectory { get { return String.IsNullOrEmpty(m_ImagesDirectory) ? DefaultImagesDirectory : m_ImagesDirectory; } set { m_ImagesDirectory = value; } }
+        public bool ImageDisplayEnabled { get { return m_ImageDisplayEnabled; } set { m_ImageDisplayEnabled = value; } }
+        public String ImageDisplayScreen { get { return m_ImageDisplayScreen ?? String.Empty; } set { m_ImageDisplayScreen = value; } }
+
+        public static String DefaultImagesDirectory { get { return Environment.GetFolderPath(Environment.SpecialFolder.MyPictures); } }
+
+        public void SetImageDefaults()
+        {
+            m_ImagesDirectory = DefaultImagesDirectory;
+            m_ImageDisplayEnabled = false;
+            m_ImageDisplayScreen = String.Empty;
+        }
+
 		#if ANDROID
 		public String ProjectDirectory {get;set;}
 		public String PlayerName {get;set;}
@@ -178,6 +200,10 @@ namespace Ares.Settings
         public int LastTipOfTheDay { get { return Data.LastTipOfTheDay; } set { Data.LastTipOfTheDay = value; } }
 
         public int OutputDeviceIndex { get { return Data.OutputDeviceIndex; } set { Data.OutputDeviceIndex = value; } }
+
+        public String ImagesDirectory { get { return Data.ImagesDirectory; } set { Data.ImagesDirectory = value; } }
+        public bool ImageDisplayEnabled { get { return Data.ImageDisplayEnabled; } set { Data.ImageDisplayEnabled = value; } }
+        public String ImageDisplayScreen { get { return Data.ImageDisplayScreen; } set { Data.ImageDisplayScreen = value; } }
 
 		#if ANDROID
 		public String ProjectDirectory { get { return Data.ProjectDirectory; } private set { Data.ProjectDirectory = value; } }
@@ -481,6 +507,7 @@ namespace Ares.Settings
             ShowTipOfTheDay = true;
             LastTipOfTheDay = -1;
             OutputDeviceIndex = -1;
+            Data.SetImageDefaults();
 			#if ANDROID
 			ProjectFolder = GetDefaultProjectDirectory();
 			PlayerName = "Android Player";
@@ -554,6 +581,11 @@ namespace Ares.Settings
             writer.WriteAttributeString("ShowTip", ShowTipOfTheDay ? "true" : "false");
             writer.WriteAttributeString("LastTip", LastTipOfTheDay.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteEndElement();
+            writer.WriteStartElement("Images");
+            writer.WriteAttributeString("Directory", ImagesDirectory);
+            writer.WriteAttributeString("DisplayEnabled", ImageDisplayEnabled ? "true" : "false");
+            writer.WriteAttributeString("Screen", ImageDisplayScreen);
+            writer.WriteEndElement();
             writer.WriteEndElement();
         }
 
@@ -566,6 +598,7 @@ namespace Ares.Settings
             }
             Version = reader.GetIntegerAttributeOrDefault("Version", 0);
             LastDownloadLocation = String.Empty;
+            Data.SetImageDefaults();
             reader.Read();
             while (reader.IsStartElement())
             {
@@ -759,6 +792,13 @@ namespace Ares.Settings
                         reader.ReadInnerXml();
                         reader.ReadEndElement();
                     }
+                }
+                else if (reader.IsStartElement("Images"))
+                {
+                    ImagesDirectory = reader.GetAttribute("Directory");
+                    ImageDisplayEnabled = reader.GetBooleanAttributeOrDefault("DisplayEnabled", false);
+                    ImageDisplayScreen = reader.GetAttribute("Screen");
+                    reader.ReadOuterXml();
                 }
                 else
                 {
