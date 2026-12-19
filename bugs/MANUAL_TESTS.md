@@ -214,11 +214,3 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 3. Open the Volume dialog again, set 30, click Play, and click Cancel while A is playing: playback stops, A's volume stays 50.
 4. Repeat step 2 with Pitch, Balance, Volume (dB), Tempo, Reverb and Speakers: OK during preview keeps the new value, and Cancel during preview keeps the old one.
 5. Best effort, the timing is hard to hit by hand, so a pass doesn't prove the race was reached: open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.
-
-## IMG1: image elements in the Editor (branch `feature/image-display`, commit "Image display: minimal Editor")
-
-Use a test folder `C:\AresTest\Images` with a few images, plus a subfolder `Taverns` with one image. Images are not shown on screen yet; that comes in later steps (with a very large and a corrupt test image).
-
-Passed 2026-12-19 (German UI): creating an image element in a mode, switching background/overlay (options enable/disable), choosing a file, renaming in the image editor, setting the maximum size. Passed 2026-12-20: adding an image to a sequential list; playing the list `[image, music]` doesn't hang at the image, the music starts; the images directory on the settings tab "Bilder" is kept; a file in a subfolder is stored as `Taverns\<name>`, a file outside the images directory is refused; undo/redo of image changes, one step per change; a link to an image shows the link icon and opens the image's editor. Still open:
-
-1. Save, close and reopen the project: the image elements and all their values are kept, and the error window shows nothing for them.
