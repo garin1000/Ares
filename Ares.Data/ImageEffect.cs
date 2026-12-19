@@ -24,7 +24,7 @@ namespace Ares.Data
 {
     class ImageEffect : ElementBase, IImageEffect
     {
-        private const int DefaultMaximumSizePercent = 50;
+        private const int DefaultMaximumSizePercent = 80;
 
         internal ImageEffect(int elementId, String title)
             : base(elementId)

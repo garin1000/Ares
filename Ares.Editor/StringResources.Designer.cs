@@ -773,7 +773,7 @@ namespace Ares.Editor {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Maximum size (% of screen):.
+        ///   Looks up a localized string similar to Maximum size (% of width and height):.
         /// </summary>
         internal static string ImageMaximumSize {
             get {

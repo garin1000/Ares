@@ -558,7 +558,7 @@ You should adapt some settings first.</value>
     <value>Stretch</value>
   </data>
   <data name="ImageMaximumSize" xml:space="preserve">
-    <value>Maximum size (% of screen):</value>
+    <value>Maximum size (% of width and height):</value>
   </data>
   <data name="ImageHidesOverlays" xml:space="preserve">
     <value>Hide all overlays</value>

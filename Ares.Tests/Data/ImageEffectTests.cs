@@ -50,7 +50,7 @@ namespace Ares.Tests.Data
             Assert.AreEqual(String.Empty, image.FilePath);
             Assert.AreEqual(ImageLayer.Background, image.Layer);
             Assert.AreEqual(ImageFitMode.Fit, image.FitMode);
-            Assert.AreEqual(50, image.MaximumSizePercent);
+            Assert.AreEqual(80, image.MaximumSizePercent);
             Assert.IsTrue(image.HidesOverlays);
         }
 
@@ -78,7 +78,7 @@ namespace Ares.Tests.Data
             Assert.AreEqual(String.Empty, read.FilePath);
             Assert.AreEqual(ImageLayer.Background, read.Layer);
             Assert.AreEqual(ImageFitMode.Fit, read.FitMode);
-            Assert.AreEqual(50, read.MaximumSizePercent);
+            Assert.AreEqual(80, read.MaximumSizePercent);
             Assert.IsTrue(read.HidesOverlays);
         }
 

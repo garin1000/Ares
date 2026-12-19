@@ -553,7 +553,7 @@ Soll es jetzt gespeichert werden?</value>
     <value>Strecken</value>
   </data>
   <data name="ImageMaximumSize" xml:space="preserve">
-    <value>Maximale Größe (% des Bildschirms):</value>
+    <value>Maximale Größe (% von Breite und Höhe):</value>
   </data>
   <data name="ImageHidesOverlays" xml:space="preserve">
     <value>Alle Einblendungen ausblenden</value>

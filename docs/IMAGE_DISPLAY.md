@@ -34,7 +34,7 @@ The Player shows images on a second monitor as an additional effect during a ses
   - image file, relative to the images directory
   - layer: background or overlay
   - fit mode: fit (black bars), fill (crop), stretch
-  - overlay only: maximum size as a share of the screen
+  - overlay only: maximum size in percent of the screen's width **and** height, default 80 %. The overlay fits into a box of p % × p % of the screen and keeps its aspect ratio; whichever side hits its limit first decides (1920×1080 at 50 %: box 960×540, a 3:2 map becomes 810×540).
   - background only: *Hide overlays* flag, default on
 - Usual new-element work, following the light-effects pattern: interface, implementation, `ElementFactory` (create + XML), `IElementVisitor.VisitImageEffect` and every implementer (`FileElementSearcher`, `FileLists`, `FileSearch`, `FileChecks`, `ReferenceChecks`, player visitors), a new `IElementPlayerClient` method; `MusicPlayer`/`MacroPlayer` reject the element.
 - **Idle image** is a project-level setting (file + fit mode), not an element. The file machinery walks elements only, so `FileLists`, `FileChecks` and package export (`.apkg`) need explicit additions for it, each with a test.
