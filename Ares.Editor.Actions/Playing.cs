@@ -156,6 +156,13 @@ namespace Ares.Editor.Actions
             Ares.Playing.PlayingModule.ElementPlayer.SetSoundPath(soundsDir);
         }
 
+        public static void ApplyVolumes(Ares.Playing.IPlayer player, int globalVolume, int musicVolume, int soundVolume)
+        {
+            player.SetVolume(Ares.Playing.VolumeTarget.Both, globalVolume);
+            player.SetVolume(Ares.Playing.VolumeTarget.Music, musicVolume);
+            player.SetVolume(Ares.Playing.VolumeTarget.Sounds, soundVolume);
+        }
+
         public bool IsPlaying { get; private set; }
 
         public bool IsElementPlaying(Ares.Data.IElement element)

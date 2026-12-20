@@ -214,3 +214,14 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 3. Open the Volume dialog again, set 30, click Play, and click Cancel while A is playing: playback stops, A's volume stays 50.
 4. Repeat step 2 with Pitch, Balance, Volume (dB), Tempo, Reverb and Speakers: OK during preview keeps the new value, and Cancel during preview keeps the old one.
 5. Best effort, the timing is hard to hit by hand, so a pass doesn't prove the race was reached: open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.
+
+## W4: stored volumes are applied when the Editor starts (commit pending)
+
+Use a music file M and a sound file S that are easy to hear, and no element that sets its own volumes.
+
+1. In the volume window, set Music to 20 and Sounds to 20 (Overall unchanged). Close the Editor.
+2. Start the Editor: the volume window shows Music 20 and Sounds 20. Play M from the File Explorer: it plays quietly (before the fix: full volume). Move the Music slider by one step: no audible jump in volume.
+3. Play S: it plays quietly as well, and moving the Sounds slider by one step causes no jump.
+4. Set Overall to 40 and close the Editor. Windows may remember the Editor's own volume, so start the Editor, open the Windows volume mixer, set the Editor's volume there to 100, then close and restart the Editor: the mixer shows the Editor at 40 again, and M plays quietly.
+5. Close the volume window (View menu, untick Volumes), close and restart the Editor without opening it: M and S still play at the stored volumes.
+6. Reset the sliders to your usual values.

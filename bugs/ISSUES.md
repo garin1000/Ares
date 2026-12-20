@@ -65,6 +65,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [S4](issues/S4.md) | File watcher is re-enabled before the import has run. | Sort, export, import | Checked |
 | [X4](issues/X4.md) | Import dialog checkboxes don't scroll, so wrong items get deselected. | Explorers, dialogs | Checked |
 | [X3](issues/X3.md) | Macro wait times over 1000 s crash the macro command dialog. | Explorers, dialogs | Checked |
+| [W4](issues/W4.md) | Stored volumes are not applied at startup; previews play at full volume until a slider is moved. | Main window, tags, search | Checked; **fixed, not verified in the app** |
 | [S1](issues/S1.md) | Projects whose file name starts with "Music" or "Sounds" can't be imported. | Sort, export, import | Checked |
 | [X6](issues/X6.md) | Selecting an error node in the File Explorer crashes. | Explorers, dialogs | Checked |
 | [X12](issues/X12.md) | Double-clicking a column header in the error window crashes. | Explorers, dialogs | Checked |
