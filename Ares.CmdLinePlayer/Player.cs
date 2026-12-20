@@ -125,6 +125,9 @@ namespace Ares.CmdLinePlayer
     }
 
     class Player : INetworkClient
+#if !MONO
+        , IImageControlClient
+#endif
     {
         public Player(Ares.Playing.BassInit init)
         {
@@ -134,6 +137,9 @@ namespace Ares.CmdLinePlayer
 
         private INetworks m_Network;
         private PlayingControl m_PlayingControl;
+#if !MONO
+        private ImageDisplay m_ImageDisplay;
+#endif
         private Ares.Playing.BassInit m_BassInit;
 
         private BasicSettings m_BasicSettings;
@@ -293,6 +299,9 @@ namespace Ares.CmdLinePlayer
             {
                 Settings.Settings.Instance.OutputDeviceIndex = options.OutputDevice;
             }
+#if !MONO
+            m_ImageDisplay = new ImageDisplay(ImageErrorOccurred, ImageScreensChanged);
+#endif
             if (!String.IsNullOrEmpty(options.InitialProject))
             {
                 if (options.InitialProject.EndsWith(".apkg", StringComparison.InvariantCultureIgnoreCase))
@@ -386,6 +395,10 @@ namespace Ares.CmdLinePlayer
             m_BroadcastTimer.Enabled = false;
             m_Network.StopUdpBroadcast();
             m_Network.Shutdown();
+#if !MONO
+            m_ImageDisplay.CopyChoiceToSettings();
+            m_ImageDisplay.Dispose();
+#endif
             m_PlayingControl.Dispose();
             WriteSettings();
             Settings.Settings.Instance.Shutdown();
@@ -821,5 +834,51 @@ namespace Ares.CmdLinePlayer
         }
 
         #endregion
+
+#if !MONO
+        #region IImageControlClient
+
+        public ImageScreens GetImageScreens()
+        {
+            return m_ImageDisplay.GetScreens();
+        }
+
+        public void SetImageDisplay(bool enabled, String deviceName)
+        {
+            m_ImageDisplay.SetDisplay(enabled, deviceName);
+        }
+
+        #endregion
+
+        // Both are called on the image screen thread. Network writes can block
+        // (a slow controller, the command thread holding the connection lock),
+        // so they run on the thread pool and never stall the image screen.
+
+        private void ImageErrorOccurred(String message)
+        {
+            Messages.AddMessage(MessageType.Error, message);
+            ThreadPool.QueueUserWorkItem(state =>
+            {
+                INetworks network = m_Network;
+                if (network != null)
+                {
+                    network.ErrorOccurred(-1, message);
+                }
+            });
+        }
+
+        private void ImageScreensChanged()
+        {
+            ThreadPool.QueueUserWorkItem(state =>
+            {
+                INetworks network = m_Network;
+                if (network != null)
+                {
+                    // read when sent, so the last list sent is always the current one
+                    network.InformClientOfImageScreens(m_ImageDisplay.GetScreens());
+                }
+            });
+        }
+#endif
     }
 }

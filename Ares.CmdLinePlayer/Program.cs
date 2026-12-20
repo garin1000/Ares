@@ -39,6 +39,10 @@ namespace Ares.CmdLinePlayer
                 {
                     arg = arg.Substring(paramName.Length);
                     System.Threading.Thread.CurrentThread.CurrentUICulture = new System.Globalization.CultureInfo(arg);
+#if !MONO
+                    // also for the image screen threads, so their messages use the player's language
+                    System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = System.Threading.Thread.CurrentThread.CurrentUICulture;
+#endif
                 }
             }
 			

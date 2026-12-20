@@ -52,6 +52,7 @@
     <Compile Include="AndroidStringResources.cs" />
     <Compile Include="Messages.cs" />
     <Compile Include="MusicInfo.cs" />
+    <Compile Include="ImageScreenProtocol.cs" />
     <Compile Include="Network.cs" />
     <Compile Include="PlayingControl.cs" />
   </ItemGroup>

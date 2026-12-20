@@ -51,6 +51,16 @@ namespace Ares.Players
         void ChangeMode(String title);
     }
 
+    /// <summary>
+    /// Implemented additionally by a network client that can show images;
+    /// a controller learns of the screens only from such a player.
+    /// </summary>
+    public interface IImageControlClient
+    {
+        ImageScreens GetImageScreens();
+        void SetImageDisplay(bool enabled, String deviceName);
+    }
+
     public interface IUDPBroadcast
     {
         void InitConnectionData();
@@ -79,6 +89,7 @@ namespace Ares.Players
         void InformClientOfVolume(Ares.Playing.VolumeTarget target, int value);
         void InformClientOfFading(int fadeTime, bool fadeOnlyOnChange);
         void InformClientOfImportProgress(int percent, String additionalInfo);
+        void InformClientOfImageScreens(ImageScreens screens);
     }
 
     public interface INetworks : INetwork, IUDPBroadcast
@@ -207,6 +218,11 @@ namespace Ares.Players
         public void InformClientOfImportProgress(int percent, String additionalInfo)
         {
             foreach (INetwork network in mNetworks) if (network != null) network.InformClientOfImportProgress(percent, additionalInfo);
+        }
+
+        public void InformClientOfImageScreens(ImageScreens screens)
+        {
+            foreach (INetwork network in mNetworks) if (network != null) network.InformClientOfImageScreens(screens);
         }
 
         public Networks(INetworkClient client, bool useLegacy, bool useWeb)
@@ -442,6 +458,20 @@ namespace Ares.Players
             InformImportProgress(percent, additionalInfo);
         }
 
+        public void InformClientOfImageScreens(ImageScreens screens)
+        {
+            byte[] package = ImageScreenProtocol.EncodeScreenList(screens);
+            // check and write under one lock, so 21 never reaches a newly connected client;
+            // only a controller that announced image support (17) understands 21
+            lock (syncObject)
+            {
+                if (ClientConnected && m_ImageScreensRequested)
+                {
+                    WriteToClient(package, 0, package.Length);
+                }
+            }
+        }
+
         public void ListenInThread()
         {
             bool goOn = true;
@@ -536,6 +566,7 @@ namespace Ares.Players
             lock (syncObject)
             {
                 client = aClient;
+                m_ImageScreensRequested = false;
                 Ares.Playing.PlayingModule.AddCallbacks(this);
                 ClientConnected = true;
             }
@@ -604,6 +635,7 @@ namespace Ares.Players
                     m_PingTimer = null;
                 }
                 continueListenForCommands = false;
+                m_ImageScreensRequested = false;
                 if (client != null)
                 {
                     if (client.Client != null)
@@ -982,6 +1014,14 @@ namespace Ares.Players
                             networkClient.SetFadingOnPreviousNext(fadingOption, fadingTime);
                         }
                     }
+                    else if (command == ImageScreenProtocol.RequestScreensCommand)
+                    {
+                        RequestImageScreens();
+                    }
+                    else if (command == ImageScreenProtocol.SetDisplayCommand)
+                    {
+                        ReadSetImageDisplay();
+                    }
                     lock (syncObject)
                     {
                         goOn = continueListenForCommands;
@@ -1000,6 +1040,45 @@ namespace Ares.Players
             {
                 Messages.AddMessage(MessageType.Warning, StringResources.KeyListenError + e.Message);
                 DoDisconnect(true);
+            }
+        }
+
+        private void RequestImageScreens()
+        {
+            IImageControlClient imageClient = networkClient as IImageControlClient;
+            if (imageClient == null)
+                return; // a player without images ignores 17, so the controller never sends 18
+            lock (syncObject)
+            {
+                m_ImageScreensRequested = true;
+            }
+            InformClientOfImageScreens(imageClient.GetImageScreens());
+        }
+
+        private void ReadSetImageDisplay()
+        {
+            bool enabled;
+            String deviceName;
+            // always read the whole command, so the next one is read correctly
+            bool success = ImageScreenProtocol.TryReadSetDisplay(ReadFromClient, out enabled, out deviceName);
+            IImageControlClient imageClient = networkClient as IImageControlClient;
+            if (!success || imageClient == null)
+            {
+                Messages.AddMessage(MessageType.Debug, "Image display command ignored.");
+                return;
+            }
+            imageClient.SetImageDisplay(enabled, deviceName);
+            InformClientOfImageScreens(imageClient.GetImageScreens());
+        }
+
+        /// <returns>the next count bytes from the client, or null</returns>
+        private byte[] ReadFromClient(int count)
+        {
+            Byte[] data = new Byte[count];
+            lock (syncObject)
+            {
+                bool success = client != null && client.Connected && ReadFromStream(client.GetStream(), data, count, 500);
+                return success ? data : null;
             }
         }
 
@@ -1540,6 +1619,9 @@ namespace Ares.Players
         private bool continueListenForCommands = true;
 
         private bool forceShutdown = false;
+
+        // guarded by syncObject; the client sent 17 on this connection
+        private bool m_ImageScreensRequested = false;
 
         public bool ClientConnected { get; set; }
 

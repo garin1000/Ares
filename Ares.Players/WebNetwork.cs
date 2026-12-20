@@ -1642,6 +1642,11 @@ namespace Ares.Players.Web
             if (ClientConnected)
                 mAppHost.InfoSender.InformClientOfImportProgress(percent, additionalInfo);
         }
+
+        public void InformClientOfImageScreens(ImageScreens screens)
+        {
+            // the web controller doesn't choose the screen
+        }
     }
 
     class CultureAwareServiceRunner<T> : ServiceRunner<T>

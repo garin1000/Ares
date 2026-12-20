@@ -1,0 +1,17 @@
+# Golden byte vectors of the image screen protocol (TCP messages 18 and 21).
+# Shared by the C# tests (Ares.Tests) and the Java check (Ares.Controllers).
+# Format: name = bytes in hex, each message complete with its command byte.
+# Strings: 2-byte big-endian length + UTF-8; ints: 4 bytes big-endian.
+
+# 21, enabled; DISPLAY1 1920x1080 primary (2), DISPLAY2 2560x1440 selected + selectable (5),
+# DISPLAY3 1280x1024 selectable (4)
+screenList_threeScreens = 15 00 01 15 01 02 00 00 07 80 00 00 04 38 00 0C 5C 5C 2E 5C 44 49 53 50 4C 41 59 31 15 01 05 00 00 0A 00 00 00 05 A0 00 0C 5C 5C 2E 5C 44 49 53 50 4C 41 59 32 15 01 04 00 00 05 00 00 00 04 00 00 0C 5C 5C 2E 5C 44 49 53 50 4C 41 59 33 15 02 00
+
+# 21, disabled, no screens
+screenList_empty = 15 00 00 15 02 00
+
+# 18, enabled, \\.\DISPLAY2
+setDisplay_enabled = 12 00 00 00 01 00 0C 5C 5C 2E 5C 44 49 53 50 4C 41 59 32
+
+# 18, disabled, no screen
+setDisplay_disabled = 12 00 00 00 00 00 00

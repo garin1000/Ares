@@ -32,6 +32,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- pure protocol code, linked so the tests don't need all of Ares.Players -->
+    <Compile Include="..\Ares.Players\ImageScreenProtocol.cs" Link="Players\ImageScreenProtocol.cs" />
+    <None Update="Players\ImageScreenProtocol.golden.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- native part of System.Data.SQLite, for tests on a temp tags database -->
     <None Include="..\Libraries\SQLite.Interop.dll" Link="SQLite.Interop.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

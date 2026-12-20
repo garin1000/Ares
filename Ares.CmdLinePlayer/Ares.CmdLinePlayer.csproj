@@ -55,9 +55,12 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="ImageDisplay.cs" />
     <Compile Include="Options.cs" />
     <Compile Include="Player.cs" />
     <Compile Include="Program.cs" />
@@ -77,6 +80,10 @@
     <Content Include="Ares.ico" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\Ares.CommonGUI\Ares.CommonGUI.csproj">
+      <Project>{ED16F93E-23F3-4075-B72D-F64E49D08E2D}</Project>
+      <Name>Ares.CommonGUI</Name>
+    </ProjectReference>
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj">
       <Project>{F64D6AF3-3543-47F0-A7B8-0336750B09C3}</Project>
       <Name>Ares.Data</Name>
