@@ -108,7 +108,8 @@ namespace Ares.Settings
         public bool ImageDisplayEnabled { get { return m_ImageDisplayEnabled; } set { m_ImageDisplayEnabled = value; } }
         public String ImageDisplayScreen { get { return m_ImageDisplayScreen ?? String.Empty; } set { m_ImageDisplayScreen = value; } }
 
-        public static String DefaultImagesDirectory { get { return Environment.GetFolderPath(Environment.SpecialFolder.MyPictures); } }
+        /// <summary>A folder of its own, so package imports never touch the user's personal pictures.</summary>
+        public static String DefaultImagesDirectory { get { return System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Ares"); } }
 
         public void SetImageDefaults()
         {

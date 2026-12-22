@@ -85,7 +85,7 @@ namespace Ares.Tests.Settings
 
             Assert.IsTrue(settings.ReadFromFile(m_TestDir));
 
-            Assert.AreEqual(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), settings.ImagesDirectory);
+            Assert.AreEqual(ExpectedDefaultImagesDirectory, settings.ImagesDirectory);
             Assert.IsFalse(settings.ImageDisplayEnabled);
             Assert.AreEqual(String.Empty, settings.ImageDisplayScreen);
         }
@@ -95,7 +95,7 @@ namespace Ares.Tests.Settings
         {
             AresSettings.Instance.ImagesDirectory = String.Empty;
 
-            Assert.AreEqual(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), AresSettings.Instance.ImagesDirectory);
+            Assert.AreEqual(ExpectedDefaultImagesDirectory, AresSettings.Instance.ImagesDirectory);
         }
 
         [TestMethod]
@@ -120,9 +120,15 @@ namespace Ares.Tests.Settings
 
             Assert.IsTrue(AresSettings.Instance.ReadFromFile(m_TestDir));
 
-            Assert.AreEqual(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), AresSettings.Instance.ImagesDirectory);
+            Assert.AreEqual(ExpectedDefaultImagesDirectory, AresSettings.Instance.ImagesDirectory);
             Assert.IsFalse(AresSettings.Instance.ImageDisplayEnabled);
             Assert.AreEqual(String.Empty, AresSettings.Instance.ImageDisplayScreen);
+        }
+
+        /// <summary>A folder of its own, apart from the user's personal pictures.</summary>
+        private static string ExpectedDefaultImagesDirectory
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "Ares"); }
         }
 
         private void WriteSettingsFile(string innerXml)
@@ -139,7 +145,7 @@ namespace Ares.Tests.Settings
             settings.ImagesDirectory = null;
             settings.ImageDisplayScreen = null;
 
-            Assert.AreEqual(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), settings.ImagesDirectory);
+            Assert.AreEqual(ExpectedDefaultImagesDirectory, settings.ImagesDirectory);
             Assert.AreEqual(String.Empty, settings.ImageDisplayScreen);
         }
     }
