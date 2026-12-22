@@ -30,6 +30,7 @@ Lautsprecher nicht verfügbar oder Datei ist Stereo.
 </string>
 <string name="UnexpectedError">Unerwarteter Fehler: {0}</string>
 <string name="FilePlayingError">Fehler beim Abspielen der Datei: {0}</string>
+<string name="ImagePathError">Ungültiger Bildpfad (muss im Bilderverzeichnis liegen): {0}</string>
 <string name="SetVolumeError">Fehler beim Setzen der Lautstärke: {0}</string>
 <string name="SetEffectError">Fehler beim Setzen eines Effekts: {0}</string>
 <string name="SpeakerNotAvailable">Der eingestellte Lautsprecher ist nicht verfügbar.</string>

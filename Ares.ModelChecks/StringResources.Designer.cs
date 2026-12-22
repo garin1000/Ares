@@ -131,7 +131,16 @@ namespace Ares.ModelInfo {
                 return ResourceManager.GetString("IdleImageNotFound", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Image path {0} does not lie inside the images directory.
+        /// </summary>
+        internal static string ImageOutsideImagesDirectory {
+            get {
+                return ResourceManager.GetString("ImageOutsideImagesDirectory", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Some imported files already exist on disk. Overwrite these with the imported ones?.
         /// </summary>

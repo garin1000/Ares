@@ -122,6 +122,22 @@ namespace Ares.Tests.Playing
         }
 
         [TestMethod]
+        public void OverlayOutsideImagesDirectory_ReportedAndSequenceContinues()
+        {
+            ISequentialContainer scene = DataModule.ElementFactory.CreateSequentialContainer("Scene");
+            IImageEffect outside = CreateImage("map.png", ImageLayer.Overlay);
+            outside.FilePath = @"..\" + m_FilePrefix + "map.png";
+            scene.AddElement(outside);
+            scene.AddElement(CreateImage("after.jpg", ImageLayer.Background));
+
+            PlayAndWaitUntilFinished(scene);
+
+            Assert.AreEqual(PathOf("after.jpg"), BackgroundPath());
+            AssertOverlays();
+            Assert.AreEqual(1, m_Callbacks.Errors.Count);
+        }
+
+        [TestMethod]
         public void InvalidOverlayPath_ReportedAndSequenceContinues()
         {
             ISequentialContainer scene = DataModule.ElementFactory.CreateSequentialContainer("Scene");

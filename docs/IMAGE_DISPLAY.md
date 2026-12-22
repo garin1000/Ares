@@ -42,7 +42,8 @@ The players show images on a second monitor as an additional effect during a ses
 ## Files
 
 - **Images directory** in the settings (`ImagesDirectory`), like the music and sounds directories, in Editor and players. Default: `Pictures\Ares`, a folder of its own, because package imports may overwrite files of the same name. The command-line player needs a restart after it changes.
-- Model checks (`Ares.ModelChecks`): image element without a file, missing image file, missing idle image. `ImageFiles.cs` holds the extensions and the "inside the images directory" check.
+- **Paths must lie inside the images directory** (element images and idle image). `Ares.Data/ImagePaths.TryResolve` refuses empty, rooted, invalid and `..`-escaping paths; players report such an element as an error and continue as with a failed image, the Editor's thumbnail shows nothing.
+- Model checks (`Ares.ModelChecks`): image element without a file, path outside the images directory, missing image file, missing idle image. `ImageFiles.cs` holds the extensions and the "inside the images directory" check for the Editor's file selection.
 - Package export/import carries the images under `Images/`; entries that are not image files are refused on import, images outside the images directory are left out of the export.
 - Formats: whatever GDI+ on .NET Framework reads (JPG, PNG, BMP, GIF), EXIF rotation applied. No WebP/AVIF.
 

@@ -40,6 +40,10 @@ namespace Ares.ModelInfo
 		{
 			get { return global::Android.App.Application.Context.Resources.GetText (Resource.String.IdleImageNotFound);}
 		}
+		public static String ImageOutsideImagesDirectory
+		{
+			get { return global::Android.App.Application.Context.Resources.GetText (Resource.String.ImageOutsideImagesDirectory);}
+		}
 		public static String ImportOverwrite
 		{
 			get { return global::Android.App.Application.Context.Resources.GetText (Resource.String.ImportOverwrite);}

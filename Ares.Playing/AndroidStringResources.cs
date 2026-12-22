@@ -52,6 +52,7 @@ namespace Ares.Playing
 		public static String SpeakerError { get { return global::Android.App.Application.Context.Resources.GetText(Resource.String.SpeakerError); } }
 		public static String UnexpectedError { get { return global::Android.App.Application.Context.Resources.GetText(Resource.String.UnexpectedError); } }
 		public static String FilePlayingError { get { return global::Android.App.Application.Context.Resources.GetText(Resource.String.FilePlayingError); } }
+		public static String ImagePathError { get { return global::Android.App.Application.Context.Resources.GetText(Resource.String.ImagePathError); } }
 		public static String SetVolumeError { get { return global::Android.App.Application.Context.Resources.GetText(Resource.String.SetVolumeError); } }
 		public static String SetEffectError { get { return global::Android.App.Application.Context.Resources.GetText(Resource.String.SetEffectError); } }
 		public static String SpeakerNotAvailable { get { return global::Android.App.Application.Context.Resources.GetText(Resource.String.SpeakerNotAvailable); } }

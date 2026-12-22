@@ -95,6 +95,18 @@ namespace Ares.Tests.CommonGUI
         }
 
         [TestMethod]
+        public void ShowFile_PathOutsideTheImagesDirectory_ShowsNothing()
+        {
+            CreateViewHandle();
+            m_Thumbnail.ShowFile(ImagesDir, "a.jpg");
+            Assert.IsTrue(PumpUntil(() => Shows(@"C:\Images\a.jpg")));
+
+            m_Thumbnail.ShowFile(ImagesDir, @"..\Windows\b.jpg");
+
+            Assert.IsTrue(PumpUntil(() => m_Thumbnail.View.Background == null), "image outside the images directory shown");
+        }
+
+        [TestMethod]
         public void ShowFile_BeforeTheViewHasAHandle_ShownOnceItHasOne()
         {
             m_Thumbnail.ShowFile(ImagesDir, "a.jpg");

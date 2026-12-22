@@ -51,7 +51,8 @@ namespace Ares.CommonGUI
         public ImageCompositionView View { get; private set; }
 
         /// <summary>
-        /// Shows the image; an empty or invalid path shows nothing.
+        /// Shows the image; an empty or invalid path, or one outside the
+        /// images directory, shows nothing.
         /// </summary>
         public void ShowFile(String imagesDirectory, String relativePath)
         {
@@ -61,16 +62,10 @@ namespace Ares.CommonGUI
 
         private static ImageItem CreateItem(String imagesDirectory, String relativePath)
         {
-            if (String.IsNullOrEmpty(relativePath))
+            String fullPath;
+            if (!Ares.Data.ImagePaths.TryResolve(imagesDirectory, relativePath, out fullPath))
                 return null;
-            try
-            {
-                return new ImageItem(Path.Combine(imagesDirectory ?? String.Empty, relativePath), ImageFitMode.Fit, 100);
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
+            return new ImageItem(fullPath, ImageFitMode.Fit, 100);
         }
 
         public void Dispose()

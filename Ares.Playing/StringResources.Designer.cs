@@ -359,7 +359,16 @@ namespace Ares.Playing {
                 return ResourceManager.GetString("IllTypeError", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Invalid image path (must lie inside the images directory): {0} ähnelt.
+        /// </summary>
+        internal static string ImagePathError {
+            get {
+                return ResourceManager.GetString("ImagePathError", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Memory error ähnelt.
         /// </summary>

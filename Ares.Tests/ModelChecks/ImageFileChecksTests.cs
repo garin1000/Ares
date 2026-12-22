@@ -54,6 +54,8 @@ namespace Ares.Tests.ModelChecks
         {
             AresSettings.Instance.ImagesDirectory = m_OldImagesDir;
             Directory.Delete(m_ImagesDir, true);
+            if (Directory.Exists(m_ImagesDir + "_outside"))
+                Directory.Delete(m_ImagesDir + "_outside", true);
         }
 
         [TestMethod]
@@ -167,6 +169,36 @@ namespace Ares.Tests.ModelChecks
         }
 
         [TestMethod]
+        public void ExistingImageOutsideImagesDirectory_Error()
+        {
+            IImageEffect image = CreateImage(Path.Combine("..", CreateOutsideImage()));
+            IProject project = CreateProject(image);
+
+            IList<ModelError> errors = Check(project, image);
+
+            Assert.AreEqual(1, errors.Count);
+            Assert.AreEqual(ModelError.ErrorSeverity.Error, errors[0].Severity);
+        }
+
+        [TestMethod]
+        public void ExistingImageWithRootedPath_Error()
+        {
+            IImageEffect image = CreateImage(Path.Combine(Path.GetDirectoryName(m_ImagesDir), CreateOutsideImage()));
+            IProject project = CreateProject(image);
+
+            Assert.AreEqual(1, Check(project, image).Count);
+        }
+
+        [TestMethod]
+        public void ExistingIdleOutsideImagesDirectory_ErrorOnProject()
+        {
+            IProject project = CreateProject(CreateImage("tavern.jpg"));
+            project.IdleImageFilePath = Path.Combine("..", CreateOutsideImage());
+
+            Assert.AreEqual(1, Check(project, project).Count);
+        }
+
+        [TestMethod]
         public void NoIdle_NoError()
         {
             IProject project = CreateProject(CreateImage("tavern.jpg"));
@@ -196,6 +228,18 @@ namespace Ares.Tests.ModelChecks
                 mode.AddElement(DataModule.ElementFactory.CreateModeElement(element.Title, element));
             }
             return project;
+        }
+
+        /// <summary>
+        /// Creates an image next to the images directory; returns the path
+        /// relative to their common parent.
+        /// </summary>
+        private String CreateOutsideImage()
+        {
+            String outsideDir = m_ImagesDir + "_outside";
+            Directory.CreateDirectory(outsideDir);
+            File.WriteAllText(Path.Combine(outsideDir, "outside.jpg"), "not really an image");
+            return Path.Combine(Path.GetFileName(outsideDir), "outside.jpg");
         }
 
         private String InImagesDir(String relativePath)

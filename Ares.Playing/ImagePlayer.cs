@@ -183,16 +183,13 @@ namespace Ares.Playing
             {
                 imagePath = m_ImagePath;
             }
-            try
+            String path;
+            if (!Ares.Data.ImagePaths.TryResolve(imagePath, filePath, out path))
             {
-                String path = System.IO.Path.Combine(imagePath, filePath ?? String.Empty);
-                return new ImageItem(path, fitMode, maximumSizePercent);
-            }
-            catch (ArgumentException ex)
-            {
-                ErrorHandling.ErrorOccurred(elementId, ex.Message);
+                ErrorHandling.ErrorOccurred(elementId, String.Format(StringResources.ImagePathError, filePath));
                 return null;
             }
+            return new ImageItem(path, fitMode, maximumSizePercent);
         }
 
         public void NotifyDisplay(int elementId)

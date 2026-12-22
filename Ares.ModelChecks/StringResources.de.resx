@@ -129,6 +129,9 @@
   <data name="IdleImageNotFound" xml:space="preserve">
     <value>Ruhebild {0} nicht gefunden</value>
   </data>
+  <data name="ImageOutsideImagesDirectory" xml:space="preserve">
+    <value>Bildpfad {0} liegt nicht im Bilderverzeichnis</value>
+  </data>
   <data name="ImportOverwrite" xml:space="preserve">
     <value>Einige importierte Dateien sind bereits vorhanden. Sollen die vorhandenen Dateien überschrieben werden?</value>
   </data>

@@ -158,7 +158,9 @@ namespace Ares.ModelInfo
                 AddError(m_ModelErrors, ModelError.ErrorSeverity.Error, StringResources.ImageWithoutFile, imageEffect);
                 return;
             }
-            String fullPath = GetImagePath(imageEffect.FilePath);
+            String fullPath;
+            if (!TryGetImagePath(imageEffect.FilePath, imageEffect, out fullPath))
+                return;
             if (!System.IO.File.Exists(fullPath))
             {
                 AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
@@ -170,7 +172,9 @@ namespace Ares.ModelInfo
         {
             if (String.IsNullOrEmpty(project.IdleImageFilePath))
                 return;
-            String fullPath = GetImagePath(project.IdleImageFilePath);
+            String fullPath;
+            if (!TryGetImagePath(project.IdleImageFilePath, project, out fullPath))
+                return;
             if (!System.IO.File.Exists(fullPath))
             {
                 AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
@@ -179,19 +183,16 @@ namespace Ares.ModelInfo
         }
 
         /// <summary>
-        /// Full path of an image; for an invalid path just the path itself
-        /// (File.Exists is false for it).
+        /// Full path of an image inside the images directory; reports an error
+        /// on the element for a path that is invalid or lies outside it.
         /// </summary>
-        private static String GetImagePath(String relativePath)
+        private bool TryGetImagePath(String relativePath, Object element, out String fullPath)
         {
-            try
-            {
-                return System.IO.Path.Combine(Ares.Settings.Settings.Instance.ImagesDirectory, relativePath);
-            }
-            catch (ArgumentException)
-            {
-                return relativePath;
-            }
+            if (Ares.Data.ImagePaths.TryResolve(Ares.Settings.Settings.Instance.ImagesDirectory, relativePath, out fullPath))
+                return true;
+            AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
+                String.Format(StringResources.ImageOutsideImagesDirectory, relativePath), element);
+            return false;
         }
 
         public void VisitMusicByTags(IMusicByTags musicByTags)

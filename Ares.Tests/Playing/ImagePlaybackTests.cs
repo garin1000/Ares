@@ -116,6 +116,32 @@ namespace Ares.Tests.Playing
         }
 
         [TestMethod]
+        public void RootedPath_RefusedAndReported()
+        {
+            AssertPathRefused(@"C:\Windows\" + m_FilePrefix + "outside.jpg");
+        }
+
+        [TestMethod]
+        public void PathLeavingImagesDirectory_RefusedAndReported()
+        {
+            AssertPathRefused(@"..\" + m_FilePrefix + "outside.jpg");
+        }
+
+        private void AssertPathRefused(string filePath)
+        {
+            ISequentialContainer scene = DataModule.ElementFactory.CreateSequentialContainer("Scene");
+            scene.AddElement(CreateBackground("first.jpg"));
+            IImageEffect outside = DataModule.ElementFactory.CreateImageEffect("Outside");
+            outside.FilePath = filePath;
+            scene.AddElement(outside);
+
+            PlayAndWaitUntilFinished(scene);
+
+            AssertBackground("first.jpg");
+            Assert.IsTrue(m_Callbacks.Errors.Count > 0, "error not reported");
+        }
+
+        [TestMethod]
         public void NoDisplay_BackgroundStillTracked()
         {
             PlayingModule.SetImageDisplay(null);

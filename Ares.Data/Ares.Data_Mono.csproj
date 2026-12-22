@@ -105,6 +105,7 @@
     <Compile Include="XmlHelpers.cs" />
     <Compile Include="Macros.cs" />
     <Compile Include="ImageEffect.cs" />
+    <Compile Include="ImagePaths.cs" />
     <Compile Include="MusicByTags.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -201,6 +201,9 @@
   <data name="FilePlayingError" xml:space="preserve">
     <value>Error playing the file: {0}</value>
   </data>
+  <data name="ImagePathError" xml:space="preserve">
+    <value>Invalid image path (must lie inside the images directory): {0}</value>
+  </data>
   <data name="SetVolumeError" xml:space="preserve">
     <value>Error setting the volume: {0}</value>
   </data>

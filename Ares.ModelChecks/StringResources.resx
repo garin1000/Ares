@@ -129,6 +129,9 @@
   <data name="IdleImageNotFound" xml:space="preserve">
     <value>Idle image {0} not found</value>
   </data>
+  <data name="ImageOutsideImagesDirectory" xml:space="preserve">
+    <value>Image path {0} does not lie inside the images directory</value>
+  </data>
   <data name="ImportOverwrite" xml:space="preserve">
     <value>Some imported files already exist on disk. Overwrite these with the imported ones?</value>
   </data>

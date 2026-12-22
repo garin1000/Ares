@@ -55,6 +55,7 @@
     <Compile Include="Macros.cs" />
     <Compile Include="Modes.cs" />
     <Compile Include="ImageEffect.cs" />
+    <Compile Include="ImagePaths.cs" />
     <Compile Include="MusicByTags.cs" />
     <Compile Include="ProjectInterfaces.cs" />
     <Compile Include="ProjectManager.cs" />

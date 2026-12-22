@@ -29,6 +29,7 @@
 <string name="SpeakerError">Unavailable speaker, or file is stereo.</string>
 <string name="UnexpectedError">Unexpected error: {0}</string>
 <string name="FilePlayingError">Error playing the file: {0}</string>
+<string name="ImagePathError">Invalid image path (must lie inside the images directory): {0}</string>
 <string name="SetVolumeError">Error setting the volume: {0}</string>
 <string name="SetEffectError">Error setting an effect: {0}</string>
 <string name="SpeakerNotAvailable">The configured speaker is not available.</string>

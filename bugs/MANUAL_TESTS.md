@@ -235,7 +235,7 @@ Use a test library (copy of a few files), not the real one: point the Editor's m
 2a. Playlist: in the test music folder, create `Lists\party.m3u` with the line `..\Rock\a.mp3` (and the file `Rock\a.mp3`), add the playlist to a project, export and import it into a fresh test library: the import works and `Rock\a.mp3` is there.
 3. S5 (needs 7-Zip): open a copy of the exported `.apkg` with 7-Zip and add a file under the name `Music\..\..\evil.txt` (7-Zip: rename an added file to that path inside the archive). Import it: the Editor reports "invalid import file", and no `evil.txt` appears next to `C:\AresTest`, and no other file of the package was written.
 
-## IMG2: background image on the screen chosen in the Windows Controller (`c39e3f9`, `11ae462`, `a7b1fbf`)
+## IMG2: background image on the screen chosen in the Windows Controller (`c39e3f9`, `11ae462`, `a7b1fbf`, `5d9927d`)
 
 Set the images directory to a test folder such as `C:\AresTest\Images` with a few images, one very large image (8000x6000) and one corrupt file (a renamed .txt). Use a PC with a second monitor. In the Editor, create a project with a mode that has three image elements (background layer) on keys: F5 = a normal image, F6 = the 8000x6000 image, F7 = the corrupt file. Save it. Build the Controller (`build\Ares\Controller\Ares.Controller.exe`) and the command-line player (Debug, `bin\Debug`) from this commit.
 
@@ -245,7 +245,7 @@ Set the images directory to a test folder such as `C:\AresTest\Images` with a fe
 4. Settings > Images, untick the box, OK: the window on the second monitor disappears. Tick it again, OK: it comes back with the last image.
 5. Unplug the second monitor (or switch it off so Windows removes it): the window disappears, the primary monitor shows nothing. Open Settings > Images: the list is empty, the box and the list are disabled, and the note says no second screen is attached; OK keeps the player's choice. Plug it back in: the image comes back on it without any action.
 6. Close the Controller (it stops the player), start it again: images show on the second monitor again without opening Settings.
-7. The player owns the choice (commit "Image display: the player owns the screen choice"): untick "Show images", OK, close the Controller and start it again: no image window appears, and Settings > Images shows the box unticked and the same monitor. Tick it again, OK. The Controller never changes the screen on its own when it connects.
+7. The player owns the choice (`5d9927d`): untick "Show images", OK, close the Controller and start it again: no image window appears, and Settings > Images shows the box unticked and the same monitor. Tick it again, OK. The Controller never changes the screen on its own when it connects.
 7a. Settings > Images, change the screen or the box, then Cancel: nothing changes on the screens. Open Settings again, change only something on another tab (e.g. Display), OK: the image screen doesn't change.
 7b. With three monitors (if available): choose monitor 3, OK, unplug monitor 3; open Settings, change only another tab, OK: the player does not switch to monitor 2. Plug monitor 3 back in: images return there.
 7b2. With the Editor open the whole time: in the Controller untick "Show images", OK, close the Editor, then close and restart the Controller: images stay off (the Editor didn't write the old choice back). Same with the WinForms Player connected instead.
@@ -356,3 +356,10 @@ Two monitors; the WinForms Player (`Ares.Player.exe`), not the command-line play
 5. Connect the Java Controller to the WinForms Player: its screen choice lists the monitors (the one with the Player window not selectable), choosing one shows the images there, and "Hide Images" works. Unplugging/plugging a monitor updates the Controller's list.
 6. Close and restart the Player: the chosen screen and the check box are restored.
 7. The command-line player still shows images as before (IMG2 steps 1–3; its image code moved to a shared class).
+
+## IMG13: image paths must lie inside the images directory (commit "Image display: image paths restricted to the images directory")
+
+A project file edited by hand (text editor): one image element with `..\outside.jpg` as file, one with an absolute path such as `C:\Windows\Web\Wallpaper\Windows\img0.jpg`, and the project's idle image set to an absolute path.
+
+1. Open the project in the Editor: the error window lists both elements and the project with "Image path ... does not lie inside the images directory" ("Bildpfad ... liegt nicht im Bilderverzeichnis"). The elements' thumbnails stay black.
+2. Play the project in a player with image display switched on: no idle image; playing either element shows nothing and reports "Invalid image path (must lie inside the images directory): ..." ("Ungültiger Bildpfad (muss im Bilderverzeichnis liegen): ..."). A sequence holding such an element continues with its next element.
