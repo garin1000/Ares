@@ -59,6 +59,7 @@ namespace Ares.Players
     {
         ImageScreens GetImageScreens();
         void SetImageDisplay(bool enabled, String deviceName);
+        void HideAllImages();
     }
 
     public interface IUDPBroadcast
@@ -1021,6 +1022,12 @@ namespace Ares.Players
                     else if (command == ImageScreenProtocol.SetDisplayCommand)
                     {
                         ReadSetImageDisplay();
+                    }
+                    else if (command == ImageScreenProtocol.HideImagesCommand)
+                    {
+                        IImageControlClient imageClient = networkClient as IImageControlClient;
+                        if (imageClient != null)
+                            imageClient.HideAllImages();
                     }
                     lock (syncObject)
                     {

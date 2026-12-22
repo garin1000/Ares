@@ -71,6 +71,7 @@ public final class ImageScreenProtocolCheck {
 		encodeSetDisplay_MaxLengthName_Accepted();
 		parseScreenList_UnknownPart_IgnoredInStep();
 		parseScreenList_HandedOutList_UnchangedByNextList();
+		encodeHideImages_IsSingleByte19();
 
 		if (failures > 0) {
 			System.out.println(failures + " check(s) failed");
@@ -164,6 +165,10 @@ public final class ImageScreenProtocolCheck {
 
 	private static void encodeRequestScreens_IsSingleByte17() {
 		checkBytes("encodeRequestScreens_IsSingleByte17", new byte[] { 17 }, ImageScreenProtocol.encodeRequestScreens());
+	}
+
+	private static void encodeHideImages_IsSingleByte19() {
+		checkBytes("encodeHideImages_IsSingleByte19", golden.get("hideImages"), ImageScreenProtocol.encodeHideImages());
 	}
 
 	private static void encodeSetDisplay_Enabled_MatchesGolden() throws IOException {

@@ -33,6 +33,7 @@ public final class ImageScreenProtocol {
 
 	public static final int REQUEST_SCREENS_COMMAND = 17;
 	public static final int SET_DISPLAY_COMMAND = 18;
+	public static final int HIDE_IMAGES_COMMAND = 19;
 	public static final int SCREENS_MESSAGE = 21;
 	/** The player rejects longer device names. */
 	public static final int MAX_DEVICE_NAME_BYTES = 256;
@@ -43,6 +44,11 @@ public final class ImageScreenProtocol {
 	/** Command 17: "I can do images, send your screens". */
 	public static byte[] encodeRequestScreens() {
 		return new byte[] { REQUEST_SCREENS_COMMAND };
+	}
+
+	/** Message 19: hide all images (no data). */
+	public static byte[] encodeHideImages() {
+		return new byte[] { HIDE_IMAGES_COMMAND };
 	}
 
 	/**

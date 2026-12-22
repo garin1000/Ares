@@ -176,6 +176,13 @@ namespace Ares.Tests.Players
             Assert.IsFalse(ReadSetDisplay(Slice(golden, 0, 3), out enabled, out deviceName));
         }
 
+        /// <summary>(G) Hide images carries no data, so an old player can skip it.</summary>
+        [TestMethod]
+        public void HideCommand_IsSingleByte19()
+        {
+            CollectionAssert.AreEqual(Golden("hideImages"), new[] { ImageScreenProtocol.HideImagesCommand });
+        }
+
         private static bool ReadSetDisplay(byte[] message, out bool enabled, out string deviceName)
         {
             Assert.AreEqual(ImageScreenProtocol.SetDisplayCommand, message[0]);

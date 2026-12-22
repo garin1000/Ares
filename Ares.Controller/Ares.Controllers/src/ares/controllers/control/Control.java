@@ -252,6 +252,15 @@ public final class Control {
 	  }
   }
 
+  public void hideAllImages() {
+	  if (connection == null || !connection.isConnected()) {
+		  Messages.addMessage(MessageType.Warning, Localization.getString("Control.noConnection")); //$NON-NLS-1$
+	  }
+	  else {
+		  connection.hideAllImages();
+	  }
+  }
+
   public boolean isConnected() {
     return connection != null;
   }

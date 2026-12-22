@@ -421,6 +421,8 @@ namespace Ares.Players.Web
         {
             if (request.Command == "Stop")
                 NetworkClient.KeyReceived((int)Ares.Data.Keys.Escape);
+            else if (request.Command == "HideImages")
+                HideImages();
             else if (request.Command == "Back")
                 NetworkClient.KeyReceived((int)Ares.Data.Keys.Left);
             else if (request.Command == "Forward")
@@ -430,6 +432,16 @@ namespace Ares.Players.Web
             else if (request.Command == "RepeatOff")
                 NetworkClient.SetMusicRepeat(false);
             return null;
+        }
+
+        private void HideImages()
+        {
+            // the service gets a proxy; only the real client can show images
+            NetworkClientProxy proxy = NetworkClient as NetworkClientProxy;
+            INetworkClient client = proxy != null ? proxy.Client : NetworkClient;
+            IImageControlClient imageClient = client as IImageControlClient;
+            if (imageClient != null)
+                imageClient.HideAllImages();
         }
 
         public object Any(SelectMusicElement request)

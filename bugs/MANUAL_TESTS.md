@@ -237,3 +237,28 @@ Set the images directory to a test folder such as `C:\AresTest\Images` with a fe
 1. New Controller with an Ares 3.4.2 command-line player (installed version): connecting works as before, music and modes work, Settings > Images shows the note that the player can't show images, and the box and list are disabled. The player's log/messages show no errors about unknown commands.
 2. Ares 3.4.2 Controller with the new command-line player: connecting, modes, music, volume and tags work as before, no errors in either messages window, and no image window appears unless image display was enabled before (then the background shows on the stored screen).
 3. Web controller (browser on the player's port) with the new player: the page works as before (modes, music, volume).
+4. New Controller with the 3.4.2 player: Play > Hide Images and the "Hide Images" button do nothing, and neither side shows an error.
+
+## IMG5: overlays, Stop All and Hide images (step 14–17 commits; `e6888fe` and the step 17 commit)
+
+Setup as in IMG2 (second monitor, images shown). In the Editor, add to the mode: F8 = an overlay "map" (layer Overlay, e.g. a PNG with transparency, maximum size 50 %), F9 = an overlay "letter", F10 = a background "tavern" with "Hide overlays" ticked, F11 = a background "forest" without it. Save, then open the project in the Controller.
+
+1. In the Editor's trigger/mode view, F8 and F9 are labelled as endless (like a looped sound); F10 and F11 aren't.
+2. Press F11, then F8: the map appears centred over the forest, at most half the screen wide and high, transparent parts show the forest. The Controller shows F8 as active. Press F9: the letter appears on top of the map.
+3. Press F8 again: the map disappears, the letter stays, F8 is no longer active.
+4. Press F8 again, then Stop All (button or Escape): both overlays stay, F8 and F9 stay active. Press F8: the map disappears.
+5. Press F10: the tavern replaces the forest, the letter disappears and F9 is no longer active. Press F9, then F11: the letter stays over the forest.
+6. Start some music (a music element of the project), then press "Hide Images" in the Controller: the screen turns black, all overlays disappear, F9 is no longer active, and the music keeps playing. Press F11 and F8, then use Play > Hide Images: the same happens.
+7. Web controller (browser on the player's port, Controller still connected): trigger F11 and F8 on the page, then press the page's "Hide images" button: the screen turns black, and F8 is no longer active on the page and in the Controller. With the page in German, the button reads "Bilder ausblenden".
+8. Press F8, then change a fundamental player setting (e.g. the music directory, via the Controller's settings or the player's settings file + restart): the overlay disappears (full stop).
+9. German Controller: the button and the menu item read "Hide Images" in English (German text pending, see the handover).
+
+## IMG6: overlay mixed with audio (step 15–17 commits)
+
+In the Editor, add F12 = a parallel container with an overlay "map", a looped sound and a music list whose first title has a start delay of 20 s; and a music list element "Tavern music" with a trigger that stops music.
+
+1. Press F12: the map appears and the sound loops; no music yet.
+2. Within 20 s press Stop All: the sound stops, the map stays, F12 stays active, and after the 20 s no music starts.
+3. Trigger "Tavern music": it starts (it must not be skipped because of F12).
+4. Press F12: the map disappears and F12 is no longer active. Press F12 twice more: it starts and stops again normally.
+5. Press F12 (the sound loops, the map shows), then "Hide Images": the map disappears and the whole element stops, its looped sound included (by design: Hide images stops the elements whose overlays it removes). Music started by another element keeps playing.

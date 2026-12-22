@@ -334,6 +334,14 @@ public final class MainFrame extends FrameController implements IMessageListener
 		}
 	  });
 	  stopItem.setText(Localization.getString("MainFrame.StopAll")); //$NON-NLS-1$
+	  JMenuItem hideImagesItem = new JMenuItem(new AbstractAction() {
+		@Override
+		public void actionPerformed(ActionEvent e)
+		{
+			Control.getInstance().hideAllImages();
+		}
+	  });
+	  hideImagesItem.setText(Localization.getString("MainFrame.HideImages")); //$NON-NLS-1$
 	  JMenuItem previousItem = new JMenuItem(new AbstractAction() {
 			@Override
 			public void actionPerformed(ActionEvent e) 
@@ -359,6 +367,7 @@ public final class MainFrame extends FrameController implements IMessageListener
 	  });
 	  repeatItem.setText(Localization.getString("MainFrame.repeatMusic")); //$NON-NLS-1$
 	  playMenu.add(stopItem);
+	  playMenu.add(hideImagesItem);
 	  playMenu.add(previousItem);
 	  playMenu.add(nextItem);
 	  playMenu.add(repeatItem);
@@ -497,6 +506,7 @@ public final class MainFrame extends FrameController implements IMessageListener
   
   private void enableProjectSpecificControls(boolean enabled) {
 	  getStopAllButton().setEnabled(enabled);
+	  getHideImagesButton().setEnabled(enabled);
 	  getNextTrackButton().setEnabled(enabled);
 	  getPreviousButton().setEnabled(enabled);
 	  if (!enabled) {
@@ -744,6 +754,8 @@ public final class MainFrame extends FrameController implements IMessageListener
       buttonPanel2.add(getNextTrackButton());
       buttonPanel2.add(getRepeatButton());
       northPanel.add(buttonPanel2);
+      northPanel.add(Box.createHorizontalStrut(15));
+      northPanel.add(getHideImagesButton());
       JPanel inner = new JPanel();
       inner.setLayout(new BorderLayout());
       inner.add(northPanel, BorderLayout.NORTH);
@@ -1158,6 +1170,22 @@ public final class MainFrame extends FrameController implements IMessageListener
 	    stopAllButton.setToolTipText(Localization.getString("MainControlsFrame.StopAll")); //$NON-NLS-1$
 	}
 	return stopAllButton;
+  }
+
+  private JButton hideImagesButton = null;
+
+  private JButton getHideImagesButton() {
+	if (hideImagesButton == null) {
+	    hideImagesButton = new JButton();
+	    hideImagesButton.setAction(new AbstractAction() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				Control.getInstance().hideAllImages();
+			}
+	    });
+	    hideImagesButton.setText(Localization.getString("MainFrame.HideImages")); //$NON-NLS-1$
+	}
+	return hideImagesButton;
   }
   
   private JButton nextTrackButton = null;

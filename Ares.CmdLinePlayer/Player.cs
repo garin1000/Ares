@@ -848,6 +848,11 @@ namespace Ares.CmdLinePlayer
             m_ImageDisplay.SetDisplay(enabled, deviceName);
         }
 
+        public void HideAllImages()
+        {
+            Ares.Playing.PlayingModule.ProjectPlayer.HideAllImages();
+        }
+
         #endregion
 
         // Both are called on the image screen thread. Network writes can block

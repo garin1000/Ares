@@ -15,3 +15,6 @@ setDisplay_enabled = 12 00 00 00 01 00 0C 5C 5C 2E 5C 44 49 53 50 4C 41 59 32
 
 # 18, disabled, no screen
 setDisplay_disabled = 12 00 00 00 00 00 00
+
+# 19, hide images: no data
+hideImages = 13

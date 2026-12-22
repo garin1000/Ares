@@ -958,7 +958,21 @@ public final class ControlConnection {
 	  if (state != State.Connected || !imagesSupported || currentSocket == null) {
 		  return;
 	  }
-	  byte[] command = ImageScreenProtocol.encodeSetDisplay(enabled, deviceName);
+	  writeImageCommand(currentSocket, ImageScreenProtocol.encodeSetDisplay(enabled, deviceName));
+  }
+
+  /**
+   * Sends 19; does nothing unless the player announced image support on this connection.
+   */
+  public void hideAllImages() {
+	  Socket currentSocket = socket; // a failing connection sets it to null on another thread
+	  if (state != State.Connected || !imagesSupported || currentSocket == null) {
+		  return;
+	  }
+	  writeImageCommand(currentSocket, ImageScreenProtocol.encodeHideImages());
+  }
+
+  private void writeImageCommand(Socket currentSocket, byte[] command) {
 	  try {
 		  currentSocket.getOutputStream().write(command);
 	  }

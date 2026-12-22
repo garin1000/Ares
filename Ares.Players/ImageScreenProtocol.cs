@@ -69,6 +69,7 @@ namespace Ares.Players
     {
         public const byte RequestScreensCommand = 17;
         public const byte SetDisplayCommand = 18;
+        public const byte HideImagesCommand = 19;
         public const byte ScreensMessage = 21;
         public const int MaxDeviceNameBytes = 256;
 

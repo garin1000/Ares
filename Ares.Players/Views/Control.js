@@ -200,6 +200,10 @@ function stopAll() {
     $.getJSON("mainControl?Command=Stop", function (resp) { });
 }
 
+function hideImages() {
+    $.getJSON("mainControl?Command=HideImages", function (resp) { });
+}
+
 function back() {
     $.getJSON("mainControl?Command=Back", function (resp) { });
 }
