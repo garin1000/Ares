@@ -203,6 +203,10 @@ namespace Ares.Playing
         int PlayFile(IFileElement fileElement, int fadeInTime, Action<bool> afterPlayed, bool loop);
         int PlayWebRadio(IWebRadioElement webRadioElement, int fadeInTime, Action<bool> afterPlayed);
         void ShowImage(IImageEffect imageEffect);
+        /// <summary>
+        /// Shows an overlay until the element is stopped; false if it can't be shown.
+        /// </summary>
+        bool ShowOverlay(IImageEffect imageEffect);
 
         bool Stopped { get; }
 
@@ -437,6 +441,11 @@ namespace Ares.Playing
             Client.ShowImage(imageEffect);
         }
 
+        public bool ShowOverlay(IImageEffect imageEffect)
+        {
+            return Client.ShowOverlay(imageEffect);
+        }
+
         public void SetMusicOnAllSpeakers(bool onAllSpeakers)
         {
             Client.SetMusicOnAllSpeakers(onAllSpeakers);
@@ -560,11 +569,14 @@ namespace Ares.Playing
 
         public override void VisitImageEffect(IImageEffect imageEffect)
         {
-            // overlays follow in a later step
-            if (imageEffect.Layer == ImageLayer.Background)
+            if (imageEffect.Layer == ImageLayer.Overlay)
             {
-                Client.ShowImage(imageEffect);
+                // a shown overlay stays until the element is stopped: don't continue
+                if (!Client.ShowOverlay(imageEffect))
+                    Next();
+                return;
             }
+            Client.ShowImage(imageEffect);
             Next();
         }
 
@@ -798,6 +810,7 @@ namespace Ares.Playing
 
         private static bool IsInstant(HashSet<IElement> visiting, IElement element)
         {
+            // overlays count too: a shown one blocks, a failed one continues at once
             if (element is IImageEffect)
                 return true;
             if (!visiting.Add(element))

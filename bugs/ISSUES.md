@@ -91,6 +91,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [V3](issues/V3.md) | Minor: effect dialogs truncate trackbar values; random min can exceed max. | Effects controls | Reported |
 | [R1](issues/R1.md) | Closed editors are never released from `ElementChanges`. | Resource leaks | Reported |
 | [P3](issues/P3.md) | Java Controller: a watchdog timeout leaves the old listen thread running and can start two reconnect timers. | Playback, threading | Checked |
+| [P4](issues/P4.md) | `Player.StopAll` enumerates players without the lock; a stop right before the start leaks the active count (StopAll can hang). | Playback, threading | Checked / Plausible |
 
 ## Checked, no issue found
 

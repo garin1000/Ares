@@ -87,7 +87,42 @@ namespace Ares.Playing
 
         public void ShowImage(IImageEffect imageEffect)
         {
-            PlayingModule.ThePlayer.Images.ShowBackground(imageEffect, this);
+            IList<Object> hiddenOwners = PlayingModule.ThePlayer.Images.ShowBackground(imageEffect, this);
+            if (hiddenOwners.Count == 0)
+                return;
+            // callers may hold an element player's lock: stop the owners without it (L1)
+            ThreadPool.QueueUserWorkItem(state => StopHiddenOwners(hiddenOwners, imageEffect.Id));
+        }
+
+        private static void StopHiddenOwners(IList<Object> owners, int elementId)
+        {
+            foreach (Object owner in owners)
+            {
+                try
+                {
+                    ((StartElementPlayer)owner).Stop();
+                }
+                catch (Exception ex)
+                {
+                    ErrorHandling.ErrorOccurred(elementId, ex.Message);
+                }
+            }
+        }
+
+        public bool ShowOverlay(IImageEffect imageEffect)
+        {
+            ImagePlayer images = PlayingModule.ThePlayer.Images;
+            ImageItem item = images.CreateItem(imageEffect);
+            if (item == null)
+                return false;
+            lock (syncObject)
+            {
+                if (m_Stopped)
+                    return true;
+                m_Overlays.Add(images.AddOverlay(item, this));
+            }
+            images.NotifyDisplay(imageEffect.Id);
+            return true;
         }
 
         public bool Stopped
@@ -201,12 +236,16 @@ namespace Ares.Playing
         public void Stop()
         {
             List<Int32> copy = new List<int>();
+            List<Int32> overlays = new List<int>();
             lock (syncObject)
             {
                 m_Stopped = true;
                 copy.AddRange(m_CurrentFiles);
+                overlays.AddRange(m_Overlays);
+                m_Overlays.Clear();
             }
             copy.ForEach(handle => PlayingModule.FilePlayer.StopFile(handle));
+            PlayingModule.ThePlayer.Images.RemoveOverlays(overlays, m_Element != null ? m_Element.Id : 0);
             m_StoppedEvent.Set();
             Monitor.Enter(syncObject);
             m_CurrentFiles.Clear();
@@ -250,6 +289,7 @@ namespace Ares.Playing
 
         private Dictionary<ElementPlayerBase, bool> m_SubPlayers;
         private List<Int32> m_CurrentFiles;
+        private readonly List<Int32> m_Overlays = new List<Int32>();
         private bool m_Stopped;
         private bool m_MusicStopped;
         private bool m_SoundsStopped;

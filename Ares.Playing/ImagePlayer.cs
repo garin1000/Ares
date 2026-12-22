@@ -19,6 +19,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
+using System.Collections.Generic;
 using Ares.Data;
 
 namespace Ares.Playing
@@ -62,20 +63,57 @@ namespace Ares.Playing
 
         /// <summary>
         /// Shows a background. Errors are reported, never thrown: playback goes on.
+        /// Returns the owners of the overlays it hid; the caller stops them, with
+        /// no lock held.
         /// </summary>
-        public void ShowBackground(IImageEffect image, Object owner)
+        public IList<Object> ShowBackground(IImageEffect image, Object owner)
         {
             ImageItem item = CreateItem(image);
             if (item == null)
-                return;
+                return new List<Object>();
+            IList<Object> hiddenOwners;
             lock (m_Lock)
             {
-                m_Composition.SetBackground(item, image.HidesOverlays, owner);
+                hiddenOwners = m_Composition.SetBackground(item, image.HidesOverlays, owner);
             }
             NotifyDisplay(image.Id);
+            return hiddenOwners;
         }
 
-        private ImageItem CreateItem(IImageEffect image)
+        /// <summary>
+        /// Adds an overlay without notifying the display, so that the owner can
+        /// register it under its own lock; returns its handle. Call
+        /// NotifyDisplay afterwards, with no lock held.
+        /// </summary>
+        public int AddOverlay(ImageItem item, Object owner)
+        {
+            lock (m_Lock)
+            {
+                return m_Composition.AddOverlay(item, owner);
+            }
+        }
+
+        /// <summary>
+        /// Removes the overlays with the given handles and notifies the display
+        /// if any was still shown.
+        /// </summary>
+        public void RemoveOverlays(IList<int> handles, int elementId)
+        {
+            if (handles.Count == 0)
+                return;
+            bool removed;
+            lock (m_Lock)
+            {
+                removed = m_Composition.RemoveOverlays(handles);
+            }
+            if (removed)
+                NotifyDisplay(elementId);
+        }
+
+        /// <summary>
+        /// Creates the item for an image; on error reports it and returns null.
+        /// </summary>
+        public ImageItem CreateItem(IImageEffect image)
         {
             String imagePath;
             lock (m_Lock)
@@ -94,7 +132,7 @@ namespace Ares.Playing
             }
         }
 
-        private void NotifyDisplay(int elementId)
+        public void NotifyDisplay(int elementId)
         {
             IImageDisplay display;
             lock (m_Lock)

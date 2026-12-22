@@ -127,21 +127,6 @@ namespace Ares.Tests.Playing
         }
 
         [TestMethod]
-        public void Overlay_BackgroundUnchangedAndPlaybackContinues()
-        {
-            IImageEffect overlay = CreateBackground("map.png");
-            overlay.Layer = ImageLayer.Overlay;
-            ISequentialContainer scene = DataModule.ElementFactory.CreateSequentialContainer("Scene");
-            scene.AddElement(CreateBackground("tavern.jpg"));
-            scene.AddElement(overlay);
-
-            PlayAndWaitUntilFinished(scene);
-
-            AssertBackground("tavern.jpg");
-            Assert.AreEqual(0, PlayingModule.GetImageComposition().Overlays.Count);
-        }
-
-        [TestMethod]
         public void RepeatedImageWithoutDelay_ShownOnce()
         {
             IElementContainer<IParallelElement> scene = DataModule.ElementFactory.CreateParallelContainer("Scene");
@@ -199,69 +184,6 @@ namespace Ares.Tests.Playing
         {
             PlayingModule.ElementPlayer.PlayElement(element);
             Assert.IsTrue(m_Callbacks.WaitUntilFinished(element.Id, Timeout), "element did not finish");
-        }
-
-        private class FakeDisplay : IImageDisplay
-        {
-            private int m_ChangeCount;
-
-            public bool ThrowOnChange { get; set; }
-
-            public int ChangeCount { get { return Interlocked.CompareExchange(ref m_ChangeCount, 0, 0); } }
-
-            public void CompositionChanged()
-            {
-                Interlocked.Increment(ref m_ChangeCount);
-                if (ThrowOnChange)
-                    throw new InvalidOperationException("display broken");
-            }
-        }
-
-        private class RecordingCallbacks : IElementPlayingCallbacks
-        {
-            private readonly object m_Lock = new object();
-            private readonly HashSet<int> m_Finished = new HashSet<int>();
-
-            public List<string> Errors { get; private set; }
-
-            public RecordingCallbacks()
-            {
-                Errors = new List<string>();
-            }
-
-            public void ElementFinished(int elementId)
-            {
-                lock (m_Lock)
-                {
-                    m_Finished.Add(elementId);
-                    Monitor.PulseAll(m_Lock);
-                }
-            }
-
-            public bool WaitUntilFinished(int elementId, TimeSpan timeout)
-            {
-                DateTime end = DateTime.UtcNow + timeout;
-                lock (m_Lock)
-                {
-                    while (!m_Finished.Contains(elementId))
-                    {
-                        TimeSpan left = end - DateTime.UtcNow;
-                        if (left <= TimeSpan.Zero || !Monitor.Wait(m_Lock, left))
-                            return m_Finished.Contains(elementId);
-                    }
-                    return true;
-                }
-            }
-
-            public void ErrorOccurred(int elementId, string errorMessage)
-            {
-                lock (m_Lock)
-                {
-                    Errors.Add(errorMessage);
-                }
-            }
-
-            public void AddMessage(MessageType messageType, string message) { }
         }
     }
 }
