@@ -295,3 +295,14 @@ Setup as in IMG5 (second monitor, images shown, project with F8 and F11). Put an
 5. Press F11, then F8, then "Hide Images": the forest and the map disappear and `start.png` shows again.
 6. Press F8, then open another project (or the same one again) in the Controller: the map disappears, F8 is no longer active, and the new project's idle image (or a black screen if it has none) shows.
 7. In the Editor, "Remove Idle Image", save, reopen in the Controller: the screen is black.
+
+## IMG8: images in packages (commit "Image display: images in packages")
+
+Use the IMG7 project with `start.png` as idle image and images in a subfolder (e.g. `maps\tavern.jpg`).
+
+1. In the Editor, export the project (File > Export) to a `.apkg`. Open it with a zip tool: besides the project file and the `Music`/`Sounds` entries it has `Images/start.png` and `Images/maps/tavern.jpg`, each once, even if several elements use the same image.
+2. Point the images directory (settings) to an empty folder, import the package: the images land in that folder (`start.png`, `maps\tavern.jpg`), and the Error window shows no image errors for the imported project.
+3. Import again into the same folder: the usual "overwrite?" question appears for the existing images too.
+4. Export only some elements (right-click an image element > Export): the package contains its image.
+5. If available, import the package with Ares 3.4.x: it is refused as an invalid import file, and nothing is written.
+6. Add a file `Images/notes.txt` to the package with a zip tool, import it: it is refused as an invalid import file, and nothing is written.

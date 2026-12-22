@@ -273,7 +273,8 @@ namespace Ares.ModelInfo
             {
                 return System.IO.Path.GetTempFileName();
             }
-            return MapEntry(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory);
+            return MapEntry(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory,
+                Settings.Settings.Instance.ImagesDirectory);
         }
 
         private static bool IsTagsDbEntry(String entryName)
@@ -287,6 +288,20 @@ namespace Ares.ModelInfo
         /// String.Empty for an entry at the root (the project file); null for
         /// an entry that would end up outside its directory (S5).
         /// </summary>
+        public static String MapEntry(String entryName, String musicDirectory, String soundDirectory, String imagesDirectory)
+        {
+            if (IsInPackageDirectory(entryName, Exporter.IMAGES_DIR))
+            {
+                if (String.IsNullOrEmpty(imagesDirectory))
+                    return null;
+                // the images directory defaults to the user's pictures: nothing else goes there
+                if (!ImageFiles.IsImageFile(entryName))
+                    return null;
+                return MapInto(imagesDirectory, entryName.Substring(Exporter.IMAGES_DIR.Length + 1));
+            }
+            return MapEntry(entryName, musicDirectory, soundDirectory);
+        }
+
         public static String MapEntry(String entryName, String musicDirectory, String soundDirectory)
         {
             if (IsInPackageDirectory(entryName, Exporter.MUSIC_DIR))
@@ -366,6 +381,26 @@ namespace Ares.ModelInfo
 
         public static String MUSIC_DIR = "Music";
         public static String SOUND_DIR = "Sounds";
+        public static String IMAGES_DIR = "Images";
+
+        /// <summary>
+        /// Package entries for the image files of a project or of exported
+        /// elements: entry name ("Images/...") and full path of the file.
+        /// </summary>
+        public static IList<KeyValuePair<String, String>> CollectImageEntries(Object data)
+        {
+            String imagesDirectory = Settings.Settings.Instance.ImagesDirectory;
+            List<KeyValuePair<String, String>> entries = new List<KeyValuePair<String, String>>();
+            foreach (String path in new Ares.ModelInfo.FileLists().GetAllImagePaths(data))
+            {
+                String relativePath;
+                if (!ImageFiles.TryGetRelativePath(imagesDirectory, path, out relativePath))
+                    continue; // outside the images directory: the import couldn't place it
+                String entryName = ZipEntry.CleanName(System.IO.Path.Combine(IMAGES_DIR, relativePath));
+                entries.Add(new KeyValuePair<String, String>(entryName, path));
+            }
+            return entries;
+        }
 
         public static void Export(IProgressMonitor monitor, Object data, String innerFileName, String exportFileName, Action<Exception> finishedAction)
         {
@@ -497,6 +532,16 @@ namespace Ares.ModelInfo
                 {
                     musicFiles.Add(element.FilePath);
                 }
+            }
+
+            // entries for the image files
+            foreach (KeyValuePair<String, String> image in CollectImageEntries(data.Data))
+            {
+                ZipEntry imageEntry = new ZipEntry(image.Key);
+                SetZipEntryAttributes(imageEntry, image.Value, out size);
+                zipEntries[imageEntry] = image.Value;
+                zipSizes[imageEntry] = size;
+                overallSize += size;
             }
 
             // export tags database

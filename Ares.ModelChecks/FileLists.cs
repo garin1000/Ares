@@ -105,6 +105,25 @@ namespace Ares.ModelInfo
         }
 
         /// <summary>
+        /// As GetAllImagePaths(IProject), for a project or a list of exported elements.
+        /// </summary>
+        public IList<String> GetAllImagePaths(Object parents)
+        {
+            IProject project = parents as IProject;
+            if (project != null)
+            {
+                return GetAllImagePaths(project);
+            }
+            m_CollectImagesOnly = true;
+            IList<IXmlWritable> roots = parents as IList<IXmlWritable>;
+            if (roots != null)
+            {
+                GetAllFiles(roots);
+            }
+            return new List<String>(m_ImagePaths);
+        }
+
+        /// <summary>
         /// Full paths of all image files the project uses, each once, the idle
         /// image included.
         /// </summary>
