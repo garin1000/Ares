@@ -933,6 +933,8 @@ namespace Ares.Editor
             Actions.Playing.Instance.SetImagesDirectory(Ares.Settings.Settings.Instance.ImagesDirectory);
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Actions.Playing.Instance.ErrorHandling = new Actions.Playing.ErrorHandler(this, HandlePlayingError);
+            Actions.Playing.ApplyVolumes(Ares.Playing.PlayingModule.ElementPlayer, Ares.Settings.Settings.Instance.GlobalVolume,
+                Ares.Settings.Settings.Instance.MusicVolume, Ares.Settings.Settings.Instance.SoundVolume);
             UpdateGUI();
             if (!String.IsNullOrEmpty(m_ProjectName))
             {

@@ -49,7 +49,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [W2](issues/W2.md) | Failed online downloads leave empty or partial files in the library. | Main window, tags, search | Checked |
 | [S2](issues/S2.md) | Cancelling an export leaves a partial package that looks complete. | Sort, export, import | Checked |
 | [S3](issues/S3.md) | Cancelling or failing an import leaves truncated audio files in the library. | Sort, export, import | Checked |
-| [S5](issues/S5.md) | Package entries with `..` are extracted outside the library (zip slip). | Sort, export, import | Checked |
+| [S5](issues/S5.md) | Package entries with `..` are extracted outside the library (zip slip). | Sort, export, import | Checked; **fixed, not verified in the app** |
 | [U5](issues/U5.md) | OK in an effect dialog during preview can silently revert the change (race with the "playback finished" callback). | Undo/redo | Checked; **fixed, not verified in the app** |
 | [V2](issues/V2.md) | Changing a time field's unit can silently truncate the stored value. | Effects controls | Reported |
 | [X8](issues/X8.md) | Renaming a current-language translation overwrites another language's name in the tags DB. | Explorers, dialogs | Plausible |
@@ -63,9 +63,11 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [T3](issues/T3.md) | Delete/Cut/Rename/Set-key shortcuts bypass the "not while playing" guard. | Project Explorer | Checked |
 | [S6](issues/S6.md) | Grid column sorting misplaces drops and Artist/Album values, misleads Up/Down. | Sort, export, import | Checked |
 | [S4](issues/S4.md) | File watcher is re-enabled before the import has run. | Sort, export, import | Checked |
+| [S8](issues/S8.md) | An element type unknown to this version (file from a newer version) breaks loading or leaves empty container entries. | Sort, export, import | Checked; **fixed** |
 | [X4](issues/X4.md) | Import dialog checkboxes don't scroll, so wrong items get deselected. | Explorers, dialogs | Checked |
 | [X3](issues/X3.md) | Macro wait times over 1000 s crash the macro command dialog. | Explorers, dialogs | Checked |
-| [S1](issues/S1.md) | Projects whose file name starts with "Music" or "Sounds" can't be imported. | Sort, export, import | Checked |
+| [W4](issues/W4.md) | Stored volumes are not applied at startup; previews play at full volume until a slider is moved. | Main window, tags, search | Checked; **fixed, not verified in the app** |
+| [S1](issues/S1.md) | Projects whose file name starts with "Music" or "Sounds" can't be imported. | Sort, export, import | Checked; **fixed, not verified in the app** |
 | [X6](issues/X6.md) | Selecting an error node in the File Explorer crashes. | Explorers, dialogs | Checked |
 | [X12](issues/X12.md) | Double-clicking a column header in the error window crashes. | Explorers, dialogs | Checked |
 | [X5](issues/X5.md) | Dropping a mode onto the project node throws and leaves a broken undo entry. | Explorers, dialogs | Checked |

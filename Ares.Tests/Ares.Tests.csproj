@@ -18,10 +18,10 @@
   <ItemGroup>
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />
     <ProjectReference Include="..\Ares.Editor.Actions\Ares.Editor.Actions.csproj" />
+    <ProjectReference Include="..\Ares.Playing\Ares.Playing.csproj" />
     <ProjectReference Include="..\Ares.TagsImport\Ares.TagsImport.csproj" />
     <ProjectReference Include="..\Ares.Editor.Controls\Ares.Editor.Controls.csproj" />
     <ProjectReference Include="..\Ares.Settings\Ares.Settings.csproj" />
-    <ProjectReference Include="..\Ares.Playing\Ares.Playing.csproj" />
     <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" />
     <ProjectReference Include="..\Ares.CommonGUI\Ares.CommonGUI.csproj" />
   </ItemGroup>

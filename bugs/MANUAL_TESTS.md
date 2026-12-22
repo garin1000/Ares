@@ -215,6 +215,26 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 4. Repeat step 2 with Pitch, Balance, Volume (dB), Tempo, Reverb and Speakers: OK during preview keeps the new value, and Cancel during preview keeps the old one.
 5. Best effort, the timing is hard to hit by hand, so a pass doesn't prove the race was reached: open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.
 
+## W4: stored volumes are applied when the Editor starts (`ea85745`)
+
+Use a music file M and a sound file S that are easy to hear, and no element that sets its own volumes.
+
+1. In the volume window, set Music to 20 and Sounds to 20 (Overall unchanged). Close the Editor.
+2. Start the Editor: the volume window shows Music 20 and Sounds 20. Play M from the File Explorer: it plays quietly (before the fix: full volume). Move the Music slider by one step: no audible jump in volume.
+3. Play S: it plays quietly as well, and moving the Sounds slider by one step causes no jump.
+4. Set Overall to 40 and close the Editor. Windows may remember the Editor's own volume, so start the Editor, open the Windows volume mixer, set the Editor's volume there to 100, then close and restart the Editor: the mixer shows the Editor at 40 again, and M plays quietly.
+5. Close the volume window (View menu, untick Volumes), close and restart the Editor without opening it: M and S still play at the stored volumes.
+6. Reset the sliders to your usual values.
+
+## S1 + S5: package import (project name, entries outside the library) (`bbbaf3e`, `430107c`)
+
+Use a test library (copy of a few files), not the real one: point the Editor's music and sounds directories to e.g. `C:\AresTest\Music` and `C:\AresTest\Sounds`.
+
+1. S1: create a small project with one music file, save it as `Music night.ares`, export it (File > Export), then import the `.apkg` into a new location: the import works and the project opens (before the fix: "invalid import file").
+2. Export and import a normal project with music, sounds and tags: everything is imported as before, files land in the same subfolders, tags are kept.
+2a. Playlist: in the test music folder, create `Lists\party.m3u` with the line `..\Rock\a.mp3` (and the file `Rock\a.mp3`), add the playlist to a project, export and import it into a fresh test library: the import works and `Rock\a.mp3` is there.
+3. S5 (needs 7-Zip): open a copy of the exported `.apkg` with 7-Zip and add a file under the name `Music\..\..\evil.txt` (7-Zip: rename an added file to that path inside the archive). Import it: the Editor reports "invalid import file", and no `evil.txt` appears next to `C:\AresTest`, and no other file of the package was written.
+
 ## IMG2: background image on the screen chosen in the Windows Controller (`c39e3f9`, `11ae462`, `a7b1fbf`)
 
 Set the images directory to a test folder such as `C:\AresTest\Images` with a few images, one very large image (8000x6000) and one corrupt file (a renamed .txt). Use a PC with a second monitor. In the Editor, create a project with a mode that has three image elements (background layer) on keys: F5 = a normal image, F6 = the 8000x6000 image, F7 = the corrupt file. Save it. Build the Controller (`build\Ares\Controller\Ares.Controller.exe`) and the command-line player (Debug, `bin\Debug`) from this commit.

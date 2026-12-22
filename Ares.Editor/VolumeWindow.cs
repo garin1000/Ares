@@ -61,9 +61,8 @@ namespace Ares.Editor
                 return;
             }
             UpdateVolumes();
-            Playing.PlayingModule.ElementPlayer.SetVolume(Playing.VolumeTarget.Both, Settings.Settings.Instance.GlobalVolume);
-            Playing.PlayingModule.ElementPlayer.SetVolume(Playing.VolumeTarget.Music, Settings.Settings.Instance.MusicVolume);
-            Playing.PlayingModule.ElementPlayer.SetVolume(Playing.VolumeTarget.Sounds, Settings.Settings.Instance.SoundVolume);
+            Actions.Playing.ApplyVolumes(Playing.PlayingModule.ElementPlayer, Settings.Settings.Instance.GlobalVolume,
+                Settings.Settings.Instance.MusicVolume, Settings.Settings.Instance.SoundVolume);
         }
 
         private bool listenForVolumes = true;
