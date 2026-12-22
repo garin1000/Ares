@@ -226,7 +226,7 @@ Use a music file M and a sound file S that are easy to hear, and no element that
 5. Close the volume window (View menu, untick Volumes), close and restart the Editor without opening it: M and S still play at the stored volumes.
 6. Reset the sliders to your usual values.
 
-## S1 + S5: package import (project name, entries outside the library) (`bbbaf3e` and the follow-up commit)
+## S1 + S5: package import (project name, entries outside the library) (`bbbaf3e`, `430107c`)
 
 Use a test library (copy of a few files), not the real one: point the Editor's music and sounds directories to e.g. `C:\AresTest\Music` and `C:\AresTest\Sounds`.
 
