@@ -199,10 +199,13 @@ namespace Ares.ModelInfo
                 String lastFile = String.Empty;
                 while ((entry = stream.GetNextEntry()) != null)
                 {
+                    if (entry.IsDirectory)
+                        continue; // as in the check before; folders are created with their files
                     bool isTagsDBFile;
                     String fileName = GetFileName(entry, out isTagsDBFile);
                     if (fileName == null)
                     {
+                        // validated before, but read from the local headers here
                         throw new ArgumentException(StringResources.InvalidImportFile);
                     }
                     if (fileName == String.Empty)
@@ -304,27 +307,48 @@ namespace Ares.ModelInfo
 
         private static String MapInto(String directory, String relativeName)
         {
-            if (!StaysInsideDirectory(relativeName))
+            String resolvedName = ResolveInsideDirectory(relativeName);
+            if (resolvedName == null)
                 return null;
-            return FileHelpers.AppendFileName(directory, relativeName);
+            return FileHelpers.AppendFileName(directory, resolvedName);
         }
 
         /// <summary>
-        /// Checks the name itself, not a full path: the directory may be an SMB
-        /// location on Android.
+        /// Resolves "." and ".." segments (playlist entries contain "..");
+        /// null if the name is rooted, leaves its directory or names the
+        /// directory itself. Works on the
+        /// name, not a full path: the directory may be an SMB location on Android.
         /// </summary>
-        private static bool StaysInsideDirectory(String relativeName)
+        private static String ResolveInsideDirectory(String relativeName)
         {
             if (relativeName.StartsWith("/") || relativeName.StartsWith("\\"))
-                return false;
+                return null;
             if (relativeName.Length >= 2 && relativeName[1] == ':')
-                return false;
+                return null;
+            List<String> segments = new List<String>();
             foreach (String segment in relativeName.Split('/', '\\'))
             {
+                if (segment == "." || segment.Length == 0)
+                    continue;
                 if (segment == "..")
-                    return false;
+                {
+                    if (segments.Count == 0)
+                        return null;
+                    segments.RemoveAt(segments.Count - 1);
+                }
+                else if (segment.Trim('.', ' ').Length == 0)
+                {
+                    // Windows trims trailing dots and spaces: "..." or ".. " may act as ".."
+                    return null;
+                }
+                else
+                {
+                    segments.Add(segment);
+                }
             }
-            return true;
+            if (segments.Count == 0)
+                return null; // the directory itself, not a file in it
+            return String.Join("/", segments.ToArray());
         }
     }
 

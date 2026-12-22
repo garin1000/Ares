@@ -70,6 +70,29 @@ namespace Ares.Tests.ModelChecks
         }
 
         [TestMethod]
+        public void EntryResolvingToTheDirectoryItself_Rejected()
+        {
+            Assert.IsNull(Importer.MapEntry("Music/a/..", MusicDir, SoundDir));
+            Assert.IsNull(Importer.MapEntry("Sounds/", MusicDir, SoundDir));
+        }
+
+        [TestMethod]
+        public void ParentSegmentInsideLibrary_Resolved()
+        {
+            // the exporter writes playlist entries like this for "..\Rock\a.mp3" lines
+            Assert.AreEqual(Path.Combine(MusicDir, @"Rock\a.mp3"), Importer.MapEntry("Music/Lists/../Rock/a.mp3", MusicDir, SoundDir));
+            Assert.AreEqual(Path.Combine(MusicDir, "a.mp3"), Importer.MapEntry("Music/./a.mp3", MusicDir, SoundDir));
+        }
+
+        [TestMethod]
+        public void SegmentOfDotsAndSpaces_Rejected()
+        {
+            // Windows trims trailing dots and spaces, so these may act as ".."
+            Assert.IsNull(Importer.MapEntry("Music/.../a.exe", MusicDir, SoundDir));
+            Assert.IsNull(Importer.MapEntry("Music/.. /a.exe", MusicDir, SoundDir));
+        }
+
+        [TestMethod]
         public void RootedEntry_Rejected()
         {
             Assert.IsNull(Importer.MapEntry(@"Music/C:\Windows\a.exe", MusicDir, SoundDir));
