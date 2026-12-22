@@ -51,6 +51,24 @@ Run with Visual Studio's bundled runner. Add `/Tests:<name>` to run a single tes
 ```
 
 For a quick test-only rebuild, use `MSBuild.exe Ares.Tests\Ares.Tests.csproj /t:Build /p:Configuration=Debug /p:TargetFrameworkVersion=v4.8 /p:TargetFrameworkProfile=`. The gate still needs the full solution build.
+
+## Java Controller
+
+`Ares.Controller/Ares.Controllers` is the shared library (network protocol, also used by the Android controller), `Ares.Controller/Ares.Controller` the Swing Windows Controller. Toolchain: JDK 8, ant 1.10.18 and launch4j 3.50, under `%LOCALAPPDATA%\Programs` (JDK under `C:\Program Files\Java`).
+
+Build in Git Bash from the repo root, library first (`test` runs the checks):
+
+```
+JAVA_HOME="/c/Program Files/Java/jdk1.8.0_161" "/c/Users/Norbert/AppData/Local/Programs/apache-ant-1.10.18/bin/ant" -f Ares.Controller/Ares.Controllers/ant/build.xml jar test -logfile tmp/ant-controllers.log
+JAVA_HOME="/c/Program Files/Java/jdk1.8.0_161" "/c/Users/Norbert/AppData/Local/Programs/apache-ant-1.10.18/bin/ant" -f Ares.Controller/Ares.Controller/ant/build.xml "-Dlaunch4j.dir=C:/Users/Norbert/AppData/Local/Programs/launch4j" makeWindowsExe -logfile tmp/ant-controller.log
+```
+
+- Both must end with `BUILD SUCCESSFUL`. Baseline output of each `javac`: the `includeantruntime` notice and the bootstrap-class-path warning (`1 warning`), nothing else.
+- **Never run ant `clean`:** it deletes the repo-level `build/`, including the installer staging. The library build replaces the token `1.0.0` in `Version.java` (a no-op once the version is stamped).
+- Java sources: ASCII, CRLF, no BOM, Java 1.6 syntax only (no diamond, lambdas, try-with-resources, multi-catch, switch on strings). `.properties` are ISO-8859-1: edit only those in `src/.../util/` (`source/.../util/` in the Controller); the build regenerates `resources/...`, which is committed too.
+- **Tests:** no JUnit. `main`-based check classes under `Ares.Controller/Ares.Controllers/test/`, run by the ant target `test` (output in `build/javatestclasses`, never in the jar). Protocol checks compare against golden byte vectors shared with `Ares.Tests` (`Ares.Tests/Players/ImageScreenProtocol.golden.txt`). Swing GUI is verified manually.
+- **TCP protocol rules:** never raise `PLAYER_VERSION`/`NEEDED_SERVER_VERSION` (the other side rejects any other version). Neither side can skip an unknown command that carries data, so a new command with data is sent only after the other side announced support (e.g. images: 17 → 21, then 18). A multi-part message goes out in one write.
+
 ## Architecture
 
 Layering (Windows): `Ares.Data` (model + XML persistence) → `Ares.Playing` (playback via Un4Seen Bass) → `Ares.Players` (Controller TCP protocol, web server) → `Ares.Player` (WinForms GUI). The Editor uses `Ares.Data` + `Ares.Playing` (to preview) + `Ares.Editor.Actions` (all editing logic as command-pattern actions providing undo/redo) + `Ares.Editor.Controls` + `Ares.Editor` (DockPanel Suite GUI). `Ares.Settings` holds the app settings (XML), `Ares.ModelChecks` (assembly name `Ares.ModelInfo`) validates projects for the Editor error window / Player messages.
@@ -140,3 +158,4 @@ Review process:
 2. Tests: all `Ares.Tests` tests pass (command in "Tests" above).
 3. If a touched file is also listed in a `*_Mono.csproj`/`*_Android.csproj`, or a new file belongs there, the matching project file is updated.
 4. For GUI-affecting fixes: manual verification steps are added to `bugs/MANUAL_TESTS.md` in the same commit, and the result is reported as unverified until the user confirms them in the running Editor.
+5. If `Ares.Controller/` is touched: both Java builds from "Java Controller" succeed with only the baseline `javac` output, and `git status` shows `resources/` changes only for edited `.properties`.

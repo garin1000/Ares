@@ -235,9 +235,23 @@ public final class Control {
 	  }
 	  else {
 		  connection.setMusicTagsFading(fadeTime, onlyOnChange);
-	  }	  	  	  	  
+	  }
   }
-  
+
+  /** Whether the connected player announced image support (message 21). */
+  public boolean isImageDisplaySupported() {
+	  return connection != null && connection.isImageDisplaySupported();
+  }
+
+  public void setImageDisplay(boolean enabled, String deviceName) {
+	  if (connection == null || !connection.isConnected()) {
+		  Messages.addMessage(MessageType.Warning, Localization.getString("Control.noConnection")); //$NON-NLS-1$
+	  }
+	  else {
+		  connection.setImageDisplay(enabled, deviceName);
+	  }
+  }
+
   public boolean isConnected() {
     return connection != null;
   }

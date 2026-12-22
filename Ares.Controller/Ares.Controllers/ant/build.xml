@@ -36,5 +36,23 @@
 		<jar destfile="${jar.dir}/controllers_res.jar" basedir="${resources.dir}" />
 	    <jar destfile="${jar.dir}/Ares.Controllers.jar" basedir="${classes.dir}" manifest="Manifest" />
 	</target>
+
+	<!-- main-based checks against golden vectors shared with the C# tests; separate output, so never in the jar -->
+	<property name="test.dir" value="test" />
+	<property name="testclasses.dir" value="${build.dir}/javatestclasses" />
+	<property name="golden.file" value="../../Ares.Tests/Players/ImageScreenProtocol.golden.txt" />
+
+	<target name="test" description="Run the protocol checks" depends="compile">
+	    <mkdir dir="${testclasses.dir}"/>
+	    <javac srcdir="${test.dir}" destdir="${testclasses.dir}" source="1.6" target="1.6" includeantruntime="false"
+	        classpath="${classes.dir}" debug="true" debuglevel="lines,vars,source" />
+	    <java classname="ares.controllers.network.ImageScreenProtocolCheck" fork="true" failonerror="true">
+	        <classpath>
+	            <pathelement location="${classes.dir}" />
+	            <pathelement location="${testclasses.dir}" />
+	        </classpath>
+	        <arg file="${golden.file}" />
+	    </java>
+	</target>
 	
 </project>

@@ -98,7 +98,11 @@ public final class ControlConnection {
       socket = new Socket();
       socket.connect(new InetSocketAddress(address, port), timeout);
       Messages.addMessage(MessageType.Debug, Localization.getString("ControlConnection.SendingInfo") + textToSend); //$NON-NLS-1$
-      socket.getOutputStream().write(textToSend.getBytes("UTF8")); //$NON-NLS-1$	  
+      socket.getOutputStream().write(textToSend.getBytes("UTF8")); //$NON-NLS-1$
+      if (networkClient instanceof IImageScreenListener) {
+    	  // older players ignore 17; only players that understand it answer with 21
+    	  socket.getOutputStream().write(ImageScreenProtocol.encodeRequestScreens());
+      }
       checkedVersion = false;
       listenThread = new Thread(new Runnable() {
   		public void run() {
@@ -184,6 +188,7 @@ public final class ControlConnection {
 		}
 	}
 	checkedVersion = false;
+	imagesSupported = false;
   }
   
   public void disconnect(boolean informServer) {
@@ -552,6 +557,20 @@ public final class ControlConnection {
 					  networkClient.importProgressChanged(percent, additionalInfo);
 					  break;
 				  }
+				  case ImageScreenProtocol.SCREENS_MESSAGE:
+				  {
+					  // always read the whole part, so the stream stays in step
+					  if (imageScreenListReader.readPart(stream)) {
+						  boolean firstListOfConnection = !imagesSupported; // cleared on every disconnect
+						  imagesSupported = true;
+						  if (networkClient instanceof IImageScreenListener) {
+							  ((IImageScreenListener)networkClient).imageScreensChanged(
+									  imageScreenListReader.isEnabled(), imageScreenListReader.getScreens(),
+									  firstListOfConnection);
+						  }
+					  }
+					  break;
+				  }
 				  default:
 					  break;
 				  }
@@ -576,7 +595,12 @@ public final class ControlConnection {
   private ArrayList<Integer> currentActiveTagList = new ArrayList<Integer>();
   
   private ArrayList<String> currentProjectFileList = new ArrayList<String>();
-  
+
+  private final ImageScreenListReader imageScreenListReader = new ImageScreenListReader();
+
+  /** Set when the player sent a screen list (21) on this connection; only then may 18 be sent. */
+  private volatile boolean imagesSupported = false;
+
   private Configuration currentConfiguration = null;
   private Mode currentMode = null;
   private String currentConfigFileName = "";
@@ -921,6 +945,29 @@ public final class ControlConnection {
 	  }	  	  	  
   }
   
+  public boolean isImageDisplaySupported() {
+	  return imagesSupported;
+  }
+
+  /**
+   * Sends 18; does nothing unless the player announced image support on this connection.
+   * @throws IllegalArgumentException if the device name is too long for the player
+   */
+  public void setImageDisplay(boolean enabled, String deviceName) {
+	  Socket currentSocket = socket; // a failing connection sets it to null on another thread
+	  if (state != State.Connected || !imagesSupported || currentSocket == null) {
+		  return;
+	  }
+	  byte[] command = ImageScreenProtocol.encodeSetDisplay(enabled, deviceName);
+	  try {
+		  currentSocket.getOutputStream().write(command);
+	  }
+	  catch (IOException e) {
+		  Messages.addMessage(MessageType.Warning, e.getLocalizedMessage());
+		  handleConnectionFailure(true);
+	  }
+  }
+
   private HashMap<KeyStroke, byte[]> commandMap = null;
   private HashMap<Byte, HashMap<Byte, KeyStroke>> inverseCommandMap = null;
   
