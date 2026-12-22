@@ -575,4 +575,13 @@ You should adapt some settings first.</value>
   <data name="RemoveIdleImageMenu" xml:space="preserve">
     <value>Remove Idle Image</value>
   </data>
+  <data name="Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="ImageExplorerMenu" xml:space="preserve">
+    <value>Image File Explorer</value>
+  </data>
+  <data name="RefreshImages" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
 </root>

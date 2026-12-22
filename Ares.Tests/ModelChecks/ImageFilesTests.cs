@@ -34,6 +34,35 @@ namespace Ares.Tests.ModelChecks
         private const string ImagesDir = @"C:\AresTest\Images";
 
         [TestMethod]
+        public void MusicList_RefusesImages()
+        {
+            Assert.IsFalse(ImageFiles.ContainerAcceptsImages(Ares.Data.DataModule.ElementFactory.CreateSequentialBackgroundMusicList("L")));
+            Assert.IsFalse(ImageFiles.ContainerAcceptsImages(Ares.Data.DataModule.ElementFactory.CreateRandomBackgroundMusicList("L")));
+        }
+
+        [TestMethod]
+        public void BackgroundSounds_RefusesImages()
+        {
+            Ares.Data.IBackgroundSounds sounds = Ares.Data.DataModule.ElementFactory.CreateBackgroundSounds("B");
+            Assert.IsFalse(ImageFiles.ContainerAcceptsImages(sounds));
+            Assert.IsFalse(ImageFiles.ContainerAcceptsImages(sounds.AddElement("C")));
+        }
+
+        [TestMethod]
+        public void Macro_RefusesImages()
+        {
+            Assert.IsFalse(ImageFiles.ContainerAcceptsImages(Ares.Data.DataModule.ElementFactory.CreateMacro("M")));
+        }
+
+        [TestMethod]
+        public void Sequential_AcceptsImages()
+        {
+            Assert.IsTrue(ImageFiles.ContainerAcceptsImages(Ares.Data.DataModule.ElementFactory.CreateSequentialContainer("S")));
+            Assert.IsTrue(ImageFiles.ContainerAcceptsImages(Ares.Data.DataModule.ElementFactory.CreateParallelContainer("P")));
+            Assert.IsTrue(ImageFiles.ContainerAcceptsImages(Ares.Data.DataModule.ElementFactory.CreateChoiceContainer("C")));
+        }
+
+        [TestMethod]
         public void KnownExtensions()
         {
             Assert.IsTrue(ImageFiles.IsImageFile(@"C:\a\tavern.jpg"));

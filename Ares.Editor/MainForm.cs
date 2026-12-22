@@ -65,6 +65,7 @@ namespace Ares.Editor
 
             PrepareModelChecks();
             InitializeComponent();
+            AddImageExplorerMenuItem();
 			#if !MONO
             m_Instance.SetWindowHandle(Handle);
             m_Instance.ProjectOpenAction = (projectName2, projectPath) => OpenProjectFromRequest(projectName2, projectPath);
@@ -93,6 +94,8 @@ namespace Ares.Editor
             Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Actions.Playing.Instance.SetImagesDirectory(Ares.Settings.Settings.Instance.ImagesDirectory);
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
+            if (m_ImageExplorer != null)
+                m_ImageExplorer.ReFillTree();
             Tags.TagsModule.GetTagsDB().FilesInterface.CloseDatabase();
             LoadTagsDB();
         }
@@ -144,6 +147,11 @@ namespace Ares.Editor
                     return null;
                 m_FileExplorers[index] = new FileExplorer((FileType)index, this);
                 return m_FileExplorers[index];
+            }
+            else if (persistString == "ImageExplorer")
+            {
+                m_ImageExplorer = new ImageExplorer();
+                return m_ImageExplorer;
             }
             else if (persistString == "AudioSourceSearch")
             {
@@ -355,6 +363,30 @@ namespace Ares.Editor
 
         private FileExplorer[] m_FileExplorers = new FileExplorer[2];
         private AudioSourceSearchWindow m_AudioSourceSearch;
+        private ImageExplorer m_ImageExplorer;
+        private ToolStripMenuItem m_ImageExplorerMenuItem;
+
+        /// <summary>
+        /// Added in code, not in the designer, to keep the designer files untouched.
+        /// </summary>
+        private void AddImageExplorerMenuItem()
+        {
+            m_ImageExplorerMenuItem = new ToolStripMenuItem(StringResources.ImageExplorerMenu, ImageElementIcons.Create(), (sender, e) => ShowImageExplorer());
+            int index = viewToolStripMenuItem.DropDownItems.IndexOf(soundFileExplorerToolStripMenuItem) + 1;
+            viewToolStripMenuItem.DropDownItems.Insert(index, m_ImageExplorerMenuItem);
+        }
+
+        private void ShowImageExplorer()
+        {
+            if (m_ImageExplorer == null)
+            {
+                m_ImageExplorer = new ImageExplorer();
+                m_ImageExplorer.ShowHint = WeifenLuo.WinFormsUI.Docking.DockState.DockRight;
+                m_ImageExplorer.Show(dockPanel);
+            }
+            else UpdateWindowState(m_ImageExplorer);
+            ActivateWindow(m_ImageExplorer);
+        }
 
         private void ShowAudioSourceSearch()
         {
@@ -752,6 +784,7 @@ namespace Ares.Editor
             projectExplorerToolStripMenuItem.Checked = m_ProjectExplorer != null && !m_ProjectExplorer.IsHidden;
             fileExplorerToolStripMenuItem.Checked =  m_FileExplorers[0] != null && !m_FileExplorers[0].IsHidden;
             soundFileExplorerToolStripMenuItem.Checked = m_FileExplorers[1] != null && !m_FileExplorers[1].IsHidden;
+            m_ImageExplorerMenuItem.Checked = m_ImageExplorer != null && !m_ImageExplorer.IsHidden;
             audioSourceSearchToolStripMenuItem.Checked = m_AudioSourceSearch != null && !m_AudioSourceSearch.IsHidden;
             volumesToolStripMenuItem.Checked = m_VolumeWindow != null && !m_VolumeWindow.IsHidden;
             projectErrorsToolStripMenuItem.Checked = m_ErrorWindow != null && !m_ErrorWindow.IsHidden;

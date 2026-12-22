@@ -53,6 +53,71 @@ namespace Ares.Tests.Editor.Actions
             // the dock layout stores File Explorers as "FileExplorer_<value>"
             Assert.AreEqual(0, (int)FileType.Music);
             Assert.AreEqual(1, (int)FileType.Sound);
+            Assert.AreEqual(2, (int)FileType.Image);
+        }
+
+        [TestMethod]
+        public void GetDirectory_Images()
+        {
+            Assert.AreEqual(AresSettings.Instance.ImagesDirectory, FileTypes.GetDirectory(FileType.Image));
+        }
+
+        [TestMethod]
+        public void GetFilePatterns_Images()
+        {
+            CollectionAssert.AreEqual(new[] { "*.jpg", "*.jpeg", "*.png", "*.bmp", "*.gif" }, FileTypes.GetFilePatterns(FileType.Image));
+        }
+
+        [TestMethod]
+        public void ToSoundFileType_Image_Throws()
+        {
+            AssertThrows(() => FileTypes.ToSoundFileType(FileType.Image));
+        }
+
+        [TestMethod]
+        public void MayDrop_ImagesOnlyWhereAccepted()
+        {
+            IElement musicList = DataModule.ElementFactory.CreateSequentialBackgroundMusicList("L");
+            IElement scene = DataModule.ElementFactory.CreateParallelContainer("P");
+
+            Assert.IsFalse(FileTypes.MayDrop(new[] { FileType.Music, FileType.Image }, musicList));
+            Assert.IsTrue(FileTypes.MayDrop(new[] { FileType.Image }, scene));
+        }
+
+        [TestMethod]
+        public void MayDrop_SoundFilesAsBefore()
+        {
+            // (G) the editors accepted all music and sound drops before images existed
+            IElement musicList = DataModule.ElementFactory.CreateSequentialBackgroundMusicList("L");
+            Assert.IsTrue(FileTypes.MayDrop(new[] { FileType.Music, FileType.Sound }, musicList));
+        }
+
+        [TestMethod]
+        public void GetRelativePath_DirectoryWithoutSeparator()
+        {
+            Assert.AreEqual(@"maps\tavern.jpg", FileTypes.GetRelativePath(@"C:\Images", @"C:\Images\maps\tavern.jpg"));
+        }
+
+        [TestMethod]
+        public void GetRelativePath_DirectoryWithSeparator()
+        {
+            Assert.AreEqual(@"maps\tavern.jpg", FileTypes.GetRelativePath(@"C:\Images\", @"C:\Images\maps\tavern.jpg"));
+        }
+
+        [TestMethod]
+        public void GetRelativePath_DriveRoot()
+        {
+            Assert.AreEqual(@"maps\tavern.jpg", FileTypes.GetRelativePath(@"D:\", @"D:\maps\tavern.jpg"));
+        }
+
+        [TestMethod]
+        public void CreateImageElement_FromFile()
+        {
+            IImageEffect image = FileTypes.CreateImageElement(@"maps\tavern.jpg");
+
+            Assert.AreEqual("tavern", image.Title);
+            Assert.AreEqual(@"maps\tavern.jpg", image.FilePath);
+            Assert.AreEqual(ImageLayer.Background, image.Layer);
         }
 
         [TestMethod]

@@ -28,7 +28,7 @@ namespace Ares.Editor.Actions
     /// </summary>
     public enum FileType
     {
-        Music, Sound
+        Music, Sound, Image
     }
 
     /// <summary>
@@ -45,6 +45,8 @@ namespace Ares.Editor.Actions
                     return Ares.Settings.Settings.Instance.MusicDirectory;
                 case FileType.Sound:
                     return Ares.Settings.Settings.Instance.SoundDirectory;
+                case FileType.Image:
+                    return Ares.Settings.Settings.Instance.ImagesDirectory;
                 default:
                     throw new ArgumentOutOfRangeException("fileType");
             }
@@ -64,6 +66,40 @@ namespace Ares.Editor.Actions
         }
 
         /// <summary>
+        /// Path of a file found inside the directory, relative to it; the
+        /// directory may end with a separator (e.g. a drive root).
+        /// </summary>
+        public static String GetRelativePath(String directory, String fullPath)
+        {
+            String prefix = directory.TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar);
+            return fullPath.Substring(prefix.Length + 1);
+        }
+
+        /// <summary>
+        /// Whether files of these types may be dropped into the container.
+        /// </summary>
+        public static bool MayDrop(System.Collections.Generic.IEnumerable<FileType> fileTypes, Object container)
+        {
+            foreach (FileType fileType in fileTypes)
+            {
+                if (fileType == FileType.Image && !Ares.ModelInfo.ImageFiles.ContainerAcceptsImages(container))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// The image element for a dropped image file (path relative to the
+        /// images directory), titled like the file.
+        /// </summary>
+        public static IImageEffect CreateImageElement(String relativePath)
+        {
+            IImageEffect image = DataModule.ElementFactory.CreateImageEffect(System.IO.Path.GetFileNameWithoutExtension(relativePath));
+            image.FilePath = relativePath;
+            return image;
+        }
+
+        /// <summary>
         /// Patterns of the files listed in a directory of this type.
         /// </summary>
         public static String[] GetFilePatterns(FileType fileType)
@@ -74,6 +110,8 @@ namespace Ares.Editor.Actions
                     return new String[] { "*.wav", "*.mp3", "*.m4a", "*.ogg", "*.opus", "*.pls", "*.m3u", "*.m3u8", "*.flac" };
                 case FileType.Sound:
                     return new String[] { "*.wav", "*.mp3", "*.m4a", "*.ogg", "*.opus", "*.flac" };
+                case FileType.Image:
+                    return Ares.ModelInfo.ImageFiles.FilePatterns;
                 default:
                     throw new ArgumentOutOfRangeException("fileType");
             }

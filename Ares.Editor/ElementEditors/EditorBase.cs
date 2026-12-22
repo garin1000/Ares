@@ -213,7 +213,20 @@ namespace Ares.Editor.ElementEditors
         {
             if (ContainerControl.PerformDragEnter(e))
                 return;
-            m_AcceptDrop = ContainerControl.Enabled && e.Data.GetDataPresent(typeof(FileDragInfo));
+            m_AcceptDrop = ContainerControl.Enabled && e.Data.GetDataPresent(typeof(FileDragInfo)) && MayDropFiles(e);
+        }
+
+        private bool MayDropFiles(DragEventArgs e)
+        {
+            FileDragInfo info = e.Data.GetData(typeof(FileDragInfo)) as FileDragInfo;
+            if (info == null || info.DraggedItems == null)
+                return true;
+            List<Actions.FileType> types = new List<Actions.FileType>();
+            foreach (DraggedItem item in info.DraggedItems)
+            {
+                types.Add(item.ItemType);
+            }
+            return Actions.FileTypes.MayDrop(types, m_Element);
         }
 
         private void Editor_DragLeave(object sender, EventArgs e)

@@ -39,6 +39,28 @@ namespace Ares.ModelInfo
             get { return "*" + String.Join(";*", sExtensions); }
         }
 
+        /// <summary>
+        /// Whether image files may be dropped into this container: not into
+        /// music lists, background sounds or macros.
+        /// </summary>
+        public static bool ContainerAcceptsImages(Object container)
+        {
+            // checked first: these are sequential or choice containers, too
+            if (container is Ares.Data.IMusicList || container is Ares.Data.IBackgroundSoundChoice)
+                return false;
+            return container is Ares.Data.ISequentialContainer
+                || container is Ares.Data.IElementContainer<Ares.Data.IParallelElement>
+                || container is Ares.Data.IElementContainer<Ares.Data.IChoiceElement>;
+        }
+
+        /// <summary>
+        /// Patterns of image files, e.g. "*.jpg".
+        /// </summary>
+        public static String[] FilePatterns
+        {
+            get { return FileDialogPattern.Split(';'); }
+        }
+
         public static bool IsImageFile(String path)
         {
             String extension = Path.GetExtension(path);

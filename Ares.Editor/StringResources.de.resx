@@ -570,4 +570,13 @@ Soll es jetzt gespeichert werden?</value>
   <data name="RemoveIdleImageMenu" xml:space="preserve">
     <value>Ruhebild entfernen</value>
   </data>
+  <data name="Images" xml:space="preserve">
+    <value>Bilder</value>
+  </data>
+  <data name="ImageExplorerMenu" xml:space="preserve">
+    <value>Bilder Explorer</value>
+  </data>
+  <data name="RefreshImages" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
 </root>

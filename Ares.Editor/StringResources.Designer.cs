@@ -825,6 +825,33 @@ namespace Ares.Editor {
                 return ResourceManager.GetString("RemoveIdleImageMenu", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Images.
+        /// </summary>
+        internal static string Images {
+            get {
+                return ResourceManager.GetString("Images", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Image File Explorer.
+        /// </summary>
+        internal static string ImageExplorerMenu {
+            get {
+                return ResourceManager.GetString("ImageExplorerMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Refresh.
+        /// </summary>
+        internal static string RefreshImages {
+            get {
+                return ResourceManager.GetString("RefreshImages", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to None of these elements can be dropped here..

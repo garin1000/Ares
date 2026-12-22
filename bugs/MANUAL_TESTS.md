@@ -316,3 +316,17 @@ No visible change is intended; check that music and sounds still behave as befor
 3. Music explorer: the tag editing menu item is there; filters "used in project"/"unused" work in both explorers.
 4. Copy a file in the File Explorer (Ctrl+C) and paste it into another folder of the same explorer; open a file in the external editor (if configured).
 5. Re-run the steps of the open F1 and F7 sections.
+
+## IMG10: Image File Explorer (commit "Image display: Image File Explorer")
+
+Images directory with a few images in the root and in a subfolder `maps`, plus a `.txt` file.
+
+1. View menu: "Image File Explorer" (German "Bilder Explorer") is listed below the Sound File Explorer, with the image icon. It opens a docked window "Images Explorer" ("Bilder-Explorer") showing the folder tree with the images (folder and image icons); the `.txt` file is not listed.
+2. Close the window, open the View menu: the item is unchecked; choose it: the window comes back. Close and restart the Editor with the window open: it is restored at the same place.
+3. Copy a new image into the images directory, press "Refresh" ("Aktualisieren"): it appears. Change the images directory in the settings: the tree shows the new directory at once.
+4. Drag an image into a sequential, parallel or choice container editor (and into a mode element's container): an image element titled like the file is created, layer Background; it shows the image when played.
+5. Drag the `maps` folder into a container: one image element per image in the folder (and subfolders).
+6. Drag an image onto a music list, a random music list and a sound choice of a background sounds element: the cursor shows "not allowed" and nothing is added. Dragging music/sound files there still works as before.
+6a. Set the images directory to a path ending with `\` (or a drive root such as a USB stick `E:\`), drag the `maps` folder into a container: the created elements show the paths `maps\...` (not `aps\...`) and their images play.
+7. Drag an image into the Music or Sound File Explorer: not allowed; the file isn't copied or moved.
+8. The Image File Explorer has no context menu, no delete/rename, and dropping files onto it does nothing.

@@ -143,8 +143,23 @@ namespace Ares.Editor
             }
         }
 
+        private static String GetBaseDirectory(FileType fileType, String musicDirectory, String soundDirectory)
+        {
+            switch (fileType)
+            {
+                case FileType.Music:
+                    return musicDirectory;
+                case FileType.Sound:
+                    return soundDirectory;
+                default:
+                    return Ares.Editor.Actions.FileTypes.GetDirectory(fileType);
+            }
+        }
+
         private static IElement CreateFileElement(DraggedItem item, String musicDirectory, String soundDirectory)
         {
+            if (item.ItemType == FileType.Image)
+                return Ares.Editor.Actions.FileTypes.CreateImageElement(item.RelativePath);
             IFileElement element = Ares.Data.DataModule.ElementFactory.CreateFileElement(item.RelativePath, Ares.Editor.Actions.FileTypes.ToSoundFileType(item.ItemType));
             String dir = item.ItemType == FileType.Music ? musicDirectory : soundDirectory;
             String path = System.IO.Path.Combine(dir, item.RelativePath);
@@ -167,7 +182,7 @@ namespace Ares.Editor
         private static void AddItemsToSet(Dictionary<String, DraggedItem> uniqueItems, DraggedItem item, HashSet<String> allowedItems, HashSet<String> unallowedItems,
             String musicDirectory, String soundDirectory, System.Threading.CancellationToken token)
         {
-            String baseDir = item.ItemType == FileType.Music ? musicDirectory : soundDirectory;
+            String baseDir = GetBaseDirectory(item.ItemType, musicDirectory, soundDirectory);
             String path = System.IO.Path.Combine(baseDir, item.RelativePath);
             if (item.NodeType == DraggedItemType.Directory)
             {
@@ -175,7 +190,7 @@ namespace Ares.Editor
                 {
                     foreach (String file in FileSearch.GetFilesInDirectory(item.ItemType, path, true))
                     {
-                        AddItemsToSet(uniqueItems, new DraggedItem { NodeType = DraggedItemType.File, ItemType = item.ItemType, RelativePath = file.Substring(baseDir.Length + 1) }, 
+                        AddItemsToSet(uniqueItems, new DraggedItem { NodeType = DraggedItemType.File, ItemType = item.ItemType, RelativePath = Ares.Editor.Actions.FileTypes.GetRelativePath(baseDir, file) },
                             allowedItems, unallowedItems, musicDirectory, soundDirectory, token);
                         token.ThrowIfCancellationRequested();
                     }

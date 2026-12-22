@@ -272,6 +272,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="ImageElementIcons.cs" />
+    <Compile Include="ImageExplorer.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="ErrorWindow.cs">
       <SubType>Form</SubType>
     </Compile>
