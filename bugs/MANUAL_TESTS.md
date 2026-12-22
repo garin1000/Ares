@@ -214,3 +214,26 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 3. Open the Volume dialog again, set 30, click Play, and click Cancel while A is playing: playback stops, A's volume stays 50.
 4. Repeat step 2 with Pitch, Balance, Volume (dB), Tempo, Reverb and Speakers: OK during preview keeps the new value, and Cancel during preview keeps the old one.
 5. Best effort, the timing is hard to hit by hand, so a pass doesn't prove the race was reached: open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.
+
+## IMG2: background image on the screen chosen in the Windows Controller (commit pending)
+
+Set the images directory to a test folder such as `C:\AresTest\Images` with a few images, one very large image (8000x6000) and one corrupt file (a renamed .txt). Use a PC with a second monitor. In the Editor, create a project with a mode that has three image elements (background layer) on keys: F5 = a normal image, F6 = the 8000x6000 image, F7 = the corrupt file. Save it. Build the Controller (`build\Ares\Controller\Ares.Controller.exe`) and the command-line player (Debug, `bin\Debug`) from this commit.
+
+1. Close the Editor. Start the Controller; it starts the command-line player. Open Settings > Images: "Show images on a second screen" is unticked, the screen list shows only the second monitor (e.g. "DISPLAY2 (1920 x 1080)"), never the primary one, and no note is shown.
+2. Tick the box, choose the second monitor, OK. A black full-screen window appears on the second monitor only. The Controller keeps the keyboard focus (keys still trigger elements), and the window has no taskbar button and no Alt+Tab entry.
+3. Open the project in the Controller, press F5: the image fills the second monitor. Press F6: the large image appears within a few seconds, sharp, and the Controller stays responsive. Press F7: the Controller's messages window shows an error for the corrupt file, and the player keeps running (F5 still works afterwards).
+4. Settings > Images, untick the box, OK: the window on the second monitor disappears. Tick it again, OK: it comes back with the last image.
+5. Unplug the second monitor (or switch it off so Windows removes it): the window disappears, the primary monitor shows nothing. Open Settings > Images: the list is empty and the note says no second screen is attached; OK keeps the stored choice. Plug it back in: the image comes back on it without any action.
+6. Close the Controller (it stops the player), start it again: images show on the second monitor again without opening Settings.
+7. Resend after the Editor overwrote the choice: with images shown, start the Editor (it loads "enabled" from the shared settings file). In the Controller, untick "Show images", OK, close the Controller (the player writes "disabled"). In the Editor, open its settings, OK, close the Editor (it writes its old copy, "enabled", back). Start the Controller: no image window stays open (the player starts with "enabled", the Controller re-sends its "disabled"). Tick the box again, OK.
+7a. Settings > Images, change the screen or the box, then Cancel: nothing changes on the screens. Open Settings again, change only something on another tab (e.g. Display), OK: the image screen doesn't change.
+7b. With three monitors (if available): choose monitor 3, OK, unplug monitor 3; open Settings, change only another tab, OK: the player does not switch to monitor 2. Plug monitor 3 back in: images return there.
+7c. While the Controller runs, close the command-line player (or end it in the Task Manager) and start it again: the Controller reconnects and images show on the chosen monitor again.
+8. Switch the Controller to German (restart): the tab is called "Bilder", the checkbox "Bilder auf einem zweiten Bildschirm anzeigen", the label "Bildschirm:", and both notes are German.
+9. If available: set the second monitor to 150 % scaling in Windows: the image still covers the whole monitor, without a border or blur at the edges.
+
+## IMG3: compatibility of Controller and player versions (commit pending)
+
+1. New Controller with an Ares 3.4.2 command-line player (installed version): connecting works as before, music and modes work, Settings > Images shows the note that the player can't show images, and the box and list are disabled. The player's log/messages show no errors about unknown commands.
+2. Ares 3.4.2 Controller with the new command-line player: connecting, modes, music, volume and tags work as before, no errors in either messages window, and no image window appears unless image display was enabled before (then the background shows on the stored screen).
+3. Web controller (browser on the player's port) with the new player: the page works as before (modes, music, volume).

@@ -53,6 +53,12 @@
 	        </classpath>
 	        <arg file="${golden.file}" />
 	    </java>
+	    <java classname="ares.controllers.network.ImageScreenChoiceCheck" fork="true" failonerror="true">
+	        <classpath>
+	            <pathelement location="${classes.dir}" />
+	            <pathelement location="${testclasses.dir}" />
+	        </classpath>
+	    </java>
 	</target>
 	
 </project>

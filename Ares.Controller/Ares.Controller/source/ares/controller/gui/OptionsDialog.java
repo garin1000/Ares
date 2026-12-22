@@ -23,6 +23,8 @@ import ares.controller.gui.lf.BGDialog;
 import ares.controller.gui.lf.LookAndFeels;
 import ares.controller.gui.util.ExampleFileFilter;
 import ares.controllers.messages.Message;
+import ares.controllers.network.ImageScreen;
+import ares.controllers.network.ImageScreenChoice;
 import ares.controller.util.Directories;
 import ares.controller.util.Localization;
 
@@ -33,6 +35,7 @@ import java.awt.event.ActionListener;
 import java.io.File;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.List;
 import java.util.prefs.Preferences;
 
 import javax.swing.BorderFactory;
@@ -151,6 +154,37 @@ public final class OptionsDialog extends BGDialog {
 	  ((SpinnerNumberModel)getFadeTimeSpinner().getModel()).setValue(musicFadingTime);
   }
   
+  /**
+   * Shows the player's image display state; without support (old player, no
+   * connection) the Images tab is read-only and OK doesn't change its preferences.
+   */
+  public void setImageOptions(boolean supported, boolean enabled, List<ImageScreen> screens) {
+	  imagesSupported = supported;
+	  listenToImageControls = false;
+	  String preferredDevice = Preferences.userNodeForPackage(OptionsDialog.class).get(IMAGE_DISPLAY_SCREEN_KEY, null);
+	  ImageScreen initialChoice = ImageScreenChoice.initialChoice(screens, preferredDevice);
+	  JComboBox screenBox = getImageScreenBox();
+	  screenBox.removeAllItems();
+	  for (ImageScreen screen : ImageScreenChoice.selectableScreens(screens)) {
+		  ScreenItem item = new ScreenItem(screen);
+		  screenBox.addItem(item);
+		  if (screen == initialChoice)
+			  screenBox.setSelectedItem(item);
+	  }
+	  boolean hasScreens = screenBox.getItemCount() > 0;
+	  getShowImagesBox().setSelected(enabled);
+	  getShowImagesBox().setEnabled(supported);
+	  screenBox.setEnabled(supported && hasScreens);
+	  if (!supported)
+		  getImagesNoteLabel().setText(Localization.getString("OptionsDialog.ImagesNotSupported")); //$NON-NLS-1$
+	  else if (!hasScreens)
+		  getImagesNoteLabel().setText(Localization.getString("OptionsDialog.NoSecondScreen")); //$NON-NLS-1$
+	  else
+		  getImagesNoteLabel().setText(" "); //$NON-NLS-1$
+	  listenToImageControls = true;
+	  pack();
+  }
+
   public final String getHelpPage() {
     return Localization.getString("OptionsDialog.SettingsHelp"); //$NON-NLS-1$
   }
@@ -281,6 +315,47 @@ public final class OptionsDialog extends BGDialog {
 	  return musicFadingTime;
   }
 
+  public static final String IMAGE_DISPLAY_ENABLED_KEY = "ImageDisplayEnabled"; //$NON-NLS-1$
+  public static final String IMAGE_DISPLAY_SCREEN_KEY = "ImageDisplayScreen"; //$NON-NLS-1$
+
+  private boolean imagesSupported = false;
+  private boolean listenToImageControls = true;
+  /**
+   * Only a change on the Images tab stores and sends image options: the preselected
+   * screen may differ from the stored one (e.g. unplugged), and OK on another tab
+   * must not silently switch the player to it.
+   */
+  private boolean imageOptionsChanged = false;
+  private boolean imageOptionsSaved = false;
+  private boolean imageDisplayEnabled = false;
+  private String imageDisplayScreen = ""; //$NON-NLS-1$
+
+  /** Whether OK stored new image options (only possible while the player supports images). */
+  public boolean wereImageOptionsSaved() {
+	  return imageOptionsSaved;
+  }
+
+  public boolean getImageDisplayEnabled() {
+	  return imageDisplayEnabled;
+  }
+
+  /** The chosen screen's device name. */
+  public String getImageDisplayScreen() {
+	  return imageDisplayScreen;
+  }
+
+  private void saveImageOptions(Preferences prefs) {
+	  if (!imagesSupported || !imageOptionsChanged)
+		  return;
+	  imageDisplayEnabled = getShowImagesBox().isSelected();
+	  ScreenItem selected = (ScreenItem)getImageScreenBox().getSelectedItem();
+	  // without an attached second screen, keep the stored one for when it comes back
+	  imageDisplayScreen = selected != null ? selected.screen.getDeviceName() : prefs.get(IMAGE_DISPLAY_SCREEN_KEY, ""); //$NON-NLS-1$
+	  prefs.putBoolean(IMAGE_DISPLAY_ENABLED_KEY, imageDisplayEnabled);
+	  prefs.put(IMAGE_DISPLAY_SCREEN_KEY, imageDisplayScreen);
+	  imageOptionsSaved = true;
+  }
+
   protected boolean savePreferences() {
 	boolean autoDetectPlayer = getAutoDetectButton().isSelected();
 	if (!autoDetectPlayer) {
@@ -373,6 +448,7 @@ public final class OptionsDialog extends BGDialog {
     musicOnAllSpeakers = getMusicOnAllSpeakersBox().isSelected();
     musicFadingOption = getNoFadeButton().isSelected() ? 0 : (getFadeButton().isSelected() ? 1 : 2);
     musicFadingTime = ((SpinnerNumberModel)getFadeTimeSpinner().getModel()).getNumber().intValue();
+    saveImageOptions(prefs);
     closedByOK = true;
 
     return true;
@@ -445,6 +521,7 @@ public final class OptionsDialog extends BGDialog {
       jTabbedPane = new JTabbedPane();
       jTabbedPane.addTab(Localization.getString("OptionsDialog.Connection"), null, getConnectionPanel(), null); //$NON-NLS-1$
       jTabbedPane.addTab(Localization.getString("OptionsDialog.Music"), null, getMusicPanel(), null); //$NON-NLS-1$
+      jTabbedPane.addTab(Localization.getString("OptionsDialog.Images"), null, getImagesPanel(), null); //$NON-NLS-1$
       jTabbedPane.addTab(Localization.getString("OptionsDialog.Program"), null, getProgramPanel(), null); //$NON-NLS-1$
       jTabbedPane.addTab(Localization.getString("OptionsDialog.Display"), null, getJPanel1(), null); //$NON-NLS-1$
     }
@@ -725,9 +802,95 @@ public final class OptionsDialog extends BGDialog {
 	  return musicPanel;
   }
 
+  /** A screen in the combo box, shown by its display name. */
+  private static final class ScreenItem {
+	  private final ImageScreen screen;
+
+	  ScreenItem(ImageScreen screen) {
+		  this.screen = screen;
+	  }
+
+	  public String toString() {
+		  return ImageScreenChoice.displayName(screen);
+	  }
+  }
+
+  private JPanel imagesPanel;
+  private JCheckBox showImagesBox;
+  private JComboBox imageScreenBox;
+  private JLabel imagesNoteLabel;
+
+  private JCheckBox getShowImagesBox() {
+	  if (showImagesBox == null) {
+		  showImagesBox = new JCheckBox(Localization.getString("OptionsDialog.ShowImages")); //$NON-NLS-1$
+		  showImagesBox.setEnabled(false);
+		  showImagesBox.addActionListener(new ActionListener() {
+			  public void actionPerformed(ActionEvent e) {
+				  imageControlChanged();
+			  }
+		  });
+	  }
+	  return showImagesBox;
+  }
+
+  private JComboBox getImageScreenBox() {
+	  if (imageScreenBox == null) {
+		  imageScreenBox = new JComboBox();
+		  imageScreenBox.setPrototypeDisplayValue("DISPLAY10 (3840 x 2160)"); //$NON-NLS-1$ // width before the screens are known
+		  imageScreenBox.setEnabled(false);
+		  imageScreenBox.addActionListener(new ActionListener() {
+			  public void actionPerformed(ActionEvent e) {
+				  imageControlChanged();
+			  }
+		  });
+	  }
+	  return imageScreenBox;
+  }
+
+  private void imageControlChanged() {
+	  if (listenToImageControls)
+		  imageOptionsChanged = true;
+  }
+
+  private JLabel getImagesNoteLabel() {
+	  if (imagesNoteLabel == null) {
+		  imagesNoteLabel = new JLabel(Localization.getString("OptionsDialog.ImagesNotSupported")); //$NON-NLS-1$
+	  }
+	  return imagesNoteLabel;
+  }
+
+  private JPanel getImagesPanel() {
+	  if (imagesPanel == null) {
+		  imagesPanel = new JPanel();
+		  imagesPanel.setLayout(new BoxLayout(imagesPanel, BoxLayout.PAGE_AXIS));
+		  imagesPanel.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+		  JCheckBox checkBox = getShowImagesBox();
+		  checkBox.setAlignmentX(LEFT_ALIGNMENT);
+		  imagesPanel.add(checkBox);
+		  imagesPanel.add(Box.createVerticalStrut(5));
+		  JPanel screenPanel = new JPanel();
+		  screenPanel.setLayout(new BoxLayout(screenPanel, BoxLayout.LINE_AXIS));
+		  screenPanel.add(Box.createHorizontalStrut(20));
+		  screenPanel.add(new JLabel(Localization.getString("OptionsDialog.ImageScreen"))); //$NON-NLS-1$
+		  screenPanel.add(Box.createHorizontalStrut(5));
+		  JComboBox screenBox = getImageScreenBox();
+		  screenBox.setMaximumSize(screenBox.getPreferredSize());
+		  screenPanel.add(screenBox);
+		  screenPanel.add(Box.createHorizontalGlue());
+		  screenPanel.setAlignmentX(LEFT_ALIGNMENT);
+		  imagesPanel.add(screenPanel);
+		  imagesPanel.add(Box.createVerticalStrut(10));
+		  JLabel note = getImagesNoteLabel();
+		  note.setAlignmentX(LEFT_ALIGNMENT);
+		  imagesPanel.add(note);
+		  imagesPanel.add(Box.createVerticalGlue());
+	  }
+	  return imagesPanel;
+  }
+
   /**
    * This method initializes jPanel1
-   * 
+   *
    * @return javax.swing.JPanel
    */
   private JPanel getJPanel1() {

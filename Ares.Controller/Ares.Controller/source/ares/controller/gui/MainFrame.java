@@ -90,14 +90,17 @@ import ares.controllers.messages.IMessageListener;
 import ares.controllers.messages.Message;
 import ares.controllers.messages.Messages;
 import ares.controllers.messages.Message.MessageType;
+import ares.controllers.network.IImageScreenListener;
 import ares.controllers.network.INetworkClient;
+import ares.controllers.network.ImageScreen;
+import ares.controllers.network.ImageScreenProtocol;
 import ares.controllers.network.IServerListener;
 import ares.controllers.network.ServerInfo;
 import ares.controllers.network.ServerSearch;
 import ares.controller.util.Directories;
 import ares.controller.util.Localization;
 
-public final class MainFrame extends FrameController implements IMessageListener, IServerListener, INetworkClient, CommandsPanelCreator.IActionCreator {
+public final class MainFrame extends FrameController implements IMessageListener, IServerListener, INetworkClient, IImageScreenListener, CommandsPanelCreator.IActionCreator {
 
   private JPanel jContentPane = null;
   private JPanel buttonsPanel = null;
@@ -1452,7 +1455,33 @@ public final class MainFrame extends FrameController implements IMessageListener
 				musicFadingOption = fadingOption;
 				musicFadingTime = fadingTime;
 			}
-		});		
+		});
+	}
+
+	private boolean imageDisplayEnabled = false;
+	private List<ImageScreen> imageScreens = new ArrayList<ImageScreen>();
+
+	// called on the connection's listen thread: never call the connection from there
+	public void imageScreensChanged(final boolean enabled, final List<ImageScreen> screens, final boolean firstListOfConnection) {
+		SwingUtilities.invokeLater(new Runnable() {
+			public void run() {
+				imageDisplayEnabled = enabled;
+				imageScreens = screens;
+				resendImageDisplayChoiceIfNeeded(firstListOfConnection);
+			}
+		});
+	}
+
+	/** The player's settings may have been overwritten (e.g. by the Editor); the Controller's choice wins. */
+	private void resendImageDisplayChoiceIfNeeded(boolean firstListOfConnection) {
+		Preferences prefs = Preferences.userNodeForPackage(OptionsDialog.class);
+		boolean preferredEnabled = prefs.getBoolean(OptionsDialog.IMAGE_DISPLAY_ENABLED_KEY, false);
+		String preferredDevice = prefs.get(OptionsDialog.IMAGE_DISPLAY_SCREEN_KEY, null);
+		// the connection may have dropped since the list arrived
+		if (ImageScreenProtocol.needsResend(firstListOfConnection, preferredEnabled, preferredDevice, imageDisplayEnabled, imageScreens)
+				&& Control.getInstance().isImageDisplaySupported()) {
+			Control.getInstance().setImageDisplay(preferredEnabled, preferredDevice);
+		}
 	}
 	
 	private List<TitledElement> currentCategories = new ArrayList<TitledElement>();
@@ -1635,6 +1664,10 @@ public final class MainFrame extends FrameController implements IMessageListener
 		int oldTcpPort = Preferences.userNodeForPackage(MainFrame.class).getInt("TCPPort", 11112);  //$NON-NLS-1$
 		OptionsDialog dialog = new OptionsDialog(MainFrame.this);
 		dialog.setMusicOptions(musicOnAllSpeakers, musicFadingOption, musicFadingTime);
+		boolean imagesSupported = Control.getInstance().isImageDisplaySupported();
+		// without support the lists of an earlier connection would be stale
+		dialog.setImageOptions(imagesSupported, imagesSupported && imageDisplayEnabled,
+				imagesSupported ? imageScreens : new ArrayList<ImageScreen>());
 		dialog.setLocationRelativeTo(this);
 		dialog.setModal(true);
 		dialog.setVisible(true);
@@ -1711,6 +1744,10 @@ public final class MainFrame extends FrameController implements IMessageListener
 			if (Control.getInstance().isConnected()) {
 				Control.getInstance().setMusicOnAllSpeakers(musicOnAllSpeakers);
 				Control.getInstance().setMusicFading(musicFadingOption, musicFadingTime);
+			}
+			// after a reconnect above, the new connection's first screen list re-sends the stored choice
+			if (dialog.wereImageOptionsSaved() && Control.getInstance().isImageDisplaySupported()) {
+				Control.getInstance().setImageDisplay(dialog.getImageDisplayEnabled(), dialog.getImageDisplayScreen());
 			}
 		}
 	}
