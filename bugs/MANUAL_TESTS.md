@@ -215,7 +215,7 @@ Use a sequential list with a file A (volume 100, pitch off), and with a second, 
 4. Repeat step 2 with Pitch, Balance, Volume (dB), Tempo, Reverb and Speakers: OK during preview keeps the new value, and Cancel during preview keeps the old one.
 5. Best effort, the timing is hard to hit by hand, so a pass doesn't prove the race was reached: open the Volume dialog on B, set 40, click Play, and click OK right when B ends (try a few times): B's volume is 40 every time, and the project shows unsaved changes.
 
-## IMG2: background image on the screen chosen in the Windows Controller (commit pending)
+## IMG2: background image on the screen chosen in the Windows Controller (`c39e3f9`, `11ae462`, `a7b1fbf`)
 
 Set the images directory to a test folder such as `C:\AresTest\Images` with a few images, one very large image (8000x6000) and one corrupt file (a renamed .txt). Use a PC with a second monitor. In the Editor, create a project with a mode that has three image elements (background layer) on keys: F5 = a normal image, F6 = the 8000x6000 image, F7 = the corrupt file. Save it. Build the Controller (`build\Ares\Controller\Ares.Controller.exe`) and the command-line player (Debug, `bin\Debug`) from this commit.
 
@@ -232,7 +232,7 @@ Set the images directory to a test folder such as `C:\AresTest\Images` with a fe
 8. Switch the Controller to German (restart): the tab is called "Bilder", the checkbox "Bilder auf einem zweiten Bildschirm anzeigen", the label "Bildschirm:", and both notes are German.
 9. If available: set the second monitor to 150 % scaling in Windows: the image still covers the whole monitor, without a border or blur at the edges.
 
-## IMG3: compatibility of Controller and player versions (commit pending)
+## IMG3: compatibility of Controller and player versions (`c39e3f9`, `11ae462`, `a7b1fbf`)
 
 1. New Controller with an Ares 3.4.2 command-line player (installed version): connecting works as before, music and modes work, Settings > Images shows the note that the player can't show images, and the box and list are disabled. The player's log/messages show no errors about unknown commands.
 2. Ares 3.4.2 Controller with the new command-line player: connecting, modes, music, volume and tags work as before, no errors in either messages window, and no image window appears unless image display was enabled before (then the background shows on the stored screen).

@@ -117,6 +117,8 @@ namespace Ares.ModelInfo
                 return true;
             else if (element is IWebRadioElement)
                 return true;
+            else if (element is IImageEffect)
+                return (element as IImageEffect).Layer == ImageLayer.Overlay; // shown until stopped
             return false;
         }
 
