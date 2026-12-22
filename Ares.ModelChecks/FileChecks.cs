@@ -43,6 +43,7 @@ namespace Ares.ModelInfo
         {
             m_ModelErrors = errors;
             m_Ct = ct;
+            CheckIdleImage(project);
             foreach (IMode mode in project.GetModes())
             {
                 foreach (IModeElement element in mode.GetElements())
@@ -152,7 +153,45 @@ namespace Ares.ModelInfo
 
         public void VisitImageEffect(IImageEffect imageEffect)
         {
-            // image files are checked separately
+            if (String.IsNullOrEmpty(imageEffect.FilePath))
+            {
+                AddError(m_ModelErrors, ModelError.ErrorSeverity.Error, StringResources.ImageWithoutFile, imageEffect);
+                return;
+            }
+            String fullPath = GetImagePath(imageEffect.FilePath);
+            if (!System.IO.File.Exists(fullPath))
+            {
+                AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
+                    String.Format(StringResources.FileNotFound, fullPath), imageEffect);
+            }
+        }
+
+        private void CheckIdleImage(IProject project)
+        {
+            if (String.IsNullOrEmpty(project.IdleImageFilePath))
+                return;
+            String fullPath = GetImagePath(project.IdleImageFilePath);
+            if (!System.IO.File.Exists(fullPath))
+            {
+                AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
+                    String.Format(StringResources.IdleImageNotFound, fullPath), project);
+            }
+        }
+
+        /// <summary>
+        /// Full path of an image; for an invalid path just the path itself
+        /// (File.Exists is false for it).
+        /// </summary>
+        private static String GetImagePath(String relativePath)
+        {
+            try
+            {
+                return System.IO.Path.Combine(Ares.Settings.Settings.Instance.ImagesDirectory, relativePath);
+            }
+            catch (ArgumentException)
+            {
+                return relativePath;
+            }
         }
 
         public void VisitMusicByTags(IMusicByTags musicByTags)

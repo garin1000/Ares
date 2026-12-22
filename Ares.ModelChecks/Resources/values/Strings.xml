@@ -3,6 +3,8 @@
 	<string name="library_name">Ares.ModelInfo_Android</string>
 	<string name="Ares">Ares</string>
 	<string name="FileNotFound">File {0} not found</string>
+	<string name="ImageWithoutFile">No image file selected</string>
+	<string name="IdleImageNotFound">Idle image {0} not found</string>
 	<string name="ImportOverwrite">
 		Some imported files already exist on disk. Overwrite these with the imported ones?
 	</string>

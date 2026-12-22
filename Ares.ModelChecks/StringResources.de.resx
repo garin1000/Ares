@@ -123,6 +123,12 @@
   <data name="FileNotFound" xml:space="preserve">
     <value>Datei {0} nicht gefunden</value>
   </data>
+  <data name="ImageWithoutFile" xml:space="preserve">
+    <value>Keine Bilddatei ausgewählt</value>
+  </data>
+  <data name="IdleImageNotFound" xml:space="preserve">
+    <value>Ruhebild {0} nicht gefunden</value>
+  </data>
   <data name="ImportOverwrite" xml:space="preserve">
     <value>Einige importierte Dateien sind bereits vorhanden. Sollen die vorhandenen Dateien überschrieben werden?</value>
   </data>

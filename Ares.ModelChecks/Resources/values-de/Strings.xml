@@ -2,6 +2,8 @@
 <resources>
 <string name="Ares">Ares</string>
 <string name="FileNotFound">Datei {0} nicht gefunden</string>
+<string name="ImageWithoutFile">Keine Bilddatei ausgewählt</string>
+<string name="IdleImageNotFound">Ruhebild {0} nicht gefunden</string>
 <string name="ImportOverwrite">
 Einige importierte Dateien sind bereits vorhanden. Sollen die vorhandenen Dateien überschrieben werden?
 </string>

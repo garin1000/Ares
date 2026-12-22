@@ -113,6 +113,24 @@ namespace Ares.ModelInfo {
                 return ResourceManager.GetString("FileNotFound", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No image file selected.
+        /// </summary>
+        internal static string ImageWithoutFile {
+            get {
+                return ResourceManager.GetString("ImageWithoutFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Idle image {0} not found.
+        /// </summary>
+        internal static string IdleImageNotFound {
+            get {
+                return ResourceManager.GetString("IdleImageNotFound", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Some imported files already exist on disk. Overwrite these with the imported ones?.

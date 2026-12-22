@@ -45,12 +45,15 @@ namespace Ares.Editor.Actions
         {
             m_NewValues.ApplyTo(m_Image);
             ElementChanges.Instance.ElementChanged(m_Image.Id);
+            // no directory watcher for images: check the changed file here
+            Ares.ModelInfo.ModelChecks.Instance.Check(Ares.ModelInfo.CheckType.File, project);
         }
 
         public override void Undo(Ares.Data.IProject project)
         {
             m_OldValues.ApplyTo(m_Image);
             ElementChanges.Instance.ElementChanged(m_Image.Id);
+            Ares.ModelInfo.ModelChecks.Instance.Check(Ares.ModelInfo.CheckType.File, project);
         }
 
         private class ImageValues

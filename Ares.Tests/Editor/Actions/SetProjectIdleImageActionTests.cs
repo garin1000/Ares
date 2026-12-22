@@ -31,6 +31,8 @@ namespace Ares.Tests.Editor.Actions
     [TestClass]
     public class SetProjectIdleImageActionTests
     {
+        // Do/Undo/Redo get no project here, so no file checks start (they're
+        // covered by ImageActionsFileCheckTests).
         [TestInitialize]
         public void ResetActions()
         {
@@ -42,7 +44,7 @@ namespace Ares.Tests.Editor.Actions
         {
             IProject project = CreateProject(@"old\idle.png");
 
-            Ares.Editor.Actions.Actions.Instance.AddNew(new SetProjectIdleImageAction(project, @"new\start.jpg"), project);
+            Ares.Editor.Actions.Actions.Instance.AddNew(new SetProjectIdleImageAction(project, @"new\start.jpg"), null);
 
             Assert.AreEqual(@"new\start.jpg", project.IdleImageFilePath);
         }
@@ -51,9 +53,9 @@ namespace Ares.Tests.Editor.Actions
         public void Undo_RestoresIdleImage()
         {
             IProject project = CreateProject(@"old\idle.png");
-            Ares.Editor.Actions.Actions.Instance.AddNew(new SetProjectIdleImageAction(project, String.Empty), project);
+            Ares.Editor.Actions.Actions.Instance.AddNew(new SetProjectIdleImageAction(project, String.Empty), null);
 
-            Ares.Editor.Actions.Actions.Instance.Undo(project);
+            Ares.Editor.Actions.Actions.Instance.Undo(null);
 
             Assert.AreEqual(@"old\idle.png", project.IdleImageFilePath);
         }
@@ -62,10 +64,10 @@ namespace Ares.Tests.Editor.Actions
         public void Redo_SetsIdleImageAgain()
         {
             IProject project = CreateProject(String.Empty);
-            Ares.Editor.Actions.Actions.Instance.AddNew(new SetProjectIdleImageAction(project, @"new\start.jpg"), project);
-            Ares.Editor.Actions.Actions.Instance.Undo(project);
+            Ares.Editor.Actions.Actions.Instance.AddNew(new SetProjectIdleImageAction(project, @"new\start.jpg"), null);
+            Ares.Editor.Actions.Actions.Instance.Undo(null);
 
-            Ares.Editor.Actions.Actions.Instance.Redo(project);
+            Ares.Editor.Actions.Actions.Instance.Redo(null);
 
             Assert.AreEqual(@"new\start.jpg", project.IdleImageFilePath);
         }

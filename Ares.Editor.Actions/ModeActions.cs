@@ -99,11 +99,14 @@ namespace Ares.Editor.Actions
         public override void Do(Ares.Data.IProject project)
         {
             m_Project.IdleImageFilePath = m_NewIdleImage;
+            // no directory watcher for images: check the changed file here
+            Ares.ModelInfo.ModelChecks.Instance.Check(ModelInfo.CheckType.File, project);
         }
 
         public override void Undo(Ares.Data.IProject project)
         {
             m_Project.IdleImageFilePath = m_OldIdleImage;
+            Ares.ModelInfo.ModelChecks.Instance.Check(ModelInfo.CheckType.File, project);
         }
 
         private IProject m_Project;
