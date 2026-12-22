@@ -91,6 +91,11 @@ namespace Ares.ModelInfo
                             continue;
                         bool isTagsDbFile;
                         String fileName = GetFileName(entry, out isTagsDbFile);
+                        if (fileName == null)
+                        {
+                            // an entry pointing outside the library: reject the whole package
+                            throw new ArgumentException(StringResources.InvalidImportFile);
+                        }
                         if (fileName == String.Empty)
                         {
                             if (hasInnerFile)
@@ -194,8 +199,15 @@ namespace Ares.ModelInfo
                 String lastFile = String.Empty;
                 while ((entry = stream.GetNextEntry()) != null)
                 {
+                    if (entry.IsDirectory)
+                        continue; // as in the check before; folders are created with their files
                     bool isTagsDBFile;
                     String fileName = GetFileName(entry, out isTagsDBFile);
+                    if (fileName == null)
+                    {
+                        // validated before, but read from the local headers here
+                        throw new ArgumentException(StringResources.InvalidImportFile);
+                    }
                     if (fileName == String.Empty)
                     {
                         fileName = data.TargetFile;
@@ -256,32 +268,87 @@ namespace Ares.ModelInfo
 
         private String GetFileName(ZipEntry entry, out bool isTagsDBFile)
         {
-            String fileName = String.Empty;
-            if (entry.Name.StartsWith(Exporter.MUSIC_DIR))
+            isTagsDBFile = IsTagsDbEntry(entry.Name);
+            if (isTagsDBFile)
             {
-                fileName = entry.Name.Substring(Exporter.MUSIC_DIR.Length + 1);
-                if (fileName.Equals("aresmusictags.jsv", StringComparison.OrdinalIgnoreCase))
+                return System.IO.Path.GetTempFileName();
+            }
+            return MapEntry(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory);
+        }
+
+        private static bool IsTagsDbEntry(String entryName)
+        {
+            return IsInPackageDirectory(entryName, Exporter.MUSIC_DIR)
+                && entryName.Substring(Exporter.MUSIC_DIR.Length + 1).Equals("aresmusictags.jsv", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Target path of a package entry in the music or sound directory;
+        /// String.Empty for an entry at the root (the project file); null for
+        /// an entry that would end up outside its directory (S5).
+        /// </summary>
+        public static String MapEntry(String entryName, String musicDirectory, String soundDirectory)
+        {
+            if (IsInPackageDirectory(entryName, Exporter.MUSIC_DIR))
+            {
+                return MapInto(musicDirectory, entryName.Substring(Exporter.MUSIC_DIR.Length + 1));
+            }
+            else if (IsInPackageDirectory(entryName, Exporter.SOUND_DIR))
+            {
+                return MapInto(soundDirectory, entryName.Substring(Exporter.SOUND_DIR.Length + 1));
+            }
+            return String.Empty;
+        }
+
+        private static bool IsInPackageDirectory(String entryName, String directory)
+        {
+            return entryName.StartsWith(directory + "/") || entryName.StartsWith(directory + "\\");
+        }
+
+        private static String MapInto(String directory, String relativeName)
+        {
+            String resolvedName = ResolveInsideDirectory(relativeName);
+            if (resolvedName == null)
+                return null;
+            return FileHelpers.AppendFileName(directory, resolvedName);
+        }
+
+        /// <summary>
+        /// Resolves "." and ".." segments (playlist entries contain "..");
+        /// null if the name is rooted, leaves its directory or names the
+        /// directory itself. Works on the
+        /// name, not a full path: the directory may be an SMB location on Android.
+        /// </summary>
+        private static String ResolveInsideDirectory(String relativeName)
+        {
+            if (relativeName.StartsWith("/") || relativeName.StartsWith("\\"))
+                return null;
+            if (relativeName.Length >= 2 && relativeName[1] == ':')
+                return null;
+            List<String> segments = new List<String>();
+            foreach (String segment in relativeName.Split('/', '\\'))
+            {
+                if (segment == "." || segment.Length == 0)
+                    continue;
+                if (segment == "..")
                 {
-                    fileName = System.IO.Path.GetTempFileName();
-                    isTagsDBFile = true;
+                    if (segments.Count == 0)
+                        return null;
+                    segments.RemoveAt(segments.Count - 1);
+                }
+                else if (segment.Trim('.', ' ').Length == 0)
+                {
+                    // Windows trims trailing dots and spaces: "..." or ".. " may act as ".."
+                    return null;
                 }
                 else
                 {
-					fileName = FileHelpers.AppendFileName(Settings.Settings.Instance.MusicDirectory, fileName);
-                    isTagsDBFile = false;
+                    segments.Add(segment);
                 }
             }
-            else if (entry.Name.StartsWith(Exporter.SOUND_DIR))
-            {
-                fileName = entry.Name.Substring(Exporter.SOUND_DIR.Length + 1);
-				fileName = FileHelpers.AppendFileName(Settings.Settings.Instance.SoundDirectory, fileName);
-                isTagsDBFile = false;
-            }
-            else
-            {
-                isTagsDBFile = false;
-            }
-            return fileName;
+            if (segments.Count == 0)
+                return null; // the directory itself, not a file in it
+            return String.Join("/", segments.ToArray());
         }
     }
 

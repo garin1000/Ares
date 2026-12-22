@@ -355,16 +355,8 @@ namespace Ares.Data
             }
             else
             {
-                IMacroCommand macroCommand = DataModule.TheMacroFactory.CreateMacroCommand(reader);
-                if (macroCommand != null)
-                {
-                    return macroCommand;
-                }
-                else
-                {
-                    reader.ReadOuterXml();
-                    return null;
-                }
+                // null for an unknown element, which the macro factory has already skipped
+                return DataModule.TheMacroFactory.CreateMacroCommand(reader);
             }
         }
 
