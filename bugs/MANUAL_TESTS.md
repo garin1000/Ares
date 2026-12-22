@@ -357,14 +357,14 @@ Two monitors; the WinForms Player (`Ares.Player.exe`), not the command-line play
 6. Close and restart the Player: the chosen screen and the check box are restored.
 7. The command-line player still shows images as before (IMG2 steps 1–3; its image code moved to a shared class).
 
-## IMG13: image paths must lie inside the images directory (commit "Image display: image paths restricted to the images directory")
+## IMG13: image paths must lie inside the images directory (`a3d151a`)
 
 A project file edited by hand (text editor): one image element with `..\outside.jpg` as file, one with an absolute path such as `C:\Windows\Web\Wallpaper\Windows\img0.jpg`, and the project's idle image set to an absolute path.
 
 1. Open the project in the Editor: the error window lists both elements and the project with "Image path ... does not lie inside the images directory" ("Bildpfad ... liegt nicht im Bilderverzeichnis"). The elements' thumbnails stay black.
 2. Play the project in a player with image display switched on: no idle image; playing either element shows nothing and reports "Invalid image path (must lie inside the images directory): ..." ("Ungültiger Bildpfad (muss im Bilderverzeichnis liegen): ..."). A sequence holding such an element continues with its next element.
 
-## IMG14: overlays don't block where no images are shown (commit "Image display: overlays skipped without image display")
+## IMG14: overlays don't block where no images are shown (`7d25c74`)
 
 A project with a sequential container [overlay image, sound effect], on a key.
 
