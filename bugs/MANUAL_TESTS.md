@@ -225,3 +225,11 @@ Use a music file M and a sound file S that are easy to hear, and no element that
 4. Set Overall to 40 and close the Editor. Windows may remember the Editor's own volume, so start the Editor, open the Windows volume mixer, set the Editor's volume there to 100, then close and restart the Editor: the mixer shows the Editor at 40 again, and M plays quietly.
 5. Close the volume window (View menu, untick Volumes), close and restart the Editor without opening it: M and S still play at the stored volumes.
 6. Reset the sliders to your usual values.
+
+## S1 + S5: package import (project name, entries outside the library) (commit pending)
+
+Use a test library (copy of a few files), not the real one: point the Editor's music and sounds directories to e.g. `C:\AresTest\Music` and `C:\AresTest\Sounds`.
+
+1. S1: create a small project with one music file, save it as `Music night.ares`, export it (File > Export), then import the `.apkg` into a new location: the import works and the project opens (before the fix: "invalid import file").
+2. Export and import a normal project with music, sounds and tags: everything is imported as before, files land in the same subfolders, tags are kept.
+3. S5 (needs 7-Zip): open a copy of the exported `.apkg` with 7-Zip and add a file under the name `Music\..\..\evil.txt` (7-Zip: rename an added file to that path inside the archive). Import it: the Editor reports "invalid import file", and no `evil.txt` appears next to `C:\AresTest`, and no other file of the package was written.
