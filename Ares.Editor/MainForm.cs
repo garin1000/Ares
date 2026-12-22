@@ -27,6 +27,7 @@ using System.Windows.Forms;
 using Ares.Settings;
 using Ares.Editor.Plugins;
 using Ares.Editor.AudioSourceSearch;
+using FileType = Ares.Editor.Actions.FileType;
 
 namespace Ares.Editor
 {

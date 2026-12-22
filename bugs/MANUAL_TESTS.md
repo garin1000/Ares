@@ -306,3 +306,13 @@ Use the IMG7 project with `start.png` as idle image and images in a subfolder (e
 4. Export only some elements (right-click an image element > Export): the package contains its image.
 5. If available, import the package with Ares 3.4.x: it is refused as an invalid import file, and nothing is written.
 6. Add a file `Images/notes.txt` to the package with a zip tool, import it: it is refused as an invalid import file, and nothing is written.
+
+## IMG9: File Explorers unchanged after an internal refactor (commit "Editor: file type decisions in one place")
+
+No visible change is intended; check that music and sounds still behave as before.
+
+1. Open the Music and the Sounds File Explorer: both show their directory with the usual files (music also shows playlists `.m3u`/`.pls`), and the window titles read "Music"/"Sounds".
+2. Drag a music file and a sound file into a mode: a music element and a sound element are created; play both from the File Explorer and from the project.
+3. Music explorer: the tag editing menu item is there; filters "used in project"/"unused" work in both explorers.
+4. Copy a file in the File Explorer (Ctrl+C) and paste it into another folder of the same explorer; open a file in the external editor (if configured).
+5. Re-run the steps of the open F1 and F7 sections.

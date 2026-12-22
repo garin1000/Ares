@@ -81,6 +81,7 @@
     <Compile Include="ElementChanges.cs" />
     <Compile Include="ElementEditorActions.cs" />
     <Compile Include="FilesWatcher.cs" />
+    <Compile Include="FileTypes.cs" />
     <Compile Include="MacroActions.cs" />
     <Compile Include="ModeActions.cs" />
     <Compile Include="MusicByTagsActions.cs" />
@@ -107,6 +108,11 @@
     <ProjectReference Include="..\Ares.Playing\Ares.Playing.csproj">
       <Project>{6C55F933-0F49-489C-AFF4-E0E0A8581E42}</Project>
       <Name>Ares.Playing</Name>
+      <Private>False</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\Ares.Settings\Ares.Settings.csproj">
+      <Project>{E99E229E-2D6A-4C49-8E6F-C06E3F346606}</Project>
+      <Name>Ares.Settings</Name>
       <Private>False</Private>
     </ProjectReference>
     <ProjectReference Include="..\Ares.Tags\Ares.Tags.csproj">

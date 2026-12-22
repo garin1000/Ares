@@ -22,6 +22,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 using Ares.Data;
+using FileType = Ares.Editor.Actions.FileType;
 
 namespace Ares.Editor
 {
@@ -144,7 +145,7 @@ namespace Ares.Editor
 
         private static IElement CreateFileElement(DraggedItem item, String musicDirectory, String soundDirectory)
         {
-            IFileElement element = Ares.Data.DataModule.ElementFactory.CreateFileElement(item.RelativePath, item.ItemType == FileType.Music ? SoundFileType.Music : SoundFileType.SoundEffect);
+            IFileElement element = Ares.Data.DataModule.ElementFactory.CreateFileElement(item.RelativePath, Ares.Editor.Actions.FileTypes.ToSoundFileType(item.ItemType));
             String dir = item.ItemType == FileType.Music ? musicDirectory : soundDirectory;
             String path = System.IO.Path.Combine(dir, item.RelativePath);
             Un4seen.Bass.AddOn.Tags.TAG_INFO tag = Un4seen.Bass.AddOn.Tags.BassTags.BASS_TAG_GetFromFile(path, true, true);

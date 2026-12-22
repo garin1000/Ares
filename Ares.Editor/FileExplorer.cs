@@ -25,6 +25,8 @@ using System.Drawing;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
+using FileType = Ares.Editor.Actions.FileType;
+using FileTypes = Ares.Editor.Actions.FileTypes;
 
 namespace Ares.Editor
 {
@@ -157,7 +159,7 @@ namespace Ares.Editor
                 m_Root.SelectedImageIndex = m_Root.ImageIndex = 0;
                 m_Root.Tag = new DraggedItem { NodeType = DraggedItemType.Directory, ItemType = m_FileType, RelativePath = String.Empty };
                 m_Root.ContextMenuStrip = fileNodeContextMenu;
-                String directory = m_FileType == FileType.Music ? Ares.Settings.Settings.Instance.MusicDirectory : Ares.Settings.Settings.Instance.SoundDirectory;
+                String directory = FileTypes.GetDirectory(m_FileType);
                 FillTreeNode(m_Root, directory, directory, m_FileType, states, new ModelInfo.FileSearch());
                 treeView1.Nodes.Add(m_Root);
                 m_Root.Expand();
@@ -225,8 +227,8 @@ namespace Ares.Editor
                     {
                         case ProjectUseFilterMode.UnusedFilter:
                         case ProjectUseFilterMode.UsedFilter:
-                            List<KeyValuePair<Ares.Data.IMode, List<Ares.Data.IModeElement>>> modeElements = fileSearch.GetRootElements(m_Project, relativeDir, 
-                                dirType == FileType.Music ? Data.SoundFileType.Music : Data.SoundFileType.SoundEffect);
+                            List<KeyValuePair<Ares.Data.IMode, List<Ares.Data.IModeElement>>> modeElements = fileSearch.GetRootElements(m_Project, relativeDir,
+                                FileTypes.ToSoundFileType(dirType));
                             if (m_ProjectUseFilter.FilterMode == ProjectUseFilterMode.UnusedFilter && modeElements.Count > 0) continue;
                             else if (m_ProjectUseFilter.FilterMode == ProjectUseFilterMode.UsedFilter && modeElements.Count == 0) continue;
                             break;
@@ -377,9 +379,9 @@ namespace Ares.Editor
                 DraggedItem item = node.Tag as DraggedItem;
                 if (!String.IsNullOrEmpty(item.RelativePath) && item.NodeType != DraggedItemType.Directory)
                 {
-                    Ares.Data.SoundFileType soundFileType = (item.ItemType == FileType.Music) ? Ares.Data.SoundFileType.Music : Ares.Data.SoundFileType.SoundEffect;
+                    Ares.Data.SoundFileType soundFileType = FileTypes.ToSoundFileType(item.ItemType);
 
-                    String path = soundFileType == Data.SoundFileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+                    String path = FileTypes.GetDirectory(item.ItemType);
                     path = System.IO.Path.Combine(path, item.RelativePath);
                     Un4seen.Bass.AddOn.Tags.TAG_INFO tag = Un4seen.Bass.AddOn.Tags.BassTags.BASS_TAG_GetFromFile(path, true, true);
                     if (tag != null)
@@ -534,7 +536,7 @@ namespace Ares.Editor
             }
             if (!String.IsNullOrEmpty(editor))
             {
-                String basePath = item.ItemType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+                String basePath = FileTypes.GetDirectory(item.ItemType);
                 String filePath = System.IO.Path.Combine(basePath, item.RelativePath);
                 try
                 {
@@ -759,7 +761,7 @@ namespace Ares.Editor
         {
             if (targetNode == null || !(targetNode.Tag is DraggedItem))
                 return null;
-            String targetDir = m_FileType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+            String targetDir = FileTypes.GetDirectory(m_FileType);
             String targetPath = System.IO.Path.Combine(targetDir, ((DraggedItem)targetNode.Tag).RelativePath);
             if (!System.IO.Directory.Exists(targetPath))
             {
@@ -825,7 +827,7 @@ namespace Ares.Editor
                     {
                         for (int i = 0; i < items.Count; ++i)
                         {
-                            String dir = items[i].ItemType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+                            String dir = FileTypes.GetDirectory(items[i].ItemType);
                             String path = System.IO.Path.Combine(dir, items[i].RelativePath);
                             files.Add(path);
                         }
@@ -849,7 +851,7 @@ namespace Ares.Editor
                 {
                     return;
                 }
-                String targetDir = m_FileType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+                String targetDir = FileTypes.GetDirectory(m_FileType);
                 String targetPath = System.IO.Path.Combine(targetDir, ((DraggedItem)node.Tag).RelativePath);
                 if (!System.IO.Directory.Exists(targetPath))
                 {
@@ -1095,7 +1097,7 @@ namespace Ares.Editor
         private List<String> GetFilesForClipboard()
         {
             List<String> items = new List<String>();
-            String basePath = m_FileType == FileType.Sound ? Ares.Settings.Settings.Instance.SoundDirectory : Ares.Settings.Settings.Instance.MusicDirectory;
+            String basePath = FileTypes.GetDirectory(m_FileType);
             treeView1.SelectedNodes.ForEach(node =>
             {
                 if (node.Tag is DraggedItem) // error nodes have no tag
@@ -1321,11 +1323,6 @@ namespace Ares.Editor
         Directory, File
     }
 
-    public enum FileType
-    {
-        Music, Sound
-    }
-
     public class DraggedItem
     {
         public DraggedItemType NodeType { get; set; }
@@ -1390,17 +1387,9 @@ namespace Ares.Editor
 
     public static class FileSearch
     {
-        private static String[] GetPatterns(FileType dirType)
-        {
-            if (dirType == FileType.Music)
-                return new String[] { "*.wav", "*.mp3", "*.m4a", "*.ogg", "*.opus", "*.pls", "*.m3u", "*.m3u8", "*.flac" };
-            else
-                return new String[] { "*.wav", "*.mp3", "*.m4a", "*.ogg", "*.opus", "*.flac" };
-        }
-
         public static IEnumerable<string> GetFilesInDirectory(FileType dirType, String directory, bool descendToSubDirs)
         {
-            String[] patterns = GetPatterns(dirType);
+            String[] patterns = FileTypes.GetFilePatterns(dirType);
             foreach (String pattern in patterns)
             {
                 String ending = pattern.Substring(2); // necessary because searching for *.wav also returns xy.wav_old etc.
