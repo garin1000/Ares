@@ -63,15 +63,30 @@ namespace Ares.Players
             }
         }
 
+        /// <summary>
+        /// Full stop, overlays included, e.g. for fundamental settings changes.
+        /// </summary>
+        public void StopAll()
+        {
+            PlayingModule.ProjectPlayer.StopAll();
+            EndStreaming();
+        }
+
+        private static void EndStreaming()
+        {
+            if (Settings.Settings.Instance.UseStreaming)
+            {
+                PlayingModule.Streamer.EndStreaming();
+            }
+        }
+
         public bool KeyReceived(int key)
         {
             if (key == (int)Keys.Escape)
             {
-                PlayingModule.ProjectPlayer.StopAll();
-                if (Settings.Settings.Instance.UseStreaming)
-                {
-                    PlayingModule.Streamer.EndStreaming();
-                }
+                // Stop All of the user: shown overlays stay
+                PlayingModule.ProjectPlayer.StopAllExceptOverlays();
+                EndStreaming();
                 return true;
             }
             else if (key == (int)Keys.Up)

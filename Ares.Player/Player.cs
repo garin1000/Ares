@@ -1130,7 +1130,7 @@ namespace Ares.Player
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             if (fundamentalChange)
             {
-                m_PlayingControl.KeyReceived((int)Ares.Data.Keys.Escape);
+                m_PlayingControl.StopAll();
                 m_PlayingControl.UpdateDirectories();
                 LoadTagsDB();
                 SetOutputDevice();

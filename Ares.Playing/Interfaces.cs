@@ -292,6 +292,19 @@ namespace Ares.Playing
         bool KeyReceived(Int32 keyCode);
 
         /// <summary>
+        /// Stop All of the user: stops all audio and everything still pending,
+        /// but elements showing an overlay stay active with their overlays.
+        /// Doesn't wait.
+        /// </summary>
+        void StopAllExceptOverlays();
+
+        /// <summary>
+        /// Removes all images: shows the idle image and stops the elements
+        /// whose overlays were shown.
+        /// </summary>
+        void HideAllImages();
+
+        /// <summary>
         /// Tells the player to start / stop a specific element.
         /// </summary>
         /// <param name="elementID">ID of the element.</param>

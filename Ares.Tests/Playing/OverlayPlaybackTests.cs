@@ -238,10 +238,120 @@ namespace Ares.Tests.Playing
         /// </summary>
         private static void StopAllWithTimeout()
         {
-            Thread stopper = new Thread(() => PlayingModule.ElementPlayer.StopAll());
-            stopper.IsBackground = true;
-            stopper.Start();
-            Assert.IsTrue(stopper.Join(Timeout), "StopAll hung");
+            RunWithTimeout(() => PlayingModule.ElementPlayer.StopAll());
+        }
+
+        private static void RunWithTimeout(Action action)
+        {
+            Thread worker = new Thread(() => action());
+            worker.IsBackground = true;
+            worker.Start();
+            Assert.IsTrue(worker.Join(Timeout), "hung");
+        }
+
+        [TestMethod]
+        public void StopAllExceptOverlays_KeepsOverlay_TwiceOnWorker_Returns() // (G)
+        {
+            IImageEffect map = CreateImage("map.png", ImageLayer.Overlay);
+            PlayingModule.ElementPlayer.PlayElement(map);
+            AssertOverlaysEventually("map.png");
+
+            RunWithTimeout(() =>
+            {
+                PlayingModule.ProjectPlayer.StopAllExceptOverlays();
+                PlayingModule.ProjectPlayer.StopAllExceptOverlays();
+            });
+
+            AssertOverlays("map.png");
+            Assert.IsFalse(m_Callbacks.WaitUntilFinished(map.Id, StillRunningWait), "overlay element finished");
+        }
+
+        [TestMethod]
+        public void StopAllExceptOverlays_PendingDelayedBackground_NotShown()
+        {
+            IElementContainer<IParallelElement> scene = DataModule.ElementFactory.CreateParallelContainer("Scene");
+            scene.AddElement(CreateImage("map.png", ImageLayer.Overlay));
+            scene.AddElement(CreateImage("after.jpg", ImageLayer.Background)).FixedStartDelay = TimeSpan.FromMilliseconds(300);
+            PlayingModule.ElementPlayer.PlayElement(scene);
+            AssertOverlaysEventually("map.png");
+
+            RunWithTimeout(() => PlayingModule.ProjectPlayer.StopAllExceptOverlays());
+
+            Thread.Sleep(TimeSpan.FromMilliseconds(500));
+            Assert.AreNotEqual(PathOf("after.jpg"), BackgroundPath(), "pending background shown");
+            AssertOverlays("map.png");
+            Assert.AreEqual(0, m_Callbacks.FinishCount(scene.Id));
+        }
+
+        [TestMethod]
+        public void StopAllExceptOverlays_StopsElementsWithoutOverlays()
+        {
+            ISequentialContainer scene = DataModule.ElementFactory.CreateSequentialContainer("Scene");
+            scene.AddElement(CreateImage("after.jpg", ImageLayer.Background)).FixedStartDelay = TimeSpan.FromMilliseconds(300);
+            PlayingModule.ElementPlayer.PlayElement(scene);
+
+            RunWithTimeout(() => PlayingModule.ProjectPlayer.StopAllExceptOverlays());
+
+            Assert.IsTrue(m_Callbacks.WaitUntilFinished(scene.Id, Timeout), "element not stopped");
+            Thread.Sleep(TimeSpan.FromMilliseconds(500));
+            Assert.AreNotEqual(PathOf("after.jpg"), BackgroundPath(), "pending background shown");
+        }
+
+        [TestMethod]
+        public void StopAllExceptOverlays_ThenStopElement_RemovesOverlayAndFinishesOnce()
+        {
+            IImageEffect map = CreateImage("map.png", ImageLayer.Overlay);
+            PlayingModule.ElementPlayer.PlayElement(map);
+            AssertOverlaysEventually("map.png");
+            RunWithTimeout(() => PlayingModule.ProjectPlayer.StopAllExceptOverlays());
+
+            PlayingModule.ElementPlayer.StopElement(map);
+
+            Assert.IsTrue(m_Callbacks.WaitUntilFinished(map.Id, Timeout), "element did not finish");
+            AssertOverlays();
+            Thread.Sleep(StillRunningWait);
+            Assert.AreEqual(1, m_Callbacks.FinishCount(map.Id));
+        }
+
+        [TestMethod]
+        public void KeptPlayerWithDelayedMusic_StopMusic_HandsOutNoStoppedEvent()
+        {
+            // a set stopped event would make a later "stop music" trigger skip its element
+            IElementContainer<IParallelElement> scene = DataModule.ElementFactory.CreateParallelContainer("Scene");
+            scene.AddElement(CreateImage("map.png", ImageLayer.Overlay));
+            ISequentialBackgroundMusicList music = DataModule.ElementFactory.CreateSequentialBackgroundMusicList("Music");
+            music.AddElement(DataModule.ElementFactory.CreateFileElement(m_FilePrefix + "song.mp3", Ares.Data.SoundFileType.Music)).FixedStartDelay = TimeSpan.FromSeconds(10);
+            scene.AddElement(music);
+            SingleElementPlayer player = new SingleElementPlayer(scene, null, finished => { }, false);
+            try
+            {
+                player.Start(0);
+                AssertOverlaysEventually("map.png");
+                Thread.Sleep(StillRunningWait); // music list waits in its delay
+                player.StopExceptOverlays();
+
+                Assert.IsNull(player.StopMusic(0), "stopped event of a kept player handed out");
+                Assert.IsNull(player.StopSounds(0), "stopped event of a kept player handed out");
+            }
+            finally
+            {
+                player.Stop();
+            }
+        }
+
+        [TestMethod]
+        public void HideAll_StopsOverlayElements_ShowsIdle()
+        {
+            PlayAndWaitUntilFinished(CreateImage("tavern.jpg", ImageLayer.Background));
+            IImageEffect map = CreateImage("map.png", ImageLayer.Overlay);
+            PlayingModule.ElementPlayer.PlayElement(map);
+            AssertOverlaysEventually("map.png");
+
+            RunWithTimeout(() => PlayingModule.ProjectPlayer.HideAllImages());
+
+            Assert.IsTrue(m_Callbacks.WaitUntilFinished(map.Id, Timeout), "overlay element not stopped");
+            AssertOverlays();
+            Assert.IsNull(BackgroundPath(), "no idle image set, so nothing is shown");
         }
 
         private IElement CreateOverlayWithHidingBackground(string name)

@@ -1081,6 +1081,25 @@ namespace Ares.Playing
             }
         }
 
+        public void StopAllExceptOverlays()
+        {
+            List<StartElementPlayer> copy = new List<StartElementPlayer>();
+            lock (syncObject)
+            {
+                foreach (List<StartElementPlayer> players in m_Players.Values)
+                {
+                    copy.AddRange(players);
+                }
+            }
+            copy.ForEach(player => player.StopExceptOverlays());
+            RemoveAllMusicTags();
+        }
+
+        public void HideAllImages()
+        {
+            StartElementPlayer.StopOwners(Images.HideAll(), 0);
+        }
+
         private TagsMusicPlayer tagsPlayer = null;
 
         public void AddMusicTag(int categoryId, int tagId)

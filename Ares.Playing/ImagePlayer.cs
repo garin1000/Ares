@@ -22,6 +22,9 @@ using System;
 using System.Collections.Generic;
 using Ares.Data;
 
+// here because Properties/AssemblyInfo.cs isn't UTF-8 (legacy encoding)
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Ares.Tests")]
+
 namespace Ares.Playing
 {
     /// <summary>
@@ -78,6 +81,21 @@ namespace Ares.Playing
             }
             NotifyDisplay(image.Id);
             return hiddenOwners;
+        }
+
+        /// <summary>
+        /// Shows the idle image and removes all overlays. Returns their owners;
+        /// the caller stops them, with no lock held.
+        /// </summary>
+        public IList<Object> HideAll()
+        {
+            IList<Object> owners;
+            lock (m_Lock)
+            {
+                owners = m_Composition.HideAll();
+            }
+            NotifyDisplay(0);
+            return owners;
         }
 
         /// <summary>
