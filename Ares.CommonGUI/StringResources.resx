@@ -156,6 +156,9 @@
   <data name="ImagesDirectory" xml:space="preserve">
     <value>Images directory:</value>
   </data>
+  <data name="ShowImagesOnScreen" xml:space="preserve">
+    <value>Show images on screen:</value>
+  </data>
   <data name="ImageFileNotFound" xml:space="preserve">
     <value>Image file not found: {0}</value>
   </data>

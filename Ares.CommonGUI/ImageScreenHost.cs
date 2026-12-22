@@ -53,6 +53,7 @@ namespace Ares.CommonGUI
         private ImageDisplayFanOut m_FanOut;
         private bool m_RequestedEnabled;
         private String m_RequestedDeviceName;
+        private String m_RequestedExcludedDeviceName;
 
         private readonly object m_ShownLock = new object();
         private String m_ShownScreen;
@@ -61,6 +62,7 @@ namespace Ares.CommonGUI
         // used on the host thread only
         private bool m_Enabled;
         private String m_DeviceName;
+        private String m_ExcludedDeviceName;
         private System.Windows.Forms.Timer m_DisplayChangeTimer;
 
         public ImageScreenHost(Func<ImageCompositionSnapshot> pullSnapshot, Action<String> reportError)
@@ -103,12 +105,22 @@ namespace Ares.CommonGUI
         /// <summary>Shows the images on the configured screen, or hides them.</summary>
         public void Apply(bool enabled, String deviceName)
         {
+            Apply(enabled, deviceName, null);
+        }
+
+        /// <summary>
+        /// Shows the images on the configured screen, or hides them. The
+        /// excluded screen (e.g. the one showing the player's window) is never used.
+        /// </summary>
+        public void Apply(bool enabled, String deviceName, String excludedDeviceName)
+        {
             lock (m_Lock)
             {
                 if (m_Disposed)
                     return;
                 m_RequestedEnabled = enabled;
                 m_RequestedDeviceName = deviceName;
+                m_RequestedExcludedDeviceName = excludedDeviceName;
             }
             PostToHost(ApplyLatestRequest);
         }
@@ -236,13 +248,14 @@ namespace Ares.CommonGUI
             {
                 m_Enabled = m_RequestedEnabled;
                 m_DeviceName = m_RequestedDeviceName;
+                m_ExcludedDeviceName = m_RequestedExcludedDeviceName;
             }
             ShowOnChosenScreen();
         }
 
         private void ShowOnChosenScreen()
         {
-            ScreenCandidate screen = ScreenSelection.Choose(m_GetScreens(), m_Enabled, m_DeviceName, null);
+            ScreenCandidate screen = ScreenSelection.Choose(m_GetScreens(), m_Enabled, m_DeviceName, m_ExcludedDeviceName);
             if (screen == null)
             {
                 m_Form.Hide();

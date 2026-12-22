@@ -343,3 +343,15 @@ A project with a background image element, an overlay image element and a sequen
 5. Float the preview window, dock it again, play an image each time: it keeps updating.
 6. Open an image element's editor: below the options, a thumbnail of the image is shown, fitted, on black. Choose another file with "...": the thumbnail changes. Undo: the old thumbnail comes back. An element without a file, or with a missing file: black, no error message.
 7. Close the Editor with images shown in the preview: no error.
+
+## IMG12: images in the WinForms Player (commit "Image display: WinForms Player")
+
+Two monitors; the WinForms Player (`Ares.Player.exe`), not the command-line player. A project with a background and an overlay image element.
+
+1. Settings: a page "Images" ("Bilder") shows the images directory, a check box "Show images on screen:" ("Bilder zeigen auf Bildschirm:") and a list with the second monitor (name and size). The primary monitor is not listed. Choose the second monitor, check the box, OK.
+2. Play the background element: it fills the second monitor. Play the overlay: it appears on top. The toolbar has a "Hide All Images" ("Alle Bilder ausblenden") button next to Stop: it removes the images (idle image if set) and stops the overlay element.
+3. Drag the Player window onto the second monitor: the images disappear from it. Drag it back: they reappear. Minimize the Player while it is on the second monitor: the images come back.
+4. Reopen the settings while the Player window is on the second monitor: the second monitor isn't offered, the choice is kept; OK keeps showing nothing there until the window leaves.
+5. Connect the Java Controller to the WinForms Player: its screen choice lists the monitors (the one with the Player window not selectable), choosing one shows the images there, and "Hide Images" works. Unplugging/plugging a monitor updates the Controller's list.
+6. Close and restart the Player: the chosen screen and the check box are restored.
+7. The command-line player still shows images as before (IMG2 steps 1–3; its image code moved to a shared class).

@@ -138,7 +138,7 @@ namespace Ares.CmdLinePlayer
         private INetworks m_Network;
         private PlayingControl m_PlayingControl;
 #if !MONO
-        private ImageDisplay m_ImageDisplay;
+        private Ares.CommonGUI.ImageDisplay m_ImageDisplay;
 #endif
         private Ares.Playing.BassInit m_BassInit;
 
@@ -300,7 +300,7 @@ namespace Ares.CmdLinePlayer
                 Settings.Settings.Instance.OutputDeviceIndex = options.OutputDevice;
             }
 #if !MONO
-            m_ImageDisplay = new ImageDisplay(ImageErrorOccurred, ImageScreensChanged);
+            m_ImageDisplay = new Ares.CommonGUI.ImageDisplay(ImageErrorOccurred, ImageScreensChanged);
 #endif
             if (!String.IsNullOrEmpty(options.InitialProject))
             {

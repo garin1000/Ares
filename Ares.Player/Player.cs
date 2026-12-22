@@ -201,9 +201,15 @@ namespace Ares.Player
             dialog.AddPage(new NetworkPageHost());
             dialog.AddPage(new StreamingPageHost());
             dialog.AddPage(new MusicPageHost());
+#if !MONO
+            dialog.AddPage(CreateImagesSettingsPage());
+#endif
             dialog.SetVisiblePage(pageIndex);
             if (dialog.ShowDialog(this) == System.Windows.Forms.DialogResult.OK)
             {
+#if !MONO
+                ApplyImagesSettings();
+#endif
                 m_PlayingControl.UpdateDirectories();
                 LoadTagsDB();
                 SetOutputDevice();
@@ -1007,6 +1013,7 @@ namespace Ares.Player
             m_PlayingControl.Dispose();
 #if !MONO
             m_KeyboardHookManager.Dispose();
+            StopImageDisplay();
 #endif
             WriteSettings();
             Settings.Settings.Instance.Shutdown();
@@ -1423,6 +1430,9 @@ namespace Ares.Player
         {
             m_BasicSettings = new BasicSettings();
             ReadSettings();
+#if !MONO
+            StartImageDisplay();
+#endif
             showKeysMenuItem.Checked = Settings.Settings.Instance.ShowKeysInButtons;
 #if !MONO
             globalKeyHookItem.Checked = Settings.Settings.Instance.GlobalKeyHook;

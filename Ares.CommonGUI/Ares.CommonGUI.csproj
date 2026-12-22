@@ -60,6 +60,7 @@
     <Compile Include="ImageCompositionView.cs">
       <SubType>Component</SubType>
     </Compile>
+    <Compile Include="ImageDisplay.cs" />
     <Compile Include="ImageDisplayFanOut.cs" />
     <Compile Include="ImageLayout.cs" />
     <Compile Include="ImageLoader.cs" />
@@ -102,6 +103,11 @@
     <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj">
       <Project>{50EA19EE-5337-499C-8B7B-1B22EA9E24A6}</Project>
       <Name>Ares.ModelInfo</Name>
+      <Private>False</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\Ares.Players\Ares.Players.csproj">
+      <Project>{87F61D82-5515-48C4-94F5-FC5EF8435DBF}</Project>
+      <Name>Ares.Players</Name>
       <Private>False</Private>
     </ProjectReference>
     <ProjectReference Include="..\Ares.Playing\Ares.Playing.csproj">

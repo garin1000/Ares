@@ -178,6 +178,15 @@ namespace Ares.CommonGUI {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Show images on screen:.
+        /// </summary>
+        internal static string ShowImagesOnScreen {
+            get {
+                return ResourceManager.GetString("ShowImagesOnScreen", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Image file not found: {0}.
         /// </summary>
         internal static string ImageFileNotFound {

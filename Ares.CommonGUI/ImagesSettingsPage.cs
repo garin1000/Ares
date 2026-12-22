@@ -19,18 +19,23 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace Ares.CommonGUI
 {
     /// <summary>
-    /// Settings page for the images directory. Built in code, no designer.
+    /// Settings page for the images directory and, in players, the screen
+    /// showing the images. Built in code, no designer.
     /// </summary>
     public class ImagesSettingsPage : ISettingsDialogPage
     {
         private readonly Ares.Settings.Settings m_Settings;
         private readonly TableLayoutPanel m_Page;
         private readonly TextBox m_DirectoryBox;
+        // only with the screen choice
+        private readonly CheckBox m_ShowBox;
+        private readonly ComboBox m_ScreenBox;
 
         public ImagesSettingsPage(Ares.Settings.Settings settings)
         {
@@ -67,6 +72,56 @@ namespace Ares.CommonGUI
             m_Page.Controls.Add(selectButton, 2, 0);
         }
 
+        /// <summary>
+        /// With the choice of the screen showing the images (players). Only
+        /// selectable screens are offered; a configured screen that isn't
+        /// attached now stays configured unless another one is chosen.
+        /// </summary>
+        public ImagesSettingsPage(Ares.Settings.Settings settings, IList<ScreenCandidate> screens, String excludedDeviceName)
+            : this(settings)
+        {
+            m_ShowBox = new CheckBox();
+            m_ShowBox.Text = StringResources.ShowImagesOnScreen;
+            m_ShowBox.AutoSize = true;
+            m_ShowBox.Anchor = AnchorStyles.Left;
+            m_ShowBox.Checked = settings.ImageDisplayEnabled;
+
+            m_ScreenBox = new ComboBox();
+            m_ScreenBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            m_ScreenBox.Dock = DockStyle.Fill;
+            foreach (ScreenCandidate screen in screens)
+            {
+                if (!ScreenSelection.IsSelectable(screen, excludedDeviceName))
+                    continue;
+                int index = m_ScreenBox.Items.Add(new ScreenItem(screen));
+                if (String.Equals(screen.DeviceName, settings.ImageDisplayScreen, StringComparison.OrdinalIgnoreCase))
+                    m_ScreenBox.SelectedIndex = index;
+            }
+
+            m_Page.RowCount = 3;
+            m_Page.RowStyles.Insert(1, new RowStyle(SizeType.AutoSize));
+            m_Page.Controls.Add(m_ShowBox, 0, 1);
+            m_Page.Controls.Add(m_ScreenBox, 1, 1);
+        }
+
+        private sealed class ScreenItem
+        {
+            public ScreenItem(ScreenCandidate screen)
+            {
+                DeviceName = screen.DeviceName;
+                m_Text = String.Format("{0} ({1} x {2})", screen.DeviceName, screen.Bounds.Width, screen.Bounds.Height);
+            }
+
+            private readonly String m_Text;
+
+            public String DeviceName { get; private set; }
+
+            public override String ToString()
+            {
+                return m_Text;
+            }
+        }
+
         public Control Page
         {
             get { return m_Page; }
@@ -80,6 +135,12 @@ namespace Ares.CommonGUI
         public void OnConfirm()
         {
             m_Settings.ImagesDirectory = m_DirectoryBox.Text;
+            if (m_ShowBox == null)
+                return;
+            m_Settings.ImageDisplayEnabled = m_ShowBox.Checked;
+            ScreenItem chosen = m_ScreenBox.SelectedItem as ScreenItem;
+            if (chosen != null)
+                m_Settings.ImageDisplayScreen = chosen.DeviceName;
         }
 
         private void SelectDirectory()

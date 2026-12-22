@@ -21,52 +21,66 @@
 #if !MONO
 using System;
 using System.Collections.Generic;
-using Ares.CommonGUI;
 using Ares.Players;
 
-namespace Ares.CmdLinePlayer
+namespace Ares.CommonGUI
 {
     /// <summary>
-    /// The image screen of the command-line player. The screen is chosen by the
-    /// controller; the choice is kept here and stored in the player's settings.
+    /// The image screen of a player. The screen is chosen by the controller
+    /// (or the player's settings); the choice is kept here and stored in the
+    /// player's settings. A player with a window excludes the screen showing it.
     /// </summary>
-    sealed class ImageDisplay : IDisposable
+    public sealed class ImageDisplay : IDisposable
     {
         private readonly ImageScreenHost m_Host;
         private readonly object m_Lock = new object();
         // guarded by m_Lock
         private bool m_Enabled;
         private String m_DeviceName;
+        private String m_ExcludedDeviceName;
 
         /// <param name="reportError">called on the image screen thread</param>
         /// <param name="screensChanged">called on the image screen thread when the attached screens changed</param>
         public ImageDisplay(Action<String> reportError, Action screensChanged)
+            : this(reportError, screensChanged, ScreenCandidate.ReadAttached)
+        {
+        }
+
+        public ImageDisplay(Action<String> reportError, Action screensChanged, Func<IList<ScreenCandidate>> getScreens)
         {
             m_Enabled = Settings.Settings.Instance.ImageDisplayEnabled;
             m_DeviceName = Settings.Settings.Instance.ImageDisplayScreen;
-            m_Host = new ImageScreenHost(Ares.Playing.PlayingModule.GetImageComposition, reportError);
+            m_Host = new ImageScreenHost(Ares.Playing.PlayingModule.GetImageComposition, reportError, getScreens);
             m_Host.ScreensChanged += (sender, e) => screensChanged();
             Ares.Playing.PlayingModule.SetImageDisplay(m_Host);
             m_Host.Apply(m_Enabled, m_DeviceName);
+        }
+
+        /// <summary>Device name of the screen showing the images, or null.</summary>
+        public String ShownScreen
+        {
+            get { return m_Host.ShownScreen; }
         }
 
         public ImageScreens GetScreens()
         {
             bool enabled;
             String deviceName;
+            String excludedDeviceName;
             lock (m_Lock)
             {
                 enabled = m_Enabled;
                 deviceName = m_DeviceName;
+                excludedDeviceName = m_ExcludedDeviceName;
             }
             IList<ScreenCandidate> candidates = m_Host.GetScreens();
             // the choice is shown even while the display is switched off
-            ScreenCandidate selected = ScreenSelection.Choose(candidates, true, deviceName, null);
+            ScreenCandidate selected = ScreenSelection.Choose(candidates, true, deviceName, excludedDeviceName);
             List<ImageScreenInfo> screens = new List<ImageScreenInfo>();
             foreach (ScreenCandidate candidate in candidates)
             {
                 screens.Add(new ImageScreenInfo(candidate.DeviceName, candidate.Bounds.Width, candidate.Bounds.Height,
-                    candidate == selected, candidate.IsPrimary, ScreenSelection.IsSelectable(candidate, null)));
+                    candidate == selected, candidate.IsPrimary, ScreenSelection.IsSelectable(candidate, excludedDeviceName)));
             }
             return new ImageScreens(enabled, screens);
         }
@@ -79,7 +93,34 @@ namespace Ares.CmdLinePlayer
                 m_DeviceName = deviceName;
             }
             CopyChoiceToSettings();
-            m_Host.Apply(enabled, deviceName);
+            ApplyChoice();
+        }
+
+        /// <summary>
+        /// The screen that must not show the images, e.g. the one with the
+        /// player's window; null for none.
+        /// </summary>
+        public void SetExcludedScreen(String deviceName)
+        {
+            lock (m_Lock)
+            {
+                if (String.Equals(m_ExcludedDeviceName, deviceName, StringComparison.OrdinalIgnoreCase))
+                    return;
+                m_ExcludedDeviceName = deviceName;
+            }
+            ApplyChoice();
+        }
+
+        /// <summary>
+        /// Under the lock, so an older choice never overtakes a newer one; the
+        /// host only stores the request and posts it, it never calls back.
+        /// </summary>
+        private void ApplyChoice()
+        {
+            lock (m_Lock)
+            {
+                m_Host.Apply(m_Enabled, m_DeviceName, m_ExcludedDeviceName);
+            }
         }
 
         /// <summary>Stores the choice in the settings (they may have been replaced meanwhile).</summary>

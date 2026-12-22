@@ -230,6 +230,28 @@ namespace Ares.Tests.CommonGUI
             Assert.IsFalse(FindImageForm().Visible, "window still visible");
         }
 
+        [TestMethod]
+        public void Apply_ConfiguredScreenExcluded_NotShown()
+        {
+            m_Host.Apply(true, Second, null);
+            Assert.IsTrue(WaitUntil(() => m_Host.ShownScreen == Second), "not shown on the configured screen");
+
+            m_Host.Apply(true, Second, Second);
+
+            Assert.IsTrue(WaitUntil(() => m_Host.ShownScreen == null), "still shown on the excluded screen");
+        }
+
+        [TestMethod]
+        public void Apply_ExclusionLifted_ShownAgain() // (G)
+        {
+            m_Host.Apply(true, Second, Second);
+            Assert.IsTrue(WaitUntil(() => PullCount > 0), "host not started");
+
+            m_Host.Apply(true, Second, Primary);
+
+            Assert.IsTrue(WaitUntil(() => m_Host.ShownScreen == Second), "not shown after the exclusion moved away");
+        }
+
         /// <summary>Guard: passed already when Dispose only set the flag.</summary>
         [TestMethod]
         public void ApplyAfterDispose_NoOp()

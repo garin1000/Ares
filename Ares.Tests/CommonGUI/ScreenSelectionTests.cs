@@ -63,6 +63,24 @@ namespace Ares.Tests.CommonGUI
         }
 
         [TestMethod]
+        public void WindowScreen_ShownWindow_ItsScreen()
+        {
+            Assert.AreEqual(SecondName, ScreenSelection.WindowScreen(true, false, SecondName));
+        }
+
+        [TestMethod]
+        public void WindowScreen_MinimizedWindow_None()
+        {
+            Assert.IsNull(ScreenSelection.WindowScreen(true, true, SecondName));
+        }
+
+        [TestMethod]
+        public void WindowScreen_HiddenWindow_None()
+        {
+            Assert.IsNull(ScreenSelection.WindowScreen(false, false, SecondName));
+        }
+
+        [TestMethod]
         public void Primary_NotSelectable()
         {
             Assert.IsFalse(ScreenSelection.IsSelectable(Primary, null));

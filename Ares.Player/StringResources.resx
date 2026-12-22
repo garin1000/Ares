@@ -123,6 +123,9 @@
   <data name="AresPlayer" xml:space="preserve">
     <value>Ares Player - {0}</value>
   </data>
+  <data name="HideAllImages" xml:space="preserve">
+    <value>Hide All Images</value>
+  </data>
   <data name="Connected" xml:space="preserve">
     <value>Connected</value>
   </data>

@@ -70,6 +70,15 @@ namespace Ares.Player {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Hide All Images.
+        /// </summary>
+        internal static string HideAllImages {
+            get {
+                return ResourceManager.GetString("HideAllImages", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Ares Player - {0}.
         /// </summary>
         internal static string AresPlayer {

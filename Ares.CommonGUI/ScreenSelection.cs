@@ -60,6 +60,15 @@ namespace Ares.CommonGUI
     /// </summary>
     public static class ScreenSelection
     {
+        /// <summary>
+        /// The screen a player's window occupies, to exclude it; none while
+        /// the window is minimized or hidden (e.g. in the tray).
+        /// </summary>
+        public static String WindowScreen(bool visible, bool minimized, String deviceName)
+        {
+            return visible && !minimized ? deviceName : null;
+        }
+
         public static bool IsSelectable(ScreenCandidate screen, String excludedDeviceName)
         {
             return !screen.IsPrimary && !SameDevice(screen.DeviceName, excludedDeviceName);
