@@ -282,3 +282,16 @@ In the Editor, add F12 = a parallel container with an overlay "map", a looped so
 3. Trigger "Tavern music": it starts (it must not be skipped because of F12).
 4. Press F12: the map disappears and F12 is no longer active. Press F12 twice more: it starts and stops again normally.
 5. Press F12 (the sound loops, the map shows), then "Hide Images": the map disappears and the whole element stops, its looped sound included (by design: Hide images stops the elements whose overlays it removes). Music started by another element keeps playing.
+
+## IMG7: idle image of the project (`6218d20` playback, and the commit "Image display: idle image in the Editor")
+
+Setup as in IMG5 (second monitor, images shown, project with F8 and F11). Put an image `start.png` in the images directory and one image outside it.
+
+1. In the Editor, open the saved project and right-click the project node: below "Sort Modes" are "Set Idle Image..." and "Remove Idle Image"; the latter is disabled. With the project node selected, the main Edit menu shows both items too, "Remove Idle Image" disabled. In German: "Ruhebild festlegen..." and "Ruhebild entfernen".
+2. "Set Idle Image...", choose the image outside the images directory: an error message names the images directory, nothing changes ("Remove Idle Image" stays disabled, the project isn't marked as changed).
+3. "Set Idle Image...", choose `start.png`: the project is marked as changed, "Remove Idle Image" is now enabled (context menu and Edit menu). Undo: disabled again and the project is no longer marked as changed. Redo. "Set Idle Image..." with `start.png` again: no new undo step (one Undo removes the idle image). Redo, save.
+3a. "Remove Idle Image": disabled afterwards, project changed. Undo: enabled again, project unchanged.
+4. Open the project in the Controller: `start.png` appears on the second monitor at once, whole image visible (black bars where the aspect ratio differs).
+5. Press F11, then F8, then "Hide Images": the forest and the map disappear and `start.png` shows again.
+6. Press F8, then open another project (or the same one again) in the Controller: the map disappears, F8 is no longer active, and the new project's idle image (or a black screen if it has none) shows.
+7. In the Editor, "Remove Idle Image", save, reopen in the Controller: the screen is black.

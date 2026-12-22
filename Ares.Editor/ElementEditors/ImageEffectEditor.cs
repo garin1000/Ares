@@ -204,21 +204,32 @@ namespace Ares.Editor.ElementEditors
 
         private void selectFileButton_Click(object sender, EventArgs e)
         {
+            String relativePath = SelectImageFile(this);
+            if (relativePath != null)
+                ApplyChange(relativePath);
+        }
+
+        /// <summary>
+        /// Lets the user choose an image inside the images directory. Returns its
+        /// path relative to that directory, or null if cancelled or refused.
+        /// </summary>
+        internal static String SelectImageFile(IWin32Window owner)
+        {
             String imagesDirectory = Ares.Settings.Settings.Instance.ImagesDirectory;
             using (OpenFileDialog dialog = new OpenFileDialog())
             {
                 dialog.Filter = StringResources.ImageFilesFilter + "|" + ImageFiles.FileDialogPattern;
                 dialog.InitialDirectory = imagesDirectory;
-                if (dialog.ShowDialog(this) != DialogResult.OK)
-                    return;
+                if (dialog.ShowDialog(owner) != DialogResult.OK)
+                    return null;
                 String relativePath;
                 if (!ImageFiles.TryGetRelativePath(imagesDirectory, dialog.FileName, out relativePath))
                 {
-                    MessageBox.Show(this, String.Format(StringResources.ImageOutsideImagesDirectory, imagesDirectory),
+                    MessageBox.Show(owner, String.Format(StringResources.ImageOutsideImagesDirectory, imagesDirectory),
                         StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
+                    return null;
                 }
-                ApplyChange(relativePath);
+                return relativePath;
             }
         }
 

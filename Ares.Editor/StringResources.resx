@@ -569,4 +569,10 @@ You should adapt some settings first.</value>
   <data name="ImageOutsideImagesDirectory" xml:space="preserve">
     <value>The image must be in the images directory ({0}). You can change the directory in the settings.</value>
   </data>
+  <data name="SetIdleImageMenu" xml:space="preserve">
+    <value>Set Idle Image...</value>
+  </data>
+  <data name="RemoveIdleImageMenu" xml:space="preserve">
+    <value>Remove Idle Image</value>
+  </data>
 </root>

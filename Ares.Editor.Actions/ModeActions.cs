@@ -76,6 +76,41 @@ namespace Ares.Editor.Actions
         private String m_NewName;
     }
 
+    /// <summary>
+    /// Sets the project's idle image (relative to the images directory, empty for none).
+    /// </summary>
+    public class SetProjectIdleImageAction : Action
+    {
+        public SetProjectIdleImageAction(IProject project, String newIdleImage)
+        {
+            m_Project = project;
+            m_OldIdleImage = project.IdleImageFilePath;
+            m_NewIdleImage = newIdleImage;
+        }
+
+        /// <summary>
+        /// Whether setting this idle image would change the project.
+        /// </summary>
+        public static bool IsChange(IProject project, String newIdleImage)
+        {
+            return !String.Equals(project.IdleImageFilePath, newIdleImage ?? String.Empty, StringComparison.Ordinal);
+        }
+
+        public override void Do(Ares.Data.IProject project)
+        {
+            m_Project.IdleImageFilePath = m_NewIdleImage;
+        }
+
+        public override void Undo(Ares.Data.IProject project)
+        {
+            m_Project.IdleImageFilePath = m_OldIdleImage;
+        }
+
+        private IProject m_Project;
+        private String m_OldIdleImage;
+        private String m_NewIdleImage;
+    }
+
     public class RenameModeAction : Action
     {
         public RenameModeAction(TreeNode node, String newName)

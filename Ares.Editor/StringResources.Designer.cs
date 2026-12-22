@@ -807,6 +807,24 @@ namespace Ares.Editor {
                 return ResourceManager.GetString("ImageOutsideImagesDirectory", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Set Idle Image....
+        /// </summary>
+        internal static string SetIdleImageMenu {
+            get {
+                return ResourceManager.GetString("SetIdleImageMenu", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Remove Idle Image.
+        /// </summary>
+        internal static string RemoveIdleImageMenu {
+            get {
+                return ResourceManager.GetString("RemoveIdleImageMenu", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to None of these elements can be dropped here..

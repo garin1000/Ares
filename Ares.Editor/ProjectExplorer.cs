@@ -89,6 +89,7 @@ namespace Ares.Editor
             InitializeComponent();
             AddImageMenuItem(modeContextMenu, webRadioMenuItem);
             AddImageMenuItem(containerContextMenu, webRadioItem2);
+            AddIdleImageMenuItems();
             projectTree.ImageList = sImageList;
             ensureDefaultImageIndex(projectTree);
             RecreateTree();
@@ -123,6 +124,8 @@ namespace Ares.Editor
                     UpdateContextMenuDueToPlaying(menu);
                     UpdateContextMenuDueToSelection(menu);
                     UpdateVisiblityDueToModeElement(menu);
+                    // only narrow down what the updates above enabled
+                    m_RemoveIdleImageMenuItem.Enabled = m_RemoveIdleImageMenuItem.Enabled && CanRemoveIdleImage();
                 }
                 return menu;
             }
@@ -654,6 +657,39 @@ namespace Ares.Editor
         {
             ToolStripMenuItem item = new ToolStripMenuItem(StringResources.AddImageMenu, ImageElementIcons.Create(), (sender, e) => AddImage());
             menu.Items.Insert(menu.Items.IndexOf(insertAfter) + 1, item);
+        }
+
+        private ToolStripMenuItem m_RemoveIdleImageMenuItem;
+
+        /// <summary>
+        /// Added in code, not in the designer, to keep the designer files untouched.
+        /// </summary>
+        private void AddIdleImageMenuItems()
+        {
+            int index = projectContextMenu.Items.IndexOf(sortModesToolStripMenuItem) + 1;
+            ToolStripMenuItem setItem = new ToolStripMenuItem(StringResources.SetIdleImageMenu, ImageElementIcons.Create(), (sender, e) => SetIdleImage());
+            m_RemoveIdleImageMenuItem = new ToolStripMenuItem(StringResources.RemoveIdleImageMenu, null, (sender, e) => SetIdleImage(String.Empty));
+            projectContextMenu.Items.Insert(index, setItem);
+            projectContextMenu.Items.Insert(index + 1, m_RemoveIdleImageMenuItem);
+        }
+
+        private void SetIdleImage()
+        {
+            String relativePath = ElementEditors.ImageEffectEditor.SelectImageFile(this);
+            if (relativePath != null)
+                SetIdleImage(relativePath);
+        }
+
+        private void SetIdleImage(String relativePath)
+        {
+            if (m_Project == null || !Actions.SetProjectIdleImageAction.IsChange(m_Project, relativePath))
+                return;
+            Actions.Actions.Instance.AddNew(new Actions.SetProjectIdleImageAction(m_Project, relativePath), m_Project);
+        }
+
+        private bool CanRemoveIdleImage()
+        {
+            return m_Project != null && Actions.SetProjectIdleImageAction.IsChange(m_Project, String.Empty);
         }
 
         private void AddRandomPlaylist()
@@ -2125,6 +2161,7 @@ namespace Ares.Editor
             ContextMenuStrip menu = SelectedNode != null ? SelectedNode.ContextMenuStrip : null;
             if (menu == null)
                 return;
+            m_RemoveIdleImageMenuItem.Enabled = CanRemoveIdleImage();
 
             foreach (ToolStripItem item in menu.Items)
             {
