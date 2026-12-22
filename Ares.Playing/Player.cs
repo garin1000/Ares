@@ -950,6 +950,8 @@ namespace Ares.Playing
         public void SetProject(Data.IProject project)
         {
             m_Project = project;
+            String idleImage = project != null ? project.IdleImageFilePath : String.Empty;
+            StartElementPlayer.StopOwners(Images.ShowIdleImage(idleImage), 0);
             if (m_Project == null)
             {
                 m_ActiveMode = null;

@@ -38,14 +38,28 @@ namespace Ares.Playing
         private readonly Object m_Lock = new Object();
         private readonly ImageComposition m_Composition = new ImageComposition();
         private String m_ImagePath = String.Empty;
+        private String m_IdleImageFilePath = String.Empty;
         private IImageDisplay m_Display;
 
+        /// <summary>
+        /// Sets the images directory; the idle image is resolved again inside it.
+        /// </summary>
         public void SetImagePath(String path)
         {
+            String idleImageFilePath;
             lock (m_Lock)
             {
                 m_ImagePath = path ?? String.Empty;
+                idleImageFilePath = m_IdleImageFilePath;
             }
+            if (String.IsNullOrEmpty(idleImageFilePath))
+                return;
+            ImageItem idleImage = CreateIdleItem(idleImageFilePath);
+            lock (m_Lock)
+            {
+                m_Composition.SetIdleImage(idleImage);
+            }
+            NotifyDisplay(0);
         }
 
         public void SetDisplay(IImageDisplay display)
@@ -99,6 +113,25 @@ namespace Ares.Playing
         }
 
         /// <summary>
+        /// Sets the idle image (relative to the images directory; empty for
+        /// none, a black screen), shows it and removes all overlays. Returns
+        /// their owners; the caller stops them, with no lock held.
+        /// </summary>
+        public IList<Object> ShowIdleImage(String filePath)
+        {
+            ImageItem idleImage = CreateIdleItem(filePath);
+            IList<Object> owners;
+            lock (m_Lock)
+            {
+                m_IdleImageFilePath = filePath ?? String.Empty;
+                m_Composition.SetIdleImage(idleImage);
+                owners = m_Composition.HideAll();
+            }
+            NotifyDisplay(0);
+            return owners;
+        }
+
+        /// <summary>
         /// Adds an overlay without notifying the display, so that the owner can
         /// register it under its own lock; returns its handle. Call
         /// NotifyDisplay afterwards, with no lock held.
@@ -133,6 +166,18 @@ namespace Ares.Playing
         /// </summary>
         public ImageItem CreateItem(IImageEffect image)
         {
+            return CreateItem(image.FilePath, image.FitMode, image.MaximumSizePercent, image.Id);
+        }
+
+        private ImageItem CreateIdleItem(String filePath)
+        {
+            if (String.IsNullOrEmpty(filePath))
+                return null;
+            return CreateItem(filePath, ImageFitMode.Fit, 100, 0);
+        }
+
+        private ImageItem CreateItem(String filePath, ImageFitMode fitMode, int maximumSizePercent, int elementId)
+        {
             String imagePath;
             lock (m_Lock)
             {
@@ -140,12 +185,12 @@ namespace Ares.Playing
             }
             try
             {
-                String path = System.IO.Path.Combine(imagePath, image.FilePath ?? String.Empty);
-                return new ImageItem(path, image.FitMode, image.MaximumSizePercent);
+                String path = System.IO.Path.Combine(imagePath, filePath ?? String.Empty);
+                return new ImageItem(path, fitMode, maximumSizePercent);
             }
             catch (ArgumentException ex)
             {
-                ErrorHandling.ErrorOccurred(image.Id, ex.Message);
+                ErrorHandling.ErrorOccurred(elementId, ex.Message);
                 return null;
             }
         }

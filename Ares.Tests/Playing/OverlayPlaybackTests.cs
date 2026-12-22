@@ -354,6 +354,58 @@ namespace Ares.Tests.Playing
             Assert.IsNull(BackgroundPath(), "no idle image set, so nothing is shown");
         }
 
+        [TestMethod]
+        public void SetProject_ShowsIdleImage()
+        {
+            PlayAndWaitUntilFinished(CreateImage("tavern.jpg", ImageLayer.Background));
+            IProject project = DataModule.ProjectManager.CreateProject("Test");
+            project.IdleImageFilePath = m_FilePrefix + "idle.png";
+            try
+            {
+                PlayingModule.ProjectPlayer.SetProject(project);
+
+                Assert.AreEqual(PathOf("idle.png"), BackgroundPath());
+            }
+            finally
+            {
+                PlayingModule.ProjectPlayer.SetProject(null);
+            }
+        }
+
+        [TestMethod]
+        public void ImagePathChanged_IdleImageFollows()
+        {
+            IProject project = DataModule.ProjectManager.CreateProject("Test");
+            project.IdleImageFilePath = "idle.png";
+            try
+            {
+                PlayingModule.ProjectPlayer.SetProject(project);
+
+                PlayingModule.ElementPlayer.SetImagePath(@"C:\AresTest\Other");
+
+                Assert.AreEqual(@"C:\AresTest\Other\idle.png", BackgroundPath());
+            }
+            finally
+            {
+                PlayingModule.ProjectPlayer.SetProject(null);
+            }
+        }
+
+        [TestMethod]
+        public void SetProjectNull_EmptyComposition()
+        {
+            PlayAndWaitUntilFinished(CreateImage("tavern.jpg", ImageLayer.Background));
+            IImageEffect map = CreateImage("map.png", ImageLayer.Overlay);
+            PlayingModule.ElementPlayer.PlayElement(map);
+            AssertOverlaysEventually("map.png");
+
+            PlayingModule.ProjectPlayer.SetProject(null);
+
+            Assert.IsNull(BackgroundPath());
+            AssertOverlays();
+            Assert.IsTrue(m_Callbacks.WaitUntilFinished(map.Id, Timeout), "overlay element not stopped");
+        }
+
         private IElement CreateOverlayWithHidingBackground(string name)
         {
             IElementContainer<IParallelElement> scene = DataModule.ElementFactory.CreateParallelContainer(name);

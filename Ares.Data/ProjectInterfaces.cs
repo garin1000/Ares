@@ -101,6 +101,12 @@ namespace Ares.Data
         bool Changed { get; set;  }
 
         /// <summary>
+        /// Image shown while no background is shown, relative to the images
+        /// directory; empty for none (black screen).
+        /// </summary>
+        String IdleImageFilePath { get; set; }
+
+        /// <summary>
         /// Adds a mode to the project.
         /// </summary>
         IMode AddMode(String title);
