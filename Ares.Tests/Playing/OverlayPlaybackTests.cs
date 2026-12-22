@@ -50,6 +50,7 @@ namespace Ares.Tests.Playing
             m_Callbacks = new RecordingCallbacks();
             PlayingModule.SetCallbacks(m_Callbacks);
             PlayingModule.SetImageDisplay(new FakeDisplay());
+            PlayingModule.SetImagesShown(true);
             PlayingModule.ElementPlayer.SetImagePath(ImagesDir);
         }
 
@@ -57,6 +58,7 @@ namespace Ares.Tests.Playing
         public void ResetPlayer()
         {
             StopAllWithTimeout();
+            PlayingModule.SetImagesShown(false);
             PlayingModule.SetImageDisplay(null);
             PlayingModule.SetCallbacks(null);
             PlayingModule.ElementPlayer.SetImagePath(String.Empty);
@@ -119,6 +121,61 @@ namespace Ares.Tests.Playing
             Thread.Sleep(StillRunningWait);
             Assert.AreEqual(1, m_Callbacks.FinishCount(map.Id));
             AssertOverlays();
+        }
+
+        [TestMethod]
+        public void ImagesNotShown_OverlaySkippedAndSequenceContinues()
+        {
+            PlayingModule.SetImagesShown(false);
+            ISequentialContainer scene = DataModule.ElementFactory.CreateSequentialContainer("Scene");
+            scene.AddElement(CreateImage("map.png", ImageLayer.Overlay));
+            scene.AddElement(CreateImage("after.jpg", ImageLayer.Background));
+
+            PlayAndWaitUntilFinished(scene);
+
+            Assert.AreEqual(PathOf("after.jpg"), BackgroundPath());
+            AssertOverlays();
+            Assert.AreEqual(0, m_Callbacks.Errors.Count);
+        }
+
+        [TestMethod]
+        public void ImagesNotShownWithoutDisplay_OverlaySkipped()
+        {
+            PlayingModule.SetImagesShown(false);
+            PlayingModule.SetImageDisplay(null);
+            IImageEffect map = CreateImage("map.png", ImageLayer.Overlay);
+
+            PlayAndWaitUntilFinished(map);
+
+            AssertOverlays();
+        }
+
+        [TestMethod]
+        public void ImagesSwitchedOffWhileOverlayShown_OverlayRemovedAndSequenceContinues()
+        {
+            ISequentialContainer scene = DataModule.ElementFactory.CreateSequentialContainer("Scene");
+            scene.AddElement(CreateImage("map.png", ImageLayer.Overlay));
+            scene.AddElement(CreateImage("after.jpg", ImageLayer.Background));
+            PlayingModule.ElementPlayer.PlayElement(scene);
+            AssertOverlaysEventually("map.png");
+
+            PlayingModule.SetImagesShown(false);
+
+            Assert.IsTrue(m_Callbacks.WaitUntilFinished(scene.Id, Timeout), "sequence still blocked by the invisible overlay");
+            AssertOverlays();
+        }
+
+        [TestMethod]
+        public void ImagesShownWithoutDisplay_OverlayStillBlocks()
+        {
+            // the Editor with its preview closed
+            PlayingModule.SetImageDisplay(null);
+            IImageEffect map = CreateImage("map.png", ImageLayer.Overlay);
+
+            PlayingModule.ElementPlayer.PlayElement(map);
+
+            AssertOverlaysEventually("map.png");
+            Assert.IsFalse(m_Callbacks.WaitUntilFinished(map.Id, StillRunningWait), "overlay element finished");
         }
 
         [TestMethod]

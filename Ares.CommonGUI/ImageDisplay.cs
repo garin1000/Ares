@@ -53,7 +53,7 @@ namespace Ares.CommonGUI
             m_Host = new ImageScreenHost(Ares.Playing.PlayingModule.GetImageComposition, reportError, getScreens);
             m_Host.ScreensChanged += (sender, e) => screensChanged();
             Ares.Playing.PlayingModule.SetImageDisplay(m_Host);
-            m_Host.Apply(m_Enabled, m_DeviceName);
+            ApplyChoice();
         }
 
         /// <summary>Device name of the screen showing the images, or null.</summary>
@@ -120,6 +120,9 @@ namespace Ares.CommonGUI
             lock (m_Lock)
             {
                 m_Host.Apply(m_Enabled, m_DeviceName, m_ExcludedDeviceName);
+                // the user's switch, not whether a screen is attached right now:
+                // an unplugged monitor shouldn't make sequences run past overlays
+                Ares.Playing.PlayingModule.SetImagesShown(m_Enabled);
             }
         }
 
@@ -136,6 +139,7 @@ namespace Ares.CommonGUI
         public void Dispose()
         {
             Ares.Playing.PlayingModule.SetImageDisplay(null);
+            Ares.Playing.PlayingModule.SetImagesShown(false);
             m_Host.Dispose();
         }
     }

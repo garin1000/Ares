@@ -157,6 +157,15 @@ namespace Ares.Playing
         public IList<Object> HideAll()
         {
             ShowIdleImage();
+            return RemoveAllOverlays();
+        }
+
+        /// <summary>
+        /// Removes all overlays, keeps the background; returns the overlays'
+        /// owners, which the caller stops.
+        /// </summary>
+        public IList<Object> RemoveAllOverlays()
+        {
             return RemoveOverlaysOfOwners(owner => true);
         }
 

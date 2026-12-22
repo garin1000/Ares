@@ -1053,6 +1053,8 @@ namespace Ares.Editor
             Actions.Actions.Instance.UpdateGUI = UpdateGUI;
             Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Actions.Playing.Instance.SetImagesDirectory(Ares.Settings.Settings.Instance.ImagesDirectory);
+            // overlays block as on a player's screen, whether the preview is open or not
+            Ares.Playing.PlayingModule.SetImagesShown(true);
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Actions.Playing.Instance.ErrorHandling = new Actions.Playing.ErrorHandler(this, HandlePlayingError);
             Actions.Playing.ApplyVolumes(Ares.Playing.PlayingModule.ElementPlayer, Ares.Settings.Settings.Instance.GlobalVolume,

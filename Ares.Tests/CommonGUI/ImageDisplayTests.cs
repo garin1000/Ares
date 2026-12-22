@@ -96,6 +96,38 @@ namespace Ares.Tests.CommonGUI
             Assert.IsNull(m_Display.ShownScreen, "shown on the excluded screen");
         }
 
+        [TestMethod]
+        public void ImagesShown_FollowsTheEnabledChoice()
+        {
+            m_Display.SetDisplay(true, Second);
+            Assert.IsTrue(Ares.Playing.PlayingModule.ImagesShown, "enabled, but overlays won't block");
+
+            m_Display.SetDisplay(false, Second);
+            Assert.IsFalse(Ares.Playing.PlayingModule.ImagesShown, "disabled, but overlays still block");
+        }
+
+        [TestMethod]
+        public void ImagesShown_FromTheSettingsAtStart()
+        {
+            m_Display.Dispose();
+            Ares.Settings.Settings.Instance.ImageDisplayEnabled = true;
+
+            m_Display = new ImageDisplay(error => { }, () => { }, FakeScreens);
+
+            Assert.IsTrue(Ares.Playing.PlayingModule.ImagesShown);
+        }
+
+        [TestMethod]
+        public void ImagesShown_OffAfterDispose()
+        {
+            m_Display.SetDisplay(true, Second);
+
+            m_Display.Dispose();
+
+            Assert.IsFalse(Ares.Playing.PlayingModule.ImagesShown);
+            m_Display = new ImageDisplay(error => { }, () => { }, FakeScreens); // for TearDown
+        }
+
         private static ImageScreenInfo Find(ImageScreens screens, string deviceName)
         {
             foreach (ImageScreenInfo screen in screens.Screens)

@@ -40,6 +40,7 @@ namespace Ares.Playing
         private String m_ImagePath = String.Empty;
         private String m_IdleImageFilePath = String.Empty;
         private IImageDisplay m_Display;
+        private bool m_ImagesShown;
 
         /// <summary>
         /// Sets the images directory; the idle image is resolved again inside it.
@@ -68,6 +69,38 @@ namespace Ares.Playing
             {
                 m_Display = display;
             }
+        }
+
+        public bool ImagesShown
+        {
+            get
+            {
+                lock (m_Lock)
+                {
+                    return m_ImagesShown;
+                }
+            }
+        }
+
+        /// <summary>
+        /// When images stop being shown, removes the overlays (their elements
+        /// would stay blocked, invisibly) and returns their owners; the caller
+        /// stops them, with no lock held.
+        /// </summary>
+        public IList<Object> SetImagesShown(bool shown)
+        {
+            IList<Object> owners;
+            lock (m_Lock)
+            {
+                bool switchedOff = m_ImagesShown && !shown;
+                m_ImagesShown = shown;
+                if (!switchedOff)
+                    return new List<Object>();
+                owners = m_Composition.RemoveAllOverlays();
+            }
+            if (owners.Count > 0)
+                NotifyDisplay(0);
+            return owners;
         }
 
         public ImageCompositionSnapshot GetSnapshot()

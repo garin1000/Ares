@@ -363,3 +363,11 @@ A project file edited by hand (text editor): one image element with `..\outside.
 
 1. Open the project in the Editor: the error window lists both elements and the project with "Image path ... does not lie inside the images directory" ("Bildpfad ... liegt nicht im Bilderverzeichnis"). The elements' thumbnails stay black.
 2. Play the project in a player with image display switched on: no idle image; playing either element shows nothing and reports "Invalid image path (must lie inside the images directory): ..." ("Ungültiger Bildpfad (muss im Bilderverzeichnis liegen): ..."). A sequence holding such an element continues with its next element.
+
+## IMG14: overlays don't block where no images are shown (commit "Image display: overlays skipped without image display")
+
+A project with a sequential container [overlay image, sound effect], on a key.
+
+1. Command-line player (via the Controller) with "Show images" unticked: press the key: the sound plays right away, the sequence finishes by itself, no error. Tick "Show images", OK, press the key again: the overlay appears and the sound only plays after the overlay is stopped (or Hide Images). Press the key again and, while the overlay is shown, untick "Show images", OK: the overlay element stops and the sound plays.
+2. Same with the WinForms Player and its "Show images on screen" check box.
+3. Editor: play the sequence with the Image Preview closed: it waits at the overlay (the overlay element stays active) until it is stopped; same with the preview open.

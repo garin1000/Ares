@@ -18,15 +18,16 @@ The players show images on a second monitor as an additional effect during a ses
 |---|---|---|
 | Project loaded | idle image | none |
 | Background element triggered | replaced | the overlays' elements are stopped if the element's *Hide overlays* flag is set (default: on); never its own element's overlays |
-| Overlay element triggered | unchanged | added; stays until stopped |
+| Overlay element triggered | unchanged | added; stays until stopped (skipped where images aren't shown, see below) |
 | Overlay element stopped (toggled off) | unchanged | that overlay removed |
 | **Hide all** | idle image | all removed; their elements are stopped, audio included |
 | **Stop All** (button, Escape, controllers) | unchanged | unchanged; all audio and pending steps stop, elements showing an overlay stay active |
 | Internal full stop (open/reload project, settings dialog, Editor play/stop) | unchanged | removed |
+| Image display switched off (player settings, Controller) | unchanged | removed; their elements are stopped |
 
 - Backgrounds are **instantaneous**, like light effects: set and done, never "playing".
-- Overlays behave like **looping audio**: their elements run until stopped, so the Player and Controllers show them as active and can toggle them off.
-- An overlay inside a sequential container blocks it, exactly like a looping sound. This also holds on players without a display (Mono/Android, display switched off): nothing is shown, but the element stays active until stopped.
+- Overlays behave like **looping audio** (where images are shown): their elements run until stopped, so the Player and Controllers show them as active and can toggle them off.
+- An overlay inside a sequential container blocks it, exactly like a looping sound. Only where images are shown, though (`PlayingModule.SetImagesShown`): on players without a display (Mono/Android, other hosts) or with the display switched off in the settings, an overlay is skipped like a failed image (no error), so sequences go on. The switch counts, not whether the chosen monitor is attached right now (so with the box ticked on a single-monitor PC, overlays block although nothing is visible). Switching the display off removes shown overlays and stops their elements, so no sequence stays blocked invisibly. With images not shown, an overlay with an invalid path isn't reported (the model checks still flag it). The Editor always blocks, preview open or not.
 
 ## Model (`Ares.Data`)
 

@@ -382,6 +382,26 @@ namespace Ares.Playing
         }
 
         /// <summary>
+        /// Whether images are shown anywhere (default: no). Without, an overlay
+        /// doesn't keep its element playing: it is skipped like a failed image.
+        /// Independent of SetImageDisplay: the Editor shows images in a preview
+        /// that may be closed, but its overlays always block.
+        /// </summary>
+        public static void SetImagesShown(bool shown)
+        {
+            IList<Object> owners = sPlayer.Images.SetImagesShown(shown);
+            if (owners.Count == 0)
+                return;
+            // callers may hold locks (the image display's): stop without them (L1)
+            System.Threading.ThreadPool.QueueUserWorkItem(state => StartElementPlayer.StopOwners(owners, 0));
+        }
+
+        public static bool ImagesShown
+        {
+            get { return sPlayer.Images.ImagesShown; }
+        }
+
+        /// <summary>
         /// What the image screen shows now. Thread-safe.
         /// </summary>
         public static ImageCompositionSnapshot GetImageComposition()

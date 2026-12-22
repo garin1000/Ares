@@ -97,6 +97,8 @@ namespace Ares.Playing
         public bool ShowOverlay(IImageEffect imageEffect)
         {
             ImagePlayer images = PlayingModule.ThePlayer.Images;
+            if (!images.ImagesShown)
+                return false; // nobody would see it: don't block the element
             ImageItem item = images.CreateItem(imageEffect);
             if (item == null)
                 return false;
