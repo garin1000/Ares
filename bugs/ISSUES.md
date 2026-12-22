@@ -63,6 +63,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [T3](issues/T3.md) | Delete/Cut/Rename/Set-key shortcuts bypass the "not while playing" guard. | Project Explorer | Checked |
 | [S6](issues/S6.md) | Grid column sorting misplaces drops and Artist/Album values, misleads Up/Down. | Sort, export, import | Checked |
 | [S4](issues/S4.md) | File watcher is re-enabled before the import has run. | Sort, export, import | Checked |
+| [S8](issues/S8.md) | An element type unknown to this version (file from a newer version) breaks loading or leaves empty container entries. | Sort, export, import | Checked; **fixed** |
 | [X4](issues/X4.md) | Import dialog checkboxes don't scroll, so wrong items get deselected. | Explorers, dialogs | Checked |
 | [X3](issues/X3.md) | Macro wait times over 1000 s crash the macro command dialog. | Explorers, dialogs | Checked |
 | [W4](issues/W4.md) | Stored volumes are not applied at startup; previews play at full volume until a slider is moved. | Main window, tags, search | Checked; **fixed, not verified in the app** |

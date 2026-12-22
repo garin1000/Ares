@@ -342,7 +342,8 @@ namespace Ares.Data
                     while (reader.IsStartElement())
                     {
                         T element = ReadContainerElement(reader);
-                        if (element != null)
+                        // an element type unknown to this version leaves an empty wrapper
+                        if (element != null && element.InnerElement != null)
                         {
                             m_Elements.Add(element);
                         }
