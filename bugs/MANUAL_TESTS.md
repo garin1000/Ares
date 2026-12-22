@@ -239,7 +239,7 @@ Set the images directory to a test folder such as `C:\AresTest\Images` with a fe
 3. Web controller (browser on the player's port) with the new player: the page works as before (modes, music, volume).
 4. New Controller with the 3.4.2 player: Play > Hide Images and the "Hide Images" button do nothing, and neither side shows an error.
 
-## IMG5: overlays, Stop All and Hide images (step 14–17 commits; `e6888fe` and the step 17 commit)
+## IMG5: overlays, Stop All and Hide images (`6d04891`, `aec0d6c`, `e6888fe`, `786fe63`)
 
 Setup as in IMG2 (second monitor, images shown). In the Editor, add to the mode: F8 = an overlay "map" (layer Overlay, e.g. a PNG with transparency, maximum size 50 %), F9 = an overlay "letter", F10 = a background "tavern" with "Hide overlays" ticked, F11 = a background "forest" without it. Save, then open the project in the Controller.
 
@@ -253,7 +253,7 @@ Setup as in IMG2 (second monitor, images shown). In the Editor, add to the mode:
 8. Press F8, then change a fundamental player setting (e.g. the music directory, via the Controller's settings or the player's settings file + restart): the overlay disappears (full stop).
 9. German Controller: the button and the menu item read "Hide Images" in English (German text pending, see the handover).
 
-## IMG6: overlay mixed with audio (step 15–17 commits)
+## IMG6: overlay mixed with audio (`aec0d6c`, `e6888fe`, `786fe63`)
 
 In the Editor, add F12 = a parallel container with an overlay "map", a looped sound and a music list whose first title has a start delay of 20 s; and a music list element "Tavern music" with a trigger that stops music.
 
