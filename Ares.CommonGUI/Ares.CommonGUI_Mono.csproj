@@ -62,6 +62,7 @@
     <Compile Include="ImageDisplayFanOut.cs" />
     <Compile Include="ImageLayout.cs" />
     <Compile Include="ImageLoader.cs" />
+    <Compile Include="ImageThumbnail.cs" />
     <Compile Include="ImageScreenForm.cs">
       <SubType>Form</SubType>
     </Compile>

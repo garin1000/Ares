@@ -579,4 +579,10 @@ Soll es jetzt gespeichert werden?</value>
   <data name="RefreshImages" xml:space="preserve">
     <value>Aktualisieren</value>
   </data>
+  <data name="ImagePreview" xml:space="preserve">
+    <value>Bildvorschau</value>
+  </data>
+  <data name="HideAllImages" xml:space="preserve">
+    <value>Alle Bilder ausblenden</value>
+  </data>
 </root>

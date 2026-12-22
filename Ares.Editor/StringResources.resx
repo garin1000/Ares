@@ -584,4 +584,10 @@ You should adapt some settings first.</value>
   <data name="RefreshImages" xml:space="preserve">
     <value>Refresh</value>
   </data>
+  <data name="ImagePreview" xml:space="preserve">
+    <value>Image Preview</value>
+  </data>
+  <data name="HideAllImages" xml:space="preserve">
+    <value>Hide All Images</value>
+  </data>
 </root>

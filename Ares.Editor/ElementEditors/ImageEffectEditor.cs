@@ -43,6 +43,9 @@ namespace Ares.Editor.ElementEditors
         private readonly ComboBox fitModeBox = new ComboBox();
         private readonly NumericUpDown maximumSizeBox = new NumericUpDown();
         private readonly CheckBox hidesOverlaysBox = new CheckBox();
+        // errors aren't shown: missing files are listed in the error window, and an
+        // unreadable file is reported when it is played
+        private readonly Ares.CommonGUI.ImageThumbnail m_Thumbnail = new Ares.CommonGUI.ImageThumbnail(errorMessage => { });
 
         public ImageEffectEditor()
         {
@@ -65,6 +68,10 @@ namespace Ares.Editor.ElementEditors
             if (disposing && m_Element != null)
             {
                 Actions.ElementChanges.Instance.RemoveListener(m_Element.Id, Update);
+            }
+            if (disposing)
+            {
+                m_Thumbnail.Dispose();
             }
             base.Dispose(disposing);
         }
@@ -118,14 +125,17 @@ namespace Ares.Editor.ElementEditors
             table.Controls.Add(hidesOverlaysBox, 1, table.RowCount);
             table.RowCount++;
 
-            // the last row takes the remaining space
+            // the thumbnail takes the remaining space
+            m_Thumbnail.View.Dock = DockStyle.Fill;
+            table.Controls.Add(m_Thumbnail.View, 1, table.RowCount);
+            table.SetColumnSpan(m_Thumbnail.View, 2);
             table.RowCount++;
             for (int i = 0; i < table.RowCount - 1; ++i)
                 table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             Controls.Add(table);
-            ClientSize = new System.Drawing.Size(500, 250);
+            ClientSize = new System.Drawing.Size(500, 450);
         }
 
         private static void AddRow(TableLayoutPanel table, String caption, Control control, Control extra)
@@ -165,7 +175,7 @@ namespace Ares.Editor.ElementEditors
 
         private void ShowValues()
         {
-            fileBox.Text = m_Element.FilePath;
+            ShowFile();
             layerBox.SelectedIndex = m_Element.Layer == ImageLayer.Overlay ? 1 : 0;
             fitModeBox.SelectedIndex = (int)m_Element.FitMode;
             maximumSizeBox.Value = m_Element.MaximumSizePercent;
@@ -197,9 +207,15 @@ namespace Ares.Editor.ElementEditors
             ImageFitMode fitMode = (ImageFitMode)fitModeBox.SelectedIndex;
             Actions.Actions.Instance.AddNew(new Actions.ImageEffectChangeAction(m_Element, filePath, layer, fitMode,
                 (int)maximumSizeBox.Value, hidesOverlaysBox.Checked), m_Project);
-            fileBox.Text = m_Element.FilePath;
+            ShowFile();
             EnableLayerOptions();
             listen = true;
+        }
+
+        private void ShowFile()
+        {
+            fileBox.Text = m_Element.FilePath;
+            m_Thumbnail.ShowFile(Ares.Settings.Settings.Instance.ImagesDirectory, m_Element.FilePath);
         }
 
         private void selectFileButton_Click(object sender, EventArgs e)

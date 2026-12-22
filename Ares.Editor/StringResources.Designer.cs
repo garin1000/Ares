@@ -852,7 +852,25 @@ namespace Ares.Editor {
                 return ResourceManager.GetString("RefreshImages", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Image Preview.
+        /// </summary>
+        internal static string ImagePreview {
+            get {
+                return ResourceManager.GetString("ImagePreview", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Hide All Images.
+        /// </summary>
+        internal static string HideAllImages {
+            get {
+                return ResourceManager.GetString("HideAllImages", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to None of these elements can be dropped here..
         /// </summary>

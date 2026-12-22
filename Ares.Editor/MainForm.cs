@@ -66,6 +66,7 @@ namespace Ares.Editor
             PrepareModelChecks();
             InitializeComponent();
             AddImageExplorerMenuItem();
+            AddImagePreviewMenuItem();
 			#if !MONO
             m_Instance.SetWindowHandle(Handle);
             m_Instance.ProjectOpenAction = (projectName2, projectPath) => OpenProjectFromRequest(projectName2, projectPath);
@@ -117,6 +118,7 @@ namespace Ares.Editor
 
         private void Shutdown()
         {
+            DisposeImageDisplay();
             Actions.FilesWatcher.Instance.DeInit();
 			#if !MONO
             Settings.Settings.Instance.SettingsChanged -= new EventHandler<Settings.Settings.SettingsEventArgs>(SettingsChanged);
@@ -152,6 +154,11 @@ namespace Ares.Editor
             {
                 m_ImageExplorer = new ImageExplorer();
                 return m_ImageExplorer;
+            }
+            else if (persistString == "ImagePreview")
+            {
+                CreateImagePreview();
+                return m_ImagePreview;
             }
             else if (persistString == "AudioSourceSearch")
             {
@@ -386,6 +393,86 @@ namespace Ares.Editor
             }
             else UpdateWindowState(m_ImageExplorer);
             ActivateWindow(m_ImageExplorer);
+        }
+
+        private ImagePreviewWindow m_ImagePreview;
+        private ToolStripMenuItem m_ImagePreviewMenuItem;
+        private Ares.CommonGUI.ImageDisplayFanOut m_ImageDisplay;
+
+        private void AddImagePreviewMenuItem()
+        {
+            m_ImagePreviewMenuItem = new ToolStripMenuItem(StringResources.ImagePreview, null, (sender, e) => ShowImagePreview());
+            int index = viewToolStripMenuItem.DropDownItems.IndexOf(m_ImageExplorerMenuItem) + 1;
+            viewToolStripMenuItem.DropDownItems.Insert(index, m_ImagePreviewMenuItem);
+        }
+
+        private void ShowImagePreview()
+        {
+            if (m_ImagePreview == null)
+            {
+                CreateImagePreview();
+                m_ImagePreview.ShowHint = WeifenLuo.WinFormsUI.Docking.DockState.DockRight;
+                m_ImagePreview.Show(dockPanel);
+            }
+            else UpdateWindowState(m_ImagePreview);
+            ActivateWindow(m_ImagePreview);
+        }
+
+        /// <summary>
+        /// Images are decoded for the preview only while it is shown. The main
+        /// form, not the preview, is the fan-out's UI control: it keeps its
+        /// handle while the preview is docked, floated or hidden.
+        /// </summary>
+        private void CreateImagePreview()
+        {
+            m_ImagePreview = new ImagePreviewWindow();
+            m_ImageDisplay = new Ares.CommonGUI.ImageDisplayFanOut(this, Ares.Playing.PlayingModule.GetImageComposition, ShowImageError);
+            m_ImageDisplay.AddView(m_ImagePreview.View);
+            m_ImagePreview.DockStateChanged += (sender, e) => ConnectImagePreview();
+            ConnectImagePreview();
+        }
+
+        private void ConnectImagePreview()
+        {
+            if (m_ImageDisplay == null)
+                return;
+            if (m_ImagePreview.IsHidden)
+            {
+                Ares.Playing.PlayingModule.SetImageDisplay(null);
+                return;
+            }
+            Ares.Playing.PlayingModule.SetImageDisplay(m_ImageDisplay);
+            m_ImageDisplay.CompositionChanged();
+        }
+
+        private bool m_ShowingImageError;
+
+        /// <summary>
+        /// The message box pumps messages; errors of later decodes meanwhile
+        /// are dropped instead of stacking more boxes.
+        /// </summary>
+        private void ShowImageError(String errorMessage)
+        {
+            if (m_ShowingImageError)
+                return;
+            m_ShowingImageError = true;
+            try
+            {
+                MessageBox.Show(this, errorMessage, StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                m_ShowingImageError = false;
+            }
+        }
+
+        private void DisposeImageDisplay()
+        {
+            if (m_ImageDisplay == null)
+                return;
+            Ares.Playing.PlayingModule.SetImageDisplay(null);
+            m_ImageDisplay.Dispose();
+            m_ImageDisplay = null;
         }
 
         private void ShowAudioSourceSearch()
@@ -785,6 +872,7 @@ namespace Ares.Editor
             fileExplorerToolStripMenuItem.Checked =  m_FileExplorers[0] != null && !m_FileExplorers[0].IsHidden;
             soundFileExplorerToolStripMenuItem.Checked = m_FileExplorers[1] != null && !m_FileExplorers[1].IsHidden;
             m_ImageExplorerMenuItem.Checked = m_ImageExplorer != null && !m_ImageExplorer.IsHidden;
+            m_ImagePreviewMenuItem.Checked = m_ImagePreview != null && !m_ImagePreview.IsHidden;
             audioSourceSearchToolStripMenuItem.Checked = m_AudioSourceSearch != null && !m_AudioSourceSearch.IsHidden;
             volumesToolStripMenuItem.Checked = m_VolumeWindow != null && !m_VolumeWindow.IsHidden;
             projectErrorsToolStripMenuItem.Checked = m_ErrorWindow != null && !m_ErrorWindow.IsHidden;

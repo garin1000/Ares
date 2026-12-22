@@ -330,3 +330,16 @@ Images directory with a few images in the root and in a subfolder `maps`, plus a
 6a. Set the images directory to a path ending with `\` (or a drive root such as a USB stick `E:\`), drag the `maps` folder into a container: the created elements show the paths `maps\...` (not `aps\...`) and their images play.
 7. Drag an image into the Music or Sound File Explorer: not allowed; the file isn't copied or moved.
 8. The Image File Explorer has no context menu, no delete/rename, and dropping files onto it does nothing.
+
+## IMG11: Editor image preview and thumbnail (commit "Image display: Editor preview and thumbnail")
+
+A project with a background image element, an overlay image element and a sequential container [overlay, sound].
+
+1. View menu: "Image Preview" ("Bildvorschau") is listed below the Image File Explorer. It opens a docked window with a black area and a "Hide All Images" ("Alle Bilder ausblenden") button.
+2. Play the background element in the Editor: the preview shows it, as on the player's screen (fit mode respected). Play the overlay element: it appears on top, at its maximum size.
+3. "Hide All Images": the preview turns black (or shows the project's idle image, if one is set), and the overlay element (and the sequence holding an overlay) stops playing.
+4. Close the preview, play an image, reopen it from the View menu: it shows the current images at once. Restart the Editor with the preview open: it is restored at the same place.
+4a. With the preview closed, play an image element whose file is broken (e.g. a `.txt` renamed to `.jpg`): no error box from the preview. With the preview open: one error box, even if several such images are played quickly.
+5. Float the preview window, dock it again, play an image each time: it keeps updating.
+6. Open an image element's editor: below the options, a thumbnail of the image is shown, fitted, on black. Choose another file with "...": the thumbnail changes. Undo: the old thumbnail comes back. An element without a file, or with a missing file: black, no error message.
+7. Close the Editor with images shown in the preview: no error.
