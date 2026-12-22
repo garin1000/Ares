@@ -60,13 +60,6 @@ public final class ImageScreenProtocolCheck {
 		encodeSetDisplay_Enabled_MatchesGolden();
 		encodeSetDisplay_Disabled_MatchesGolden();
 		encodeSetDisplay_NonAsciiDeviceName_Utf8ByteLength();
-		needsResend_SameChoice_False();
-		needsResend_EnabledDiffers_True();
-		needsResend_DeviceDiffers_True();
-		needsResend_PreferredScreenNotAttached_True();
-		needsResend_BothDisabledSameDevice_False();
-		needsResend_NotFirstListOfConnection_False();
-		needsResend_NoPreference_False();
 		encodeSetDisplay_NameTooLong_Rejected();
 		encodeSetDisplay_MaxLengthName_Accepted();
 		parseScreenList_UnknownPart_IgnoredInStep();
@@ -186,62 +179,6 @@ public final class ImageScreenProtocolCheck {
 		byte[] expected = concat(new byte[] { 18, 0, 0, 0, 1, 0, 13 }, utf8("Bildschirm \u00C4"));
 		checkBytes("encodeSetDisplay_NonAsciiDeviceName_Utf8ByteLength", expected,
 				ImageScreenProtocol.encodeSetDisplay(true, "Bildschirm \u00C4"));
-	}
-
-	// --- re-sending the Controller's choice (D11) ---
-
-	private static List<ImageScreen> reportedScreens(String selectedDevice) {
-		List<ImageScreen> screens = new ArrayList<ImageScreen>();
-		screens.add(new ImageScreen("\\\\.\\DISPLAY1", 1920, 1080, ImageScreen.PRIMARY_FLAG));
-		screens.add(new ImageScreen("\\\\.\\DISPLAY2", 1920, 1080,
-				ImageScreen.SELECTABLE_FLAG | ("\\\\.\\DISPLAY2".equals(selectedDevice) ? ImageScreen.SELECTED_FLAG : 0)));
-		screens.add(new ImageScreen("\\\\.\\DISPLAY3", 1920, 1080,
-				ImageScreen.SELECTABLE_FLAG | ("\\\\.\\DISPLAY3".equals(selectedDevice) ? ImageScreen.SELECTED_FLAG : 0)));
-		return screens;
-	}
-
-	private static void needsResend_SameChoice_False() {
-		check("needsResend_SameChoice_False",
-				!ImageScreenProtocol.needsResend(true, true, "\\\\.\\DISPLAY2", true, reportedScreens("\\\\.\\DISPLAY2")),
-				"expected false");
-	}
-
-	private static void needsResend_EnabledDiffers_True() {
-		check("needsResend_EnabledDiffers_True",
-				ImageScreenProtocol.needsResend(true, true, "\\\\.\\DISPLAY2", false, reportedScreens("\\\\.\\DISPLAY2")),
-				"expected true");
-	}
-
-	private static void needsResend_DeviceDiffers_True() {
-		check("needsResend_DeviceDiffers_True",
-				ImageScreenProtocol.needsResend(true, true, "\\\\.\\DISPLAY2", true, reportedScreens("\\\\.\\DISPLAY3")),
-				"expected true");
-	}
-
-	private static void needsResend_PreferredScreenNotAttached_True() {
-		check("needsResend_PreferredScreenNotAttached_True",
-				ImageScreenProtocol.needsResend(true, true, "\\\\.\\DISPLAY9", true, reportedScreens("")),
-				"expected true");
-	}
-
-	private static void needsResend_BothDisabledSameDevice_False() {
-		check("needsResend_BothDisabledSameDevice_False",
-				!ImageScreenProtocol.needsResend(true, false, "\\\\.\\DISPLAY3", false, reportedScreens("\\\\.\\DISPLAY3")),
-				"expected false");
-	}
-
-	// D11: only after the first list of a connection, otherwise an unselectable
-	// preferred screen (unplugged, primary) would bounce 18 and 21 forever
-	private static void needsResend_NotFirstListOfConnection_False() {
-		check("needsResend_NotFirstListOfConnection_False",
-				!ImageScreenProtocol.needsResend(false, true, "\\\\.\\DISPLAY9", true, reportedScreens("")),
-				"expected false");
-	}
-
-	private static void needsResend_NoPreference_False() {
-		check("needsResend_NoPreference_False",
-				!ImageScreenProtocol.needsResend(true, true, null, false, reportedScreens("")),
-				"expected false");
 	}
 
 	// --- device name limit (the player rejects more than 256 bytes) ---

@@ -846,6 +846,8 @@ namespace Ares.CmdLinePlayer
         public void SetImageDisplay(bool enabled, String deviceName)
         {
             m_ImageDisplay.SetDisplay(enabled, deviceName);
+            // a running Editor would otherwise write its older copy back on exit
+            Ares.Settings.Settings.Instance.Commit();
         }
 
         public void HideAllImages()

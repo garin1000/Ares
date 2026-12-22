@@ -103,8 +103,11 @@ namespace Ares.Player
         public void SetImageDisplay(bool enabled, String deviceName)
         {
             ImageDisplay display = m_ImageDisplay;
-            if (display != null)
-                display.SetDisplay(enabled, deviceName);
+            if (display == null)
+                return;
+            display.SetDisplay(enabled, deviceName);
+            // a running Editor would otherwise write its older copy back on exit
+            Settings.Settings.Instance.Commit();
         }
 
         public void HideAllImages()

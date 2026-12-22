@@ -98,7 +98,7 @@ Player → controller, message 21, only on a connection that sent 17, whole list
 - `21 0 e` start (e = enabled), `21 1 f` + Int32 width + Int32 height + string device name per screen (f: 1 selected, 2 primary, 4 selectable), `21 2 0` end.
 - Sent in answer to 17, after applying 18, and when the attached screens change.
 - Strings: 2-byte big-endian length + UTF-8; ints big-endian. Golden byte vectors shared by the C# and Java tests: `Ares.Tests/Players/ImageScreenProtocol.golden.txt`.
-- The Java Windows Controller has a screen menu, a Hide images menu item and button; it stores its screen choice in its Java Preferences and re-sends it if the player reports something else. The web controller has a Hide images button. Android controller and MeisterGeister plugin: not done.
+- The Java Windows Controller has a screen menu, a Hide images menu item and button; the player owns the screen choice (stored in its settings), the Controller only shows it and sends a change when the user changes the Images settings. The players commit such a change to the settings shared with a running Editor. The web controller has a Hide images button. Android controller and MeisterGeister plugin: not done.
 
 ## Not built
 

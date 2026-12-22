@@ -156,13 +156,12 @@ public final class OptionsDialog extends BGDialog {
   
   /**
    * Shows the player's image display state; without support (old player, no
-   * connection) the Images tab is read-only and OK doesn't change its preferences.
+   * connection) the Images tab is read-only and OK doesn't send image options.
    */
   public void setImageOptions(boolean supported, boolean enabled, List<ImageScreen> screens) {
 	  imagesSupported = supported;
 	  listenToImageControls = false;
-	  String preferredDevice = Preferences.userNodeForPackage(OptionsDialog.class).get(IMAGE_DISPLAY_SCREEN_KEY, null);
-	  ImageScreen initialChoice = ImageScreenChoice.initialChoice(screens, preferredDevice);
+	  ImageScreen initialChoice = ImageScreenChoice.initialChoice(screens);
 	  JComboBox screenBox = getImageScreenBox();
 	  screenBox.removeAllItems();
 	  for (ImageScreen screen : ImageScreenChoice.selectableScreens(screens)) {
@@ -173,7 +172,8 @@ public final class OptionsDialog extends BGDialog {
 	  }
 	  boolean hasScreens = screenBox.getItemCount() > 0;
 	  getShowImagesBox().setSelected(enabled);
-	  getShowImagesBox().setEnabled(supported);
+	  // without a screen to send, a toggle would clear the player's configured (e.g. unplugged) screen
+	  getShowImagesBox().setEnabled(supported && hasScreens);
 	  screenBox.setEnabled(supported && hasScreens);
 	  if (!supported)
 		  getImagesNoteLabel().setText(Localization.getString("OptionsDialog.ImagesNotSupported")); //$NON-NLS-1$
@@ -315,22 +315,19 @@ public final class OptionsDialog extends BGDialog {
 	  return musicFadingTime;
   }
 
-  public static final String IMAGE_DISPLAY_ENABLED_KEY = "ImageDisplayEnabled"; //$NON-NLS-1$
-  public static final String IMAGE_DISPLAY_SCREEN_KEY = "ImageDisplayScreen"; //$NON-NLS-1$
-
   private boolean imagesSupported = false;
   private boolean listenToImageControls = true;
   /**
-   * Only a change on the Images tab stores and sends image options: the preselected
-   * screen may differ from the stored one (e.g. unplugged), and OK on another tab
-   * must not silently switch the player to it.
+   * Only a change on the Images tab sends image options: the preselected screen
+   * may differ from the player's (e.g. unplugged), and OK on another tab must
+   * not silently switch the player to it. The player stores the choice.
    */
   private boolean imageOptionsChanged = false;
   private boolean imageOptionsSaved = false;
   private boolean imageDisplayEnabled = false;
   private String imageDisplayScreen = ""; //$NON-NLS-1$
 
-  /** Whether OK stored new image options (only possible while the player supports images). */
+  /** Whether OK took new image options to send (only possible while the player supports images). */
   public boolean wereImageOptionsSaved() {
 	  return imageOptionsSaved;
   }
@@ -344,15 +341,12 @@ public final class OptionsDialog extends BGDialog {
 	  return imageDisplayScreen;
   }
 
-  private void saveImageOptions(Preferences prefs) {
-	  if (!imagesSupported || !imageOptionsChanged)
+  private void saveImageOptions() {
+	  ScreenItem selected = (ScreenItem)getImageScreenBox().getSelectedItem();
+	  if (!imagesSupported || !imageOptionsChanged || selected == null)
 		  return;
 	  imageDisplayEnabled = getShowImagesBox().isSelected();
-	  ScreenItem selected = (ScreenItem)getImageScreenBox().getSelectedItem();
-	  // without an attached second screen, keep the stored one for when it comes back
-	  imageDisplayScreen = selected != null ? selected.screen.getDeviceName() : prefs.get(IMAGE_DISPLAY_SCREEN_KEY, ""); //$NON-NLS-1$
-	  prefs.putBoolean(IMAGE_DISPLAY_ENABLED_KEY, imageDisplayEnabled);
-	  prefs.put(IMAGE_DISPLAY_SCREEN_KEY, imageDisplayScreen);
+	  imageDisplayScreen = selected.screen.getDeviceName();
 	  imageOptionsSaved = true;
   }
 
@@ -448,7 +442,7 @@ public final class OptionsDialog extends BGDialog {
     musicOnAllSpeakers = getMusicOnAllSpeakersBox().isSelected();
     musicFadingOption = getNoFadeButton().isSelected() ? 0 : (getFadeButton().isSelected() ? 1 : 2);
     musicFadingTime = ((SpinnerNumberModel)getFadeTimeSpinner().getModel()).getNumber().intValue();
-    saveImageOptions(prefs);
+    saveImageOptions();
     closedByOK = true;
 
     return true;

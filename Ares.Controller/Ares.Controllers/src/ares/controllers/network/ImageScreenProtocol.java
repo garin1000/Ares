@@ -22,7 +22,6 @@ package ares.controllers.network;
 
 import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
-import java.util.List;
 
 /**
  * Encoding of the image screen commands of the controller protocol (pure; see
@@ -65,30 +64,6 @@ public final class ImageScreenProtocol {
 		buffer.putShort((short)name.length);
 		buffer.put(name);
 		return buffer.array();
-	}
-
-	/**
-	 * Whether the Controller must send its stored choice again, because the
-	 * player reports something else (e.g. the Editor overwrote the player's settings).
-	 * Only for the first list of a connection: a preferred screen the player can't
-	 * select (unplugged, primary) is never reported as selected, so resending on
-	 * every list would bounce 18 and 21 forever.
-	 * @param preferredDevice the stored choice, or null if there is none
-	 */
-	public static boolean needsResend(boolean firstListOfConnection, boolean preferredEnabled, String preferredDevice,
-			boolean reportedEnabled, List<ImageScreen> reportedScreens) {
-		if (!firstListOfConnection || preferredDevice == null)
-			return false;
-		return preferredEnabled != reportedEnabled || !preferredDevice.equals(selectedDevice(reportedScreens));
-	}
-
-	/** The device name of the selected screen, or "" if none is selected. */
-	private static String selectedDevice(List<ImageScreen> screens) {
-		for (ImageScreen screen : screens) {
-			if (screen.isSelected())
-				return screen.getDeviceName();
-		}
-		return "";
 	}
 
 	private static byte[] utf8(String text) {

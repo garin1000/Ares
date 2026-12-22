@@ -36,8 +36,6 @@ public interface IImageScreenListener {
 	 * connection from here (e.g. setImageDisplay): on a write error it waits for
 	 * the listen thread to end, which is the calling thread. Dispatch to the UI
 	 * thread instead. The list is never changed afterwards.
-	 * @param firstListOfConnection true for the first list after a (re)connect,
-	 *        see ImageScreenProtocol.needsResend
 	 */
-	void imageScreensChanged(boolean enabled, List<ImageScreen> screens, boolean firstListOfConnection);
+	void imageScreensChanged(boolean enabled, List<ImageScreen> screens);
 }

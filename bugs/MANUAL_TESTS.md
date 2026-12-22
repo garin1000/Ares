@@ -243,11 +243,12 @@ Set the images directory to a test folder such as `C:\AresTest\Images` with a fe
 2. Tick the box, choose the second monitor, OK. A black full-screen window appears on the second monitor only. The Controller keeps the keyboard focus (keys still trigger elements), and the window has no taskbar button and no Alt+Tab entry.
 3. Open the project in the Controller, press F5: the image fills the second monitor. Press F6: the large image appears within a few seconds, sharp, and the Controller stays responsive. Press F7: the Controller's messages window shows an error for the corrupt file, and the player keeps running (F5 still works afterwards).
 4. Settings > Images, untick the box, OK: the window on the second monitor disappears. Tick it again, OK: it comes back with the last image.
-5. Unplug the second monitor (or switch it off so Windows removes it): the window disappears, the primary monitor shows nothing. Open Settings > Images: the list is empty and the note says no second screen is attached; OK keeps the stored choice. Plug it back in: the image comes back on it without any action.
+5. Unplug the second monitor (or switch it off so Windows removes it): the window disappears, the primary monitor shows nothing. Open Settings > Images: the list is empty, the box and the list are disabled, and the note says no second screen is attached; OK keeps the player's choice. Plug it back in: the image comes back on it without any action.
 6. Close the Controller (it stops the player), start it again: images show on the second monitor again without opening Settings.
-7. Resend after the Editor overwrote the choice: with images shown, start the Editor (it loads "enabled" from the shared settings file). In the Controller, untick "Show images", OK, close the Controller (the player writes "disabled"). In the Editor, open its settings, OK, close the Editor (it writes its old copy, "enabled", back). Start the Controller: no image window stays open (the player starts with "enabled", the Controller re-sends its "disabled"). Tick the box again, OK.
+7. The player owns the choice (commit "Image display: the player owns the screen choice"): untick "Show images", OK, close the Controller and start it again: no image window appears, and Settings > Images shows the box unticked and the same monitor. Tick it again, OK. The Controller never changes the screen on its own when it connects.
 7a. Settings > Images, change the screen or the box, then Cancel: nothing changes on the screens. Open Settings again, change only something on another tab (e.g. Display), OK: the image screen doesn't change.
 7b. With three monitors (if available): choose monitor 3, OK, unplug monitor 3; open Settings, change only another tab, OK: the player does not switch to monitor 2. Plug monitor 3 back in: images return there.
+7b2. With the Editor open the whole time: in the Controller untick "Show images", OK, close the Editor, then close and restart the Controller: images stay off (the Editor didn't write the old choice back). Same with the WinForms Player connected instead.
 7c. While the Controller runs, close the command-line player (or end it in the Task Manager) and start it again: the Controller reconnects and images show on the chosen monitor again.
 8. Switch the Controller to German (restart): the tab is called "Bilder", the checkbox "Bilder auf einem zweiten Bildschirm anzeigen", the label "Bildschirm:", and both notes are German.
 9. If available: set the second monitor to 150 % scaling in Windows: the image still covers the whole monitor, without a border or blur at the edges.
@@ -271,7 +272,7 @@ Setup as in IMG2 (second monitor, images shown). In the Editor, add to the mode:
 6. Start some music (a music element of the project), then press "Hide Images" in the Controller: the screen turns black, all overlays disappear, F9 is no longer active, and the music keeps playing. Press F11 and F8, then use Play > Hide Images: the same happens.
 7. Web controller (browser on the player's port, Controller still connected): trigger F11 and F8 on the page, then press the page's "Hide images" button: the screen turns black, and F8 is no longer active on the page and in the Controller. With the page in German, the button reads "Bilder ausblenden".
 8. Press F8, then change a fundamental player setting (e.g. the music directory, via the Controller's settings or the player's settings file + restart): the overlay disappears (full stop).
-9. German Controller: the button and the menu item read "Hide Images" in English (German text pending, see the handover).
+9. German Controller: the button and the menu item read "Bilder ausblenden".
 
 ## IMG6: overlay mixed with audio (`aec0d6c`, `e6888fe`, `786fe63`)
 

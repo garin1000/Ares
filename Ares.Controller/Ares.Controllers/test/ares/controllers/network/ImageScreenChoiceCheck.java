@@ -37,10 +37,8 @@ public final class ImageScreenChoiceCheck {
 
 	public static void main(String[] args) {
 		selectableScreens_OnlySelectableInOrder();
-		initialChoice_ReportedSelected_WinsOverPreference();
-		initialChoice_NoneSelected_Preferred();
-		initialChoice_NoneSelectedNoPreference_First();
-		initialChoice_PreferredNotSelectable_First();
+		initialChoice_ReportedSelected();
+		initialChoice_NoneSelected_First();
 		initialChoice_NoSelectableScreen_Null();
 		displayName_StripsDevicePrefix();
 		displayName_OtherName_Unchanged();
@@ -68,30 +66,20 @@ public final class ImageScreenChoiceCheck {
 		check("selectableScreens_OnlySelectableInOrder", (DISPLAY2 + "," + DISPLAY3).equals(names), "got " + names);
 	}
 
-	private static void initialChoice_ReportedSelected_WinsOverPreference() {
-		checkChoice("initialChoice_ReportedSelected_WinsOverPreference", DISPLAY3,
-				ImageScreenChoice.initialChoice(screens(DISPLAY3), DISPLAY2));
+	private static void initialChoice_ReportedSelected() {
+		checkChoice("initialChoice_ReportedSelected", DISPLAY3,
+				ImageScreenChoice.initialChoice(screens(DISPLAY3)));
 	}
 
-	private static void initialChoice_NoneSelected_Preferred() {
-		checkChoice("initialChoice_NoneSelected_Preferred", DISPLAY3,
-				ImageScreenChoice.initialChoice(screens(""), DISPLAY3));
-	}
-
-	private static void initialChoice_NoneSelectedNoPreference_First() {
-		checkChoice("initialChoice_NoneSelectedNoPreference_First", DISPLAY2,
-				ImageScreenChoice.initialChoice(screens(""), null));
-	}
-
-	private static void initialChoice_PreferredNotSelectable_First() {
-		checkChoice("initialChoice_PreferredNotSelectable_First", DISPLAY2,
-				ImageScreenChoice.initialChoice(screens(""), DISPLAY1));
+	private static void initialChoice_NoneSelected_First() {
+		checkChoice("initialChoice_NoneSelected_First", DISPLAY2,
+				ImageScreenChoice.initialChoice(screens("")));
 	}
 
 	private static void initialChoice_NoSelectableScreen_Null() {
 		List<ImageScreen> onlyPrimary = new ArrayList<ImageScreen>();
 		onlyPrimary.add(new ImageScreen(DISPLAY1, 1920, 1080, ImageScreen.PRIMARY_FLAG));
-		ImageScreen choice = ImageScreenChoice.initialChoice(onlyPrimary, DISPLAY1);
+		ImageScreen choice = ImageScreenChoice.initialChoice(onlyPrimary);
 		check("initialChoice_NoSelectableScreen_Null", choice == null, "got " + (choice == null ? "null" : choice.getDeviceName()));
 	}
 

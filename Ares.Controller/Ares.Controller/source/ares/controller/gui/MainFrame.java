@@ -93,7 +93,6 @@ import ares.controllers.messages.Message.MessageType;
 import ares.controllers.network.IImageScreenListener;
 import ares.controllers.network.INetworkClient;
 import ares.controllers.network.ImageScreen;
-import ares.controllers.network.ImageScreenProtocol;
 import ares.controllers.network.IServerListener;
 import ares.controllers.network.ServerInfo;
 import ares.controllers.network.ServerSearch;
@@ -1490,26 +1489,14 @@ public final class MainFrame extends FrameController implements IMessageListener
 	private List<ImageScreen> imageScreens = new ArrayList<ImageScreen>();
 
 	// called on the connection's listen thread: never call the connection from there
-	public void imageScreensChanged(final boolean enabled, final List<ImageScreen> screens, final boolean firstListOfConnection) {
+	/** The player owns the screen choice; the Controller only shows it and sends changes. */
+	public void imageScreensChanged(final boolean enabled, final List<ImageScreen> screens) {
 		SwingUtilities.invokeLater(new Runnable() {
 			public void run() {
 				imageDisplayEnabled = enabled;
 				imageScreens = screens;
-				resendImageDisplayChoiceIfNeeded(firstListOfConnection);
 			}
 		});
-	}
-
-	/** The player's settings may have been overwritten (e.g. by the Editor); the Controller's choice wins. */
-	private void resendImageDisplayChoiceIfNeeded(boolean firstListOfConnection) {
-		Preferences prefs = Preferences.userNodeForPackage(OptionsDialog.class);
-		boolean preferredEnabled = prefs.getBoolean(OptionsDialog.IMAGE_DISPLAY_ENABLED_KEY, false);
-		String preferredDevice = prefs.get(OptionsDialog.IMAGE_DISPLAY_SCREEN_KEY, null);
-		// the connection may have dropped since the list arrived
-		if (ImageScreenProtocol.needsResend(firstListOfConnection, preferredEnabled, preferredDevice, imageDisplayEnabled, imageScreens)
-				&& Control.getInstance().isImageDisplaySupported()) {
-			Control.getInstance().setImageDisplay(preferredEnabled, preferredDevice);
-		}
 	}
 	
 	private List<TitledElement> currentCategories = new ArrayList<TitledElement>();
@@ -1773,7 +1760,6 @@ public final class MainFrame extends FrameController implements IMessageListener
 				Control.getInstance().setMusicOnAllSpeakers(musicOnAllSpeakers);
 				Control.getInstance().setMusicFading(musicFadingOption, musicFadingTime);
 			}
-			// after a reconnect above, the new connection's first screen list re-sends the stored choice
 			if (dialog.wereImageOptionsSaved() && Control.getInstance().isImageDisplaySupported()) {
 				Control.getInstance().setImageDisplay(dialog.getImageDisplayEnabled(), dialog.getImageDisplayScreen());
 			}

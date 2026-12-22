@@ -42,19 +42,15 @@ public final class ImageScreenChoice {
 	}
 
 	/**
-	 * The screen to preselect: the one the player uses, else the stored
-	 * preference, else the first selectable one; null if none is selectable.
+	 * The screen to preselect: the one the player uses (the player owns the
+	 * choice), else the first selectable one; null if none is selectable.
 	 */
-	public static ImageScreen initialChoice(List<ImageScreen> screens, String preferredDevice) {
+	public static ImageScreen initialChoice(List<ImageScreen> screens) {
 		List<ImageScreen> selectable = selectableScreens(screens);
 		if (selectable.isEmpty())
 			return null;
 		for (ImageScreen screen : selectable) {
 			if (screen.isSelected())
-				return screen;
-		}
-		for (ImageScreen screen : selectable) {
-			if (screen.getDeviceName().equals(preferredDevice))
 				return screen;
 		}
 		return selectable.get(0);

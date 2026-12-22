@@ -561,12 +561,10 @@ public final class ControlConnection {
 				  {
 					  // always read the whole part, so the stream stays in step
 					  if (imageScreenListReader.readPart(stream)) {
-						  boolean firstListOfConnection = !imagesSupported; // cleared on every disconnect
 						  imagesSupported = true;
 						  if (networkClient instanceof IImageScreenListener) {
 							  ((IImageScreenListener)networkClient).imageScreensChanged(
-									  imageScreenListReader.isEnabled(), imageScreenListReader.getScreens(),
-									  firstListOfConnection);
+									  imageScreenListReader.isEnabled(), imageScreenListReader.getScreens());
 						  }
 					  }
 					  break;
