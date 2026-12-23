@@ -379,3 +379,15 @@ A project with a sequential container [overlay image, sound effect], on a key.
 3. Resize the dialog: the row widens and the "..." button stays at the right edge like the others; the dialog can't be made smaller than its content.
 4. WinForms Player, Settings: the same row on the General tab; the "Images" tab only has "Show images on screen:" and the screen list. Change the images directory, OK: images play from the new folder.
 5. If you use high DPI scaling (e.g. 150 %): the new row lines up with the others.
+
+## IMG16: Image File Explorer icons and preview (commit "Image display: Image File Explorer preview and icons")
+
+Images directory with a few images in the root and in a subfolder, plus one corrupt file (a renamed `.txt` as `.jpg`).
+
+1. Open the Image File Explorer (View menu): its tab (and the window when floated) shows a picture icon, like the music and sound explorers show theirs. The toolbar has the same refresh icon as the other explorers, with the tooltip "Refresh" ("Aktualisieren").
+2. Below the tree there is a black preview area of about 150 pixels. Select an image: it appears in the preview, fitted, on black. Select another one: the preview changes. Select a folder: black.
+3. Select the corrupt file: black, no error message.
+4. Drag the splitter: tree and preview resize; making the window taller keeps the preview's height. Restart the Editor with the explorer open: the preview is there again.
+5. Change the images directory in the settings, OK: the tree shows the new folder and the preview is black. Refresh: the preview is black again until an image is selected.
+6. Dragging images and folders into containers still works as before (IMG10).
+7. In a folder with many large photos, hold the down arrow key in the tree: the preview waits until the selection rests (about 0.2 s), then shows the selected image; the Editor stays responsive and its memory (Task Manager) doesn't climb by hundreds of MB.

@@ -39,6 +39,23 @@ namespace Ares.Editor
             return bitmap;
         }
 
+        private static Icon sWindowIcon;
+
+        /// <summary>
+        /// Window icon (tab, floating window) of the Image File Explorer, like the
+        /// music and sound explorers have. Created once: Icon.FromHandle doesn't
+        /// own the handle.
+        /// </summary>
+        public static Icon WindowIcon
+        {
+            get
+            {
+                if (sWindowIcon == null)
+                    sWindowIcon = Icon.FromHandle(Create().GetHicon());
+                return sWindowIcon;
+            }
+        }
+
         /// <summary>
         /// The icon with a link arrow in the lower left corner, like the other link icons.
         /// </summary>
