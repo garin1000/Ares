@@ -379,12 +379,3 @@ A project with a sequential container [overlay image, sound effect], on a key.
 3. Resize the dialog: the row widens and the "..." button stays at the right edge like the others; the dialog can't be made smaller than its content.
 4. WinForms Player, Settings: the same row on the General tab; the "Images" tab only has "Show images on screen:" and the screen list. Change the images directory, OK: images play from the new folder.
 5. If you use high DPI scaling (e.g. 150 %): the new row lines up with the others.
-
-## IMG19: Image drop: hint, title from the file, same file no change (commit "Image display: image drop hint and title")
-
-1. Add an image element with "Add Image" ("Bild hinzufügen"). Its file box shows in grey "Drag an image here from the Image File Explorer" ("Bild aus dem Bilder-Explorer hierher ziehen"); the box's background looks as before (read-only grey).
-2. Drop an image (e.g. "Marcus in der Werft.png"): the file box shows the path in normal black, and the element is renamed "Marcus in der Werft" in the editor tab, the name box and the Project Explorer (also for an element directly in a mode; known older bug: its node then loses the key suffix "(<Keine Taste>)", as when typing a new name).
-3. Undo once: file and title are both back ("New Image"/"Neues Bild", grey hint). Redo: both set again.
-3a. Drop a second image (e.g. "Occultes im Sanctum.png"): the title follows again ("Occultes im Sanctum"). The same for an image element created by dragging an image into a container (it is titled like its file).
-4. Rename the element yourself (e.g. "Werft"), drop another image: the file changes, the title "Werft" stays.
-5. Save the project, drop the image the element already shows: the project stays unmodified (no `*` in the title) and there is no new undo step.
