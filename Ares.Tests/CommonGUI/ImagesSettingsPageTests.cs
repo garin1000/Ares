@@ -28,8 +28,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Ares.Tests.CommonGUI
 {
     /// <summary>
-    /// The images settings page: directory only (Editor) or with the screen
-    /// choice (WinForms Player).
+    /// The images settings page of the WinForms Player: the screen choice.
+    /// The images directory is on the general page (SettingsDialogTests).
     /// </summary>
     [TestClass]
     public class ImagesSettingsPageTests
@@ -122,12 +122,17 @@ namespace Ares.Tests.CommonGUI
         }
 
         [TestMethod]
-        public void DirectoryOnly_HasNoScreenChoice() // (G)
+        public void NoDirectoryField_ItIsOnTheGeneralPage()
         {
-            ImagesSettingsPage page = new ImagesSettingsPage(m_Settings);
+            m_Settings.ImagesDirectory = @"C:\AresTest\Images";
+            ImagesSettingsPage page = new ImagesSettingsPage(m_Settings, Screens, null);
+            Assert.IsNull(FindOrNull<TextBox>(page.Page), "images directory still on the images page");
 
-            Assert.IsNull(FindOrNull<ComboBox>(page.Page));
-            Assert.IsNull(FindOrNull<CheckBox>(page.Page));
+            // set on the general page meanwhile: the images page must not write its old copy back
+            m_Settings.ImagesDirectory = @"C:\AresTest\Other";
+            page.OnConfirm();
+
+            Assert.AreEqual(@"C:\AresTest\Other", m_Settings.ImagesDirectory);
         }
 
         private static int IndexOf(ComboBox box, string deviceName)

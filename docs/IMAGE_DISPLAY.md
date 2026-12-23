@@ -42,7 +42,7 @@ The players show images on a second monitor as an additional effect during a ses
 
 ## Files
 
-- **Images directory** in the settings (`ImagesDirectory`), like the music and sounds directories, in Editor and players. Default: `Pictures\Ares`, a folder of its own, because package imports may overwrite files of the same name. The command-line player needs a restart after it changes.
+- **Images directory** in the settings (`ImagesDirectory`), set on the general settings page below the music and sounds directories, in Editor and players (the row is added in code by `SettingsDialog`, whose layout is localized in its resx files). Default: `Pictures\Ares`, a folder of its own, because package imports may overwrite files of the same name. The command-line player needs a restart after it changes.
 - **Paths must lie inside the images directory** (element images and idle image). `Ares.Data/ImagePaths.TryResolve` refuses empty, rooted, invalid and `..`-escaping paths; players report such an element as an error and continue as with a failed image, the Editor's thumbnail shows nothing.
 - Model checks (`Ares.ModelChecks`): image element without a file, path outside the images directory, missing image file, missing idle image. `ImageFiles.cs` holds the extensions and the "inside the images directory" check for the Editor's file selection.
 - Package export/import carries the images under `Images/`; entries that are not image files are refused on import, images outside the images directory are left out of the export.
@@ -71,7 +71,7 @@ The players show images on a second monitor as an additional effect during a ses
 ## Players
 
 - **Command-line player** (the one the Java Windows Controller starts): the screen is chosen in the Controller; the player stores the choice in its settings.
-- **WinForms Player**: settings page "Images" (directory, enable, screen), **Hide All Images** toolbar button; the Controller can choose the screen too.
+- **WinForms Player**: settings page "Images" (enable, screen), **Hide All Images** toolbar button; the Controller can choose the screen too.
 - Mono/Android players: project files updated, unverified; no display (see Behaviour).
 - Not built: a mirror of the second screen in the Player's main window.
 
@@ -81,7 +81,7 @@ The players show images on a second monitor as an additional effect during a ses
 - Image element editor: file picker (only inside the images directory), thumbnail, layer, fit mode, layer-specific options.
 - Project menu: *Set Idle Image...* / *Remove Idle Image*.
 - Dockable **Image Preview** (View menu) showing what the screen would show while elements are played, with **Hide All Images**. Not built: output on the real second monitor.
-- Settings page: images directory only.
+- Settings: the images directory on the general page; no images page.
 - Undo actions, icons, strings in English and German.
 
 ## Remote control

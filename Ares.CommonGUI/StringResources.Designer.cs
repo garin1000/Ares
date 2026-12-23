@@ -169,7 +169,7 @@ namespace Ares.CommonGUI {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Images directory:.
+        ///   Looks up a localized string similar to Image Files:.
         /// </summary>
         internal static string ImagesDirectory {
             get {

@@ -25,61 +25,31 @@ using System.Windows.Forms;
 namespace Ares.CommonGUI
 {
     /// <summary>
-    /// Settings page for the images directory and, in players, the screen
-    /// showing the images. Built in code, no designer.
+    /// Settings page of the WinForms Player for the screen showing the images
+    /// (the images directory is on the general page). Built in code, no
+    /// designer. Only selectable screens are offered; a configured screen that
+    /// isn't attached now stays configured unless another one is chosen.
     /// </summary>
     public class ImagesSettingsPage : ISettingsDialogPage
     {
         private readonly Ares.Settings.Settings m_Settings;
         private readonly TableLayoutPanel m_Page;
-        private readonly TextBox m_DirectoryBox;
-        // only with the screen choice
         private readonly CheckBox m_ShowBox;
         private readonly ComboBox m_ScreenBox;
 
-        public ImagesSettingsPage(Ares.Settings.Settings settings)
+        public ImagesSettingsPage(Ares.Settings.Settings settings, IList<ScreenCandidate> screens, String excludedDeviceName)
         {
             m_Settings = settings;
 
             m_Page = new TableLayoutPanel();
-            m_Page.ColumnCount = 3;
+            m_Page.ColumnCount = 2;
             m_Page.RowCount = 2;
             m_Page.Padding = new Padding(6);
             m_Page.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             m_Page.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            m_Page.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
             m_Page.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             m_Page.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            Label caption = new Label();
-            caption.Text = StringResources.ImagesDirectory;
-            caption.AutoSize = true;
-            caption.Anchor = AnchorStyles.Left;
-
-            m_DirectoryBox = new TextBox();
-            m_DirectoryBox.ReadOnly = true;
-            m_DirectoryBox.Dock = DockStyle.Fill;
-            m_DirectoryBox.Text = settings.ImagesDirectory;
-
-            Button selectButton = new Button();
-            selectButton.Text = "...";
-            selectButton.AutoSize = true;
-            selectButton.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            selectButton.Click += (sender, e) => SelectDirectory();
-
-            m_Page.Controls.Add(caption, 0, 0);
-            m_Page.Controls.Add(m_DirectoryBox, 1, 0);
-            m_Page.Controls.Add(selectButton, 2, 0);
-        }
-
-        /// <summary>
-        /// With the choice of the screen showing the images (players). Only
-        /// selectable screens are offered; a configured screen that isn't
-        /// attached now stays configured unless another one is chosen.
-        /// </summary>
-        public ImagesSettingsPage(Ares.Settings.Settings settings, IList<ScreenCandidate> screens, String excludedDeviceName)
-            : this(settings)
-        {
             m_ShowBox = new CheckBox();
             m_ShowBox.Text = StringResources.ShowImagesOnScreen;
             m_ShowBox.AutoSize = true;
@@ -98,10 +68,8 @@ namespace Ares.CommonGUI
                     m_ScreenBox.SelectedIndex = index;
             }
 
-            m_Page.RowCount = 3;
-            m_Page.RowStyles.Insert(1, new RowStyle(SizeType.AutoSize));
-            m_Page.Controls.Add(m_ShowBox, 0, 1);
-            m_Page.Controls.Add(m_ScreenBox, 1, 1);
+            m_Page.Controls.Add(m_ShowBox, 0, 0);
+            m_Page.Controls.Add(m_ScreenBox, 1, 0);
         }
 
         private sealed class ScreenItem
@@ -134,25 +102,10 @@ namespace Ares.CommonGUI
 
         public void OnConfirm()
         {
-            m_Settings.ImagesDirectory = m_DirectoryBox.Text;
-            if (m_ShowBox == null)
-                return;
             m_Settings.ImageDisplayEnabled = m_ShowBox.Checked;
             ScreenItem chosen = m_ScreenBox.SelectedItem as ScreenItem;
             if (chosen != null)
                 m_Settings.ImageDisplayScreen = chosen.DeviceName;
-        }
-
-        private void SelectDirectory()
-        {
-            using (FolderBrowserDialog dialog = new FolderBrowserDialog())
-            {
-                dialog.SelectedPath = m_DirectoryBox.Text;
-                if (dialog.ShowDialog(m_Page.FindForm()) == DialogResult.OK)
-                {
-                    m_DirectoryBox.Text = dialog.SelectedPath;
-                }
-            }
         }
     }
 }

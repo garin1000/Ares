@@ -35,8 +35,10 @@ namespace Ares.CommonGUI
         public SettingsDialog(Ares.Settings.Settings settings, BasicSettings basicSettings)
         {
             InitializeComponent();
+            AddImagesDirectoryRow();
             musicDirLabel.Text = settings.MusicDirectory;
             soundDirLabel.Text = settings.SoundDirectory;
+            imagesDirLabel.Text = settings.ImagesDirectory;
             if (basicSettings.UserSettingsLocation == BasicSettings.SettingsLocation.Custom)
             {
                 otherDirButton.Checked = true;
@@ -56,6 +58,62 @@ namespace Ares.CommonGUI
             updateCheckBox.Checked = settings.CheckForUpdate;
             m_Settings = settings;
             m_BasicSettings = basicSettings;
+        }
+
+        private PathLabel imagesDirLabel;
+
+        /// <summary>
+        /// The images directory below the sounds directory. Built in code from
+        /// the sounds row (the layout is localized in the resx files); the
+        /// directories box and the dialog grow by one row.
+        /// </summary>
+        private void AddImagesDirectoryRow()
+        {
+            int rowHeight = soundDirLabel.Top - musicDirLabel.Top;
+
+            Label caption = new Label();
+            caption.AutoSize = true;
+            caption.Location = new Point(label2.Left, label2.Top + rowHeight);
+            caption.Text = StringResources.ImagesDirectory;
+            caption.UseCompatibleTextRendering = true;
+            caption.TabIndex = 6;
+
+            imagesDirLabel = new PathLabel();
+            imagesDirLabel.Name = "imagesDirLabel";
+            imagesDirLabel.Bounds = BelowOf(soundDirLabel, rowHeight);
+            imagesDirLabel.Anchor = soundDirLabel.Anchor;
+            imagesDirLabel.UseCompatibleTextRendering = true;
+            imagesDirLabel.TabIndex = 7;
+
+            Button selectImagesButton = new Button();
+            selectImagesButton.Name = "selectImagesButton";
+            selectImagesButton.Bounds = BelowOf(selectSoundButton, rowHeight);
+            selectImagesButton.Anchor = selectSoundButton.Anchor;
+            selectImagesButton.Text = selectSoundButton.Text;
+            selectImagesButton.UseCompatibleTextRendering = true;
+            selectImagesButton.UseVisualStyleBackColor = true;
+            selectImagesButton.TabIndex = 8;
+            selectImagesButton.Click += (sender, e) => SelectDirectory(imagesDirLabel);
+
+            foreach (Control control in groupBox2.Parent.Controls)
+            {
+                if (control != groupBox2 && control.Top >= groupBox2.Bottom)
+                    control.Top += rowHeight;
+            }
+            groupBox2.Height += rowHeight;
+            groupBox2.Controls.Add(caption);
+            groupBox2.Controls.Add(imagesDirLabel);
+            groupBox2.Controls.Add(selectImagesButton);
+            // height first: a larger minimum alone would already enlarge the dialog
+            Height += rowHeight;
+            MinimumSize = new Size(MinimumSize.Width, MinimumSize.Height + rowHeight);
+        }
+
+        private static Rectangle BelowOf(Control control, int distance)
+        {
+            Rectangle bounds = control.Bounds;
+            bounds.Offset(0, distance);
+            return bounds;
         }
 
         public void AddPage(ISettingsDialogPage page)
@@ -107,6 +165,7 @@ namespace Ares.CommonGUI
             }
             m_Settings.MusicDirectory = musicDirLabel.Text;
             m_Settings.SoundDirectory = soundDirLabel.Text;
+            m_Settings.ImagesDirectory = imagesDirLabel.Text;
             m_Settings.CheckForUpdate = updateCheckBox.Checked;
             m_BasicSettings.CustomSettingsDirectory = otherDirLabel.Text;
             m_Settings.Commit();

@@ -154,7 +154,7 @@
     <value>Bilder</value>
   </data>
   <data name="ImagesDirectory" xml:space="preserve">
-    <value>Bilderverzeichnis:</value>
+    <value>Bilddateien:</value>
   </data>
   <data name="ShowImagesOnScreen" xml:space="preserve">
     <value>Bilder zeigen auf Bildschirm:</value>

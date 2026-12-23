@@ -349,7 +349,7 @@ A project with a background image element, an overlay image element and a sequen
 
 Two monitors; the WinForms Player (`Ares.Player.exe`), not the command-line player. A project with a background and an overlay image element.
 
-1. Settings: a page "Images" ("Bilder") shows the images directory, a check box "Show images on screen:" ("Bilder zeigen auf Bildschirm:") and a list with the second monitor (name and size). The primary monitor is not listed. Choose the second monitor, check the box, OK.
+1. Settings: a page "Images" ("Bilder") shows a check box "Show images on screen:" ("Bilder zeigen auf Bildschirm:") and a list with the second monitor (name and size). The primary monitor is not listed. Choose the second monitor, check the box, OK.
 2. Play the background element: it fills the second monitor. Play the overlay: it appears on top. The toolbar has a "Hide All Images" ("Alle Bilder ausblenden") button next to Stop: it removes the images (idle image if set) and stops the overlay element.
 3. Drag the Player window onto the second monitor: the images disappear from it. Drag it back: they reappear. Minimize the Player while it is on the second monitor: the images come back.
 4. Reopen the settings while the Player window is on the second monitor: the second monitor isn't offered, the choice is kept; OK keeps showing nothing there until the window leaves.
@@ -371,3 +371,11 @@ A project with a sequential container [overlay image, sound effect], on a key.
 1. Command-line player (via the Controller) with "Show images" unticked: press the key: the sound plays right away, the sequence finishes by itself, no error. Tick "Show images", OK, press the key again: the overlay appears and the sound only plays after the overlay is stopped (or Hide Images). Press the key again and, while the overlay is shown, untick "Show images", OK: the overlay element stops and the sound plays.
 2. Same with the WinForms Player and its "Show images on screen" check box.
 3. Editor: play the sequence with the Image Preview closed: it waits at the overlay (the overlay element stays active) until it is stopped; same with the preview open.
+
+## IMG15: images directory next to music and sounds (commit "Image display: images directory on the general settings page")
+
+1. Editor, Settings: the General tab shows a third row "Image Files:" ("Bilddateien:") below "Sound Files:", with the current images directory and a "..." button, aligned like the two rows above. The boxes below (settings storage, options) are complete, nothing is cut off or overlapping, in English and in German. There is no "Images" tab any more.
+2. Choose another folder with "...", OK: the Image File Explorer shows the new folder at once. Reopen the settings: the new folder is shown. Cancel after changing it: nothing changes.
+3. Resize the dialog: the row widens and the "..." button stays at the right edge like the others; the dialog can't be made smaller than its content.
+4. WinForms Player, Settings: the same row on the General tab; the "Images" tab only has "Show images on screen:" and the screen list. Change the images directory, OK: images play from the new folder.
+5. If you use high DPI scaling (e.g. 150 %): the new row lines up with the others.
