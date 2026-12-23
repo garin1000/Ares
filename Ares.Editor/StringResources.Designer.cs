@@ -782,6 +782,15 @@ namespace Ares.Editor {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Drag an image here from the Image File Explorer.
+        /// </summary>
+        internal static string ImageFileDropHint {
+            get {
+                return ResourceManager.GetString("ImageFileDropHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Hide all overlays.
         /// </summary>
         internal static string ImageHidesOverlays {

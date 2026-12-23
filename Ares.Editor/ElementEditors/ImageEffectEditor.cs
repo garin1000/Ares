@@ -92,6 +92,8 @@ namespace Ares.Editor.ElementEditors
             // the file is set by dragging it from the Image File Explorer onto the editor
             fileBox.Dock = DockStyle.Fill;
             fileBox.ReadOnly = true;
+            // as before; set explicitly, else a read-only box ignores the grey hint colour
+            fileBox.BackColor = System.Drawing.SystemColors.Control;
             AddRow(table, StringResources.ImageFile, fileBox, null);
 
             layerBox.DropDownStyle = ComboBoxStyle.DropDownList;
@@ -171,8 +173,12 @@ namespace Ares.Editor.ElementEditors
         private void ImageDragDrop(object sender, DragEventArgs e)
         {
             String relativePath = GetDroppedImagePath(e);
-            if (relativePath != null)
-                ApplyChange(relativePath);
+            // the same file again would only add an empty undo step
+            if (relativePath == null || relativePath == m_Element.FilePath)
+                return;
+            // the change notifications update this editor (file, thumbnail, title)
+            Actions.Actions.Instance.AddNew(new Actions.ImageFileDroppedAction(m_Element, m_ModeElement, relativePath,
+                StringResources.NewImage), m_Project);
         }
 
         private static void AddRow(TableLayoutPanel table, String caption, Control control, Control extra)
@@ -251,7 +257,10 @@ namespace Ares.Editor.ElementEditors
 
         private void ShowFile()
         {
-            fileBox.Text = m_Element.FilePath;
+            // without a file, the (read-only) box says how to set one
+            bool hasFile = !String.IsNullOrEmpty(m_Element.FilePath);
+            fileBox.Text = hasFile ? m_Element.FilePath : StringResources.ImageFileDropHint;
+            fileBox.ForeColor = hasFile ? System.Drawing.SystemColors.WindowText : System.Drawing.SystemColors.GrayText;
             // shown as on the image screen: its shape, the layer, fit mode and size
             m_Thumbnail.View.ScreenSize = Ares.CommonGUI.ScreenSelection.PreviewSize(Ares.CommonGUI.ScreenCandidate.ReadAttached(),
                 Ares.Settings.Settings.Instance.ImageDisplayScreen);

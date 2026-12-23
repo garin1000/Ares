@@ -83,4 +83,49 @@ namespace Ares.Editor.Actions
             }
         }
     }
+
+    /// <summary>
+    /// An image file dropped onto an image element: sets its file, keeps the
+    /// other values, and replaces a still default title (e.g. "New Image")
+    /// with the file name. One undo step.
+    /// </summary>
+    public class ImageFileDroppedAction : Action
+    {
+        private readonly ImageEffectChangeAction m_Change;
+        private readonly ElementRenamedAction m_Rename;
+
+        public ImageFileDroppedAction(IImageEffect image, IModeElement modeElement, String relativePath, String defaultTitle)
+        {
+            m_Change = new ImageEffectChangeAction(image, relativePath, image.Layer, image.FitMode, image.MaximumSizePercent, image.HidesOverlays);
+            if (HasAutomaticTitle(image, defaultTitle))
+                m_Rename = new ElementRenamedAction(image, modeElement, System.IO.Path.GetFileNameWithoutExtension(relativePath));
+        }
+
+        /// <summary>
+        /// A title the user hasn't changed: the default one, or the name of the
+        /// current file (as given by an earlier drop or by creating the element
+        /// from the file).
+        /// </summary>
+        private static bool HasAutomaticTitle(IImageEffect image, String defaultTitle)
+        {
+            if (image.Title == defaultTitle)
+                return true;
+            return !String.IsNullOrEmpty(image.FilePath) && image.Title == System.IO.Path.GetFileNameWithoutExtension(image.FilePath);
+        }
+
+        public override void Do(Ares.Data.IProject project)
+        {
+            // renamed first: the file check of the change already reports the new title
+            if (m_Rename != null)
+                m_Rename.Do(project);
+            m_Change.Do(project);
+        }
+
+        public override void Undo(Ares.Data.IProject project)
+        {
+            if (m_Rename != null)
+                m_Rename.Undo(project);
+            m_Change.Undo(project);
+        }
+    }
 }

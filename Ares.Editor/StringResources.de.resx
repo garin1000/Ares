@@ -558,6 +558,9 @@ Soll es jetzt gespeichert werden?</value>
   <data name="ImageHidesOverlays" xml:space="preserve">
     <value>Alle Einblendungen ausblenden</value>
   </data>
+  <data name="ImageFileDropHint" xml:space="preserve">
+    <value>Bild aus dem Bilder-Explorer hierher ziehen</value>
+  </data>
   <data name="ImageFilesFilter" xml:space="preserve">
     <value>Bilder</value>
   </data>

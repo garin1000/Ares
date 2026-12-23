@@ -563,6 +563,9 @@ You should adapt some settings first.</value>
   <data name="ImageHidesOverlays" xml:space="preserve">
     <value>Hide all overlays</value>
   </data>
+  <data name="ImageFileDropHint" xml:space="preserve">
+    <value>Drag an image here from the Image File Explorer</value>
+  </data>
   <data name="ImageFilesFilter" xml:space="preserve">
     <value>Images</value>
   </data>
