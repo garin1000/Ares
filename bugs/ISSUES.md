@@ -69,6 +69,7 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [W4](issues/W4.md) | Stored volumes are not applied at startup; previews play at full volume until a slider is moved. | Main window, tags, search | Checked; **fixed, not verified in the app** |
 | [S1](issues/S1.md) | Projects whose file name starts with "Music" or "Sounds" can't be imported. | Sort, export, import | Checked; **fixed, not verified in the app** |
 | [X6](issues/X6.md) | Selecting an error node in the File Explorer crashes. | Explorers, dialogs | Checked |
+| [T8](issues/T8.md) | Renaming a mode element in its editor drops the key from its Project Explorer node. | Project Explorer | Checked |
 | [X12](issues/X12.md) | Double-clicking a column header in the error window crashes. | Explorers, dialogs | Checked |
 | [X5](issues/X5.md) | Dropping a mode onto the project node throws and leaves a broken undo entry. | Explorers, dialogs | Checked |
 | [M2](issues/M2.md) | Light-effects source files are missing from Mono/Android project files. | master only | Checked |
