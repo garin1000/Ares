@@ -88,6 +88,23 @@ namespace Ares.CommonGUI
         }
 
         /// <summary>
+        /// Size of the screen an Editor preview imitates: the configured one if
+        /// attached, else the first non-primary screen, else the primary one.
+        /// </summary>
+        public static Size PreviewSize(IList<ScreenCandidate> screens, String configuredDeviceName)
+        {
+            ScreenCandidate fallback = null;
+            foreach (ScreenCandidate screen in screens)
+            {
+                if (SameDevice(screen.DeviceName, configuredDeviceName))
+                    return screen.Bounds.Size;
+                if (fallback == null || (fallback.IsPrimary && !screen.IsPrimary))
+                    fallback = screen;
+            }
+            return fallback != null ? fallback.Bounds.Size : Size.Empty;
+        }
+
+        /// <summary>
         /// The size images are decoded for: the largest screen (per axis) that
         /// may show them, so the primary screen doesn't count unless it's the
         /// only one.

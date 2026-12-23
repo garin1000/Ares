@@ -117,6 +117,69 @@ namespace Ares.Tests.CommonGUI
             Assert.IsTrue(PumpUntil(() => Shows(@"C:\Images\a.jpg")), "thumbnail requested before the handle not shown");
         }
 
+        [TestMethod]
+        public void ShowImage_Background_UsesTheElementsFitMode()
+        {
+            CreateViewHandle();
+            IImageEffect image = DataModule.ElementFactory.CreateImageEffect("Map");
+            image.FilePath = "a.jpg";
+            image.FitMode = ImageFitMode.Fill;
+
+            m_Thumbnail.ShowImage(ImagesDir, image);
+
+            Assert.IsTrue(PumpUntil(() => Shows(@"C:\Images\a.jpg")), "thumbnail not shown");
+            Assert.AreEqual(ImageFitMode.Fill, m_Thumbnail.View.Background.FitMode);
+        }
+
+        [TestMethod]
+        public void ShowImage_Overlay_ShownAsOverlayWithItsMaximumSize()
+        {
+            CreateViewHandle();
+            m_Thumbnail.ShowFile(ImagesDir, "old.jpg");
+            Assert.IsTrue(PumpUntil(() => Shows(@"C:\Images\old.jpg")));
+            IImageEffect image = DataModule.ElementFactory.CreateImageEffect("Map");
+            image.FilePath = "a.jpg";
+            image.Layer = ImageLayer.Overlay;
+            image.MaximumSizePercent = 40;
+
+            m_Thumbnail.ShowImage(ImagesDir, image);
+
+            Assert.IsTrue(PumpUntil(() => m_Thumbnail.View.Overlays.Count == 1), "overlay not shown");
+            Assert.IsNull(m_Thumbnail.View.Background, "background still shown under the overlay");
+            Assert.AreEqual(40, m_Thumbnail.View.Overlays[0].MaximumSizePercent);
+        }
+
+        [TestMethod]
+        public void ShowImage_OverlayWithoutFile_ShowsNothing()
+        {
+            CreateViewHandle();
+            m_Thumbnail.ShowFile(ImagesDir, "old.jpg");
+            Assert.IsTrue(PumpUntil(() => Shows(@"C:\Images\old.jpg")));
+            IImageEffect image = DataModule.ElementFactory.CreateImageEffect("Map");
+            image.Layer = ImageLayer.Overlay;
+
+            m_Thumbnail.ShowImage(ImagesDir, image);
+
+            Assert.IsTrue(PumpUntil(() => m_Thumbnail.View.Background == null), "old thumbnail still shown");
+            Assert.AreEqual(0, m_Thumbnail.View.Overlays.Count);
+        }
+
+        [TestMethod]
+        public void ShowImage_BackgroundAfterOverlay_OverlayGone()
+        {
+            CreateViewHandle();
+            IImageEffect image = DataModule.ElementFactory.CreateImageEffect("Map");
+            image.FilePath = "a.jpg";
+            image.Layer = ImageLayer.Overlay;
+            m_Thumbnail.ShowImage(ImagesDir, image);
+            Assert.IsTrue(PumpUntil(() => m_Thumbnail.View.Overlays.Count == 1));
+
+            image.Layer = ImageLayer.Background;
+            m_Thumbnail.ShowImage(ImagesDir, image);
+
+            Assert.IsTrue(PumpUntil(() => m_Thumbnail.View.Overlays.Count == 0 && m_Thumbnail.View.Background != null), "still shown as overlay");
+        }
+
         private void CreateViewHandle()
         {
             m_Form.Controls.Add(m_Thumbnail.View);

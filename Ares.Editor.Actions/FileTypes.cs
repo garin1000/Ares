@@ -89,6 +89,15 @@ namespace Ares.Editor.Actions
         }
 
         /// <summary>
+        /// Whether a drop onto an image element sets its file: only a single
+        /// image file does.
+        /// </summary>
+        public static bool MaySetImageFile(int draggedCount, FileType firstItemType, bool firstItemIsFile)
+        {
+            return draggedCount == 1 && firstItemType == FileType.Image && firstItemIsFile;
+        }
+
+        /// <summary>
         /// The image element for a dropped image file (path relative to the
         /// images directory), titled like the file.
         /// </summary>

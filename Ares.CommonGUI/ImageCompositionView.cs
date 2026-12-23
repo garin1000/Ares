@@ -77,9 +77,49 @@ namespace Ares.CommonGUI
             Invalidate();
         }
 
+        /// <summary>Colour around the screen area of a preview.</summary>
+        public static readonly Color OutsideScreenColor = Color.DimGray;
+
+        /// <summary>
+        /// Size of the screen a preview imitates; empty (default) uses the whole
+        /// control as the screen.
+        /// </summary>
+        public Size ScreenSize
+        {
+            get { return m_ScreenSize; }
+            set { m_ScreenSize = value; Invalidate(); }
+        }
+
+        private Size m_ScreenSize = Size.Empty;
+
         protected override void OnPaint(PaintEventArgs e)
         {
-            Render(e.Graphics, ClientSize, Background, Overlays);
+            if (m_ScreenSize.IsEmpty)
+                Render(e.Graphics, ClientSize, Background, Overlays);
+            else
+                RenderPreview(e.Graphics, ClientSize, m_ScreenSize, Background, Overlays);
+        }
+
+        /// <summary>
+        /// Renders into the screen-shaped centre of the client area.
+        /// </summary>
+        public static void RenderPreview(Graphics graphics, Size client, Size screen, LoadedImage background, IList<LoadedImage> overlays)
+        {
+            graphics.Clear(OutsideScreenColor);
+            Rectangle area = ImageLayout.ScreenArea(client, screen);
+            if (area.Width <= 0 || area.Height <= 0)
+                return;
+            GraphicsState state = graphics.Save();
+            try
+            {
+                graphics.SetClip(area);
+                graphics.TranslateTransform(area.X, area.Y);
+                Render(graphics, area.Size, background, overlays);
+            }
+            finally
+            {
+                graphics.Restore(state);
+            }
         }
 
         /// <summary>

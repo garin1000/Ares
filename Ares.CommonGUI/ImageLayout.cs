@@ -66,6 +66,17 @@ namespace Ares.CommonGUI
             return new Rectangle((target.Width - size.Width) / 2, (target.Height - size.Height) / 2, size.Width, size.Height);
         }
 
+        /// <summary>
+        /// The part of a preview's client area that stands for the screen:
+        /// screen-shaped and centred, or the whole client if the screen is unknown.
+        /// </summary>
+        public static Rectangle ScreenArea(Size client, Size screen)
+        {
+            if (IsEmpty(screen))
+                return new Rectangle(Point.Empty, client);
+            return PlaceBackground(screen, client, ImageFitMode.Fit);
+        }
+
         public static IList<Rectangle> PlaceOverlays(IList<OverlayImage> overlays, Size target)
         {
             List<Rectangle> result = new List<Rectangle>();

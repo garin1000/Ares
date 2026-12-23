@@ -38,7 +38,6 @@ namespace Ares.Editor.ElementEditors
 
         private readonly TextBox nameBox = new TextBox();
         private readonly TextBox fileBox = new TextBox();
-        private readonly Button selectFileButton = new Button();
         private readonly ComboBox layerBox = new ComboBox();
         private readonly ComboBox fitModeBox = new ComboBox();
         private readonly NumericUpDown maximumSizeBox = new NumericUpDown();
@@ -90,13 +89,10 @@ namespace Ares.Editor.ElementEditors
             nameBox.TextChanged += nameBox_TextChanged;
             AddRow(table, StringResources.ImageName, nameBox, null);
 
+            // the file is set by dragging it from the Image File Explorer onto the editor
             fileBox.Dock = DockStyle.Fill;
             fileBox.ReadOnly = true;
-            selectFileButton.Text = "...";
-            selectFileButton.AutoSize = true;
-            selectFileButton.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            selectFileButton.Click += selectFileButton_Click;
-            AddRow(table, StringResources.ImageFile, fileBox, selectFileButton);
+            AddRow(table, StringResources.ImageFile, fileBox, null);
 
             layerBox.DropDownStyle = ComboBoxStyle.DropDownList;
             layerBox.Items.Add(StringResources.ImageLayerBackground);
@@ -122,13 +118,15 @@ namespace Ares.Editor.ElementEditors
             hidesOverlaysBox.Text = StringResources.ImageHidesOverlays;
             hidesOverlaysBox.AutoSize = true;
             hidesOverlaysBox.CheckedChanged += (sender, e) => ApplyChange();
-            table.Controls.Add(hidesOverlaysBox, 1, table.RowCount);
+            // full width: in the value column the (German) text was cut off
+            table.Controls.Add(hidesOverlaysBox, 0, table.RowCount);
+            table.SetColumnSpan(hidesOverlaysBox, 3);
             table.RowCount++;
 
-            // the thumbnail takes the remaining space
+            // the thumbnail takes the remaining space, the full width
             m_Thumbnail.View.Dock = DockStyle.Fill;
-            table.Controls.Add(m_Thumbnail.View, 1, table.RowCount);
-            table.SetColumnSpan(m_Thumbnail.View, 2);
+            table.Controls.Add(m_Thumbnail.View, 0, table.RowCount);
+            table.SetColumnSpan(m_Thumbnail.View, 3);
             table.RowCount++;
             for (int i = 0; i < table.RowCount - 1; ++i)
                 table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
@@ -136,6 +134,45 @@ namespace Ares.Editor.ElementEditors
 
             Controls.Add(table);
             ClientSize = new System.Drawing.Size(500, 450);
+            AcceptImageDrops(this);
+        }
+
+        /// <summary>
+        /// Drag events don't bubble up to the parent, so every control takes the drop.
+        /// </summary>
+        private void AcceptImageDrops(Control control)
+        {
+            control.AllowDrop = true;
+            control.DragEnter += ImageDragOver;
+            control.DragOver += ImageDragOver;
+            control.DragDrop += ImageDragDrop;
+            foreach (Control child in control.Controls)
+                AcceptImageDrops(child);
+        }
+
+        /// <returns>The dropped image's path relative to the images directory, or null.</returns>
+        private static String GetDroppedImagePath(DragEventArgs e)
+        {
+            FileDragInfo info = e.Data.GetData(typeof(FileDragInfo)) as FileDragInfo;
+            if (info == null || info.DraggedItems == null || info.DraggedItems.Count == 0)
+                return null;
+            DraggedItem item = info.DraggedItems[0];
+            if (!Actions.FileTypes.MaySetImageFile(info.DraggedItems.Count, item.ItemType, item.NodeType == DraggedItemType.File))
+                return null;
+            return item.RelativePath;
+        }
+
+        private void ImageDragOver(object sender, DragEventArgs e)
+        {
+            bool accept = (e.AllowedEffect & DragDropEffects.Copy) != 0 && GetDroppedImagePath(e) != null;
+            e.Effect = accept ? DragDropEffects.Copy : DragDropEffects.None;
+        }
+
+        private void ImageDragDrop(object sender, DragEventArgs e)
+        {
+            String relativePath = GetDroppedImagePath(e);
+            if (relativePath != null)
+                ApplyChange(relativePath);
         }
 
         private static void AddRow(TableLayoutPanel table, String caption, Control control, Control extra)
@@ -215,14 +252,10 @@ namespace Ares.Editor.ElementEditors
         private void ShowFile()
         {
             fileBox.Text = m_Element.FilePath;
-            m_Thumbnail.ShowFile(Ares.Settings.Settings.Instance.ImagesDirectory, m_Element.FilePath);
-        }
-
-        private void selectFileButton_Click(object sender, EventArgs e)
-        {
-            String relativePath = SelectImageFile(this);
-            if (relativePath != null)
-                ApplyChange(relativePath);
+            // shown as on the image screen: its shape, the layer, fit mode and size
+            m_Thumbnail.View.ScreenSize = Ares.CommonGUI.ScreenSelection.PreviewSize(Ares.CommonGUI.ScreenCandidate.ReadAttached(),
+                Ares.Settings.Settings.Instance.ImageDisplayScreen);
+            m_Thumbnail.ShowImage(Ares.Settings.Settings.Instance.ImagesDirectory, m_Element);
         }
 
         /// <summary>

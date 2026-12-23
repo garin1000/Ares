@@ -94,6 +94,27 @@ namespace Ares.Tests.CommonGUI
             }
         }
 
+        [TestMethod]
+        public void Preview_SquareScreen_DrawnInTheScreenAreaOnly()
+        {
+            // square screen on the 100x50 canvas: area (25, 0, 50, 50); the
+            // filled wide image would reach the canvas edges without clipping
+            using (Bitmap red = Solid(40, 10, Color.Red))
+            using (Bitmap canvas = new Bitmap(CanvasSize.Width, CanvasSize.Height))
+            {
+                using (Graphics graphics = Graphics.FromImage(canvas))
+                {
+                    ImageCompositionView.RenderPreview(graphics, CanvasSize, new Size(100, 100),
+                        new LoadedImage(red, ImageFitMode.Fill, 80), NoOverlays());
+                }
+
+                AssertColor(Color.Red, canvas, 50, 25);
+                AssertColor(Color.Red, canvas, 26, 25);
+                AssertColor(ImageCompositionView.OutsideScreenColor, canvas, 10, 25);
+                AssertColor(ImageCompositionView.OutsideScreenColor, canvas, 90, 25);
+            }
+        }
+
         private static Bitmap Render(LoadedImage background, IList<LoadedImage> overlays)
         {
             Bitmap canvas = new Bitmap(CanvasSize.Width, CanvasSize.Height);

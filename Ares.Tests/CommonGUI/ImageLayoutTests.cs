@@ -37,6 +37,24 @@ namespace Ares.Tests.CommonGUI
         private static readonly Size Target = new Size(1000, 500);
 
         [TestMethod]
+        public void ScreenArea_SquareClient_ScreenShapedCentred()
+        {
+            Assert.AreEqual(new Rectangle(0, 87, 400, 225), ImageLayout.ScreenArea(new Size(400, 400), new Size(1920, 1080)));
+        }
+
+        [TestMethod]
+        public void ScreenArea_WideClient_FullHeightCentred()
+        {
+            Assert.AreEqual(new Rectangle(222, 0, 356, 200), ImageLayout.ScreenArea(new Size(800, 200), new Size(1920, 1080)));
+        }
+
+        [TestMethod]
+        public void ScreenArea_UnknownScreen_WholeClient()
+        {
+            Assert.AreEqual(new Rectangle(0, 0, 400, 300), ImageLayout.ScreenArea(new Size(400, 300), Size.Empty));
+        }
+
+        [TestMethod]
         public void Fit_Wide_Letterboxed()
         {
             Rectangle placed = ImageLayout.PlaceBackground(new Size(2000, 500), Target, ImageFitMode.Fit);

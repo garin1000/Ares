@@ -85,6 +85,22 @@ namespace Ares.Tests.Editor.Actions
         }
 
         [TestMethod]
+        public void MaySetImageFile_OneImageFile()
+        {
+            Assert.IsTrue(FileTypes.MaySetImageFile(1, FileType.Image, true));
+        }
+
+        [TestMethod]
+        public void MaySetImageFile_NotOtherFilesFoldersOrSeveral()
+        {
+            Assert.IsFalse(FileTypes.MaySetImageFile(1, FileType.Music, true), "music file");
+            Assert.IsFalse(FileTypes.MaySetImageFile(1, FileType.Sound, true), "sound file");
+            Assert.IsFalse(FileTypes.MaySetImageFile(1, FileType.Image, false), "folder");
+            Assert.IsFalse(FileTypes.MaySetImageFile(2, FileType.Image, true), "several images");
+            Assert.IsFalse(FileTypes.MaySetImageFile(0, FileType.Image, true), "nothing");
+        }
+
+        [TestMethod]
         public void MayDrop_SoundFilesAsBefore()
         {
             // (G) the editors accepted all music and sound drops before images existed

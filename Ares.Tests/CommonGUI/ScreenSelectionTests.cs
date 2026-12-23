@@ -63,6 +63,26 @@ namespace Ares.Tests.CommonGUI
         }
 
         [TestMethod]
+        public void PreviewSize_ConfiguredScreen()
+        {
+            ScreenCandidate third = new ScreenCandidate(@"\\.\DISPLAY3", new Rectangle(3200, 0, 1080, 1920), false);
+
+            Assert.AreEqual(new Size(1080, 1920), ScreenSelection.PreviewSize(new List<ScreenCandidate> { Primary, Second, third }, @"\\.\display3"));
+        }
+
+        [TestMethod]
+        public void PreviewSize_ConfiguredMissing_FirstOtherScreen()
+        {
+            Assert.AreEqual(new Size(1280, 1024), ScreenSelection.PreviewSize(Screens, @"\\.\GONE"));
+        }
+
+        [TestMethod]
+        public void PreviewSize_OnlyPrimary_PrimarySize()
+        {
+            Assert.AreEqual(new Size(1920, 1080), ScreenSelection.PreviewSize(new List<ScreenCandidate> { Primary }, null));
+        }
+
+        [TestMethod]
         public void WindowScreen_ShownWindow_ItsScreen()
         {
             Assert.AreEqual(SecondName, ScreenSelection.WindowScreen(true, false, SecondName));

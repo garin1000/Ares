@@ -37,6 +37,8 @@ namespace Ares.Editor
 
             View = new ImageCompositionView();
             View.Dock = DockStyle.Fill;
+            // shaped like the image screen, so fit modes look as they will there
+            View.ScreenSize = ScreenSelection.PreviewSize(ScreenCandidate.ReadAttached(), Ares.Settings.Settings.Instance.ImageDisplayScreen);
 
             ToolStrip toolStrip = new ToolStrip();
             toolStrip.Dock = DockStyle.Top;
