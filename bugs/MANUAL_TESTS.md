@@ -372,7 +372,7 @@ A project with a sequential container [overlay image, sound effect], on a key.
 2. Same with the WinForms Player and its "Show images on screen" check box.
 3. Editor: play the sequence with the Image Preview closed: it waits at the overlay (the overlay element stays active) until it is stopped; same with the preview open.
 
-## IMG15: images directory next to music and sounds (commit "Image display: images directory on the general settings page")
+## IMG15: images directory next to music and sounds (`f7bfd44`)
 
 1. Editor, Settings: the General tab shows a third row "Image Files:" ("Bilddateien:") below "Sound Files:", with the current images directory and a "..." button, aligned like the two rows above. The boxes below (settings storage, options) are complete, nothing is cut off or overlapping, in English and in German. There is no "Images" tab any more.
 2. Choose another folder with "...", OK: the Image File Explorer shows the new folder at once. Reopen the settings: the new folder is shown. Cancel after changing it: nothing changes.
