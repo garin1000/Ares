@@ -72,6 +72,8 @@ Within each tier: Checked before Reported/Plausible, then by how commonly a user
 | [X12](issues/X12.md) | Double-clicking a column header in the error window crashes. | Explorers, dialogs | Checked |
 | [X5](issues/X5.md) | Dropping a mode onto the project node throws and leaves a broken undo entry. | Explorers, dialogs | Checked |
 | [M2](issues/M2.md) | Light-effects source files are missing from Mono/Android project files. | master only | Checked |
+| [M3](issues/M3.md) | Jinx! can miss a light-effect scene change: the reset packet 50 ms later lands in the same Jinx! frame and overrides it; the player thread also blocks 100 ms per effect. | Light effects, Player | Checked |
+| [M4](issues/M4.md) | Jinx! endlessly replays fragments of scene changes after several quick changes; cause not found, probably a race inside Jinx!. | Light effects, Jinx! | Reported |
 | [U4](issues/U4.md) | Undoing a URL change leaves the old text in the web radio editor; the next keystroke brings the undone URL back. | Undo/redo | Checked |
 | [X10](issues/X10.md) | Adding via an element editor or undoing a tree delete leaves the `ElementRepository` with the wrapper and without the sub-elements, breaking links. | Explorers, dialogs | Checked (sub-elements); Plausible (wrapper links) |
 | [E7](issues/E7.md) | After sorting a grid by column header, updates hit the wrong row. | Element editor lists | Reported |
