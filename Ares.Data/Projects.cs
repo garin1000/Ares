@@ -41,6 +41,12 @@ namespace Ares.Data
 
         public int TagLanguageId { get; set; }
 
+        public String IdleImageFilePath
+        {
+            get { return m_IdleImageFilePath ?? String.Empty; }
+            set { m_IdleImageFilePath = value ?? String.Empty; }
+        }
+
         public IMode AddMode(String title)
         {
             Mode mode = new Mode(title);
@@ -112,7 +118,11 @@ namespace Ares.Data
             writer.WriteStartElement("Project");
             writer.WriteAttributeString("Title", Title);
             writer.WriteAttributeString("LanguageId", TagLanguageId.ToString(System.Globalization.CultureInfo.InvariantCulture));
-            
+            if (!String.IsNullOrEmpty(IdleImageFilePath))
+            {
+                writer.WriteAttributeString("IdleImage", IdleImageFilePath);
+            }
+
             writer.WriteStartElement("Modes");
             m_Modes.ForEach(e => e.WriteToXml(writer));
             writer.WriteEndElement();
@@ -157,6 +167,7 @@ namespace Ares.Data
             }
             Title = reader.GetNonEmptyAttribute("Title");
             TagLanguageId = reader.GetIntegerAttributeOrDefault("LanguageId", -1);
+            IdleImageFilePath = reader.GetAttribute("IdleImage");
             if (!reader.IsEmptyElement)
             {
                 reader.Read();
@@ -224,6 +235,7 @@ namespace Ares.Data
         private List<IMode> m_Modes;
         private HashSet<int> m_HiddenTagCategories = new HashSet<int>();
         private HashSet<int> m_HiddenTags = new HashSet<int>();
+        private String m_IdleImageFilePath;
 
         [NonSerialized]
         private String m_FileName;
