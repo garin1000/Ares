@@ -35,6 +35,10 @@ namespace Ares.ModelInfo
         private Dictionary<String, IFileElement> m_Files = new Dictionary<string, IFileElement>();
         private DuplicateRemoval m_RemoveDuplicates;
         private HashSet<IElement> m_References = new HashSet<IElement>();
+        private List<String> m_ImagePaths = new List<String>();
+        private HashSet<String> m_ImagePathKeys = new HashSet<String>();
+        // set by GetAllImagePaths: skips sound files (and their tags DB queries)
+        private bool m_CollectImagesOnly;
 
         public FileLists()
         {
@@ -100,8 +104,55 @@ namespace Ares.ModelInfo
             return paths;
         }
 
+        /// <summary>
+        /// As GetAllImagePaths(IProject), for a project or a list of exported elements.
+        /// </summary>
+        public IList<String> GetAllImagePaths(Object parents)
+        {
+            IProject project = parents as IProject;
+            if (project != null)
+            {
+                return GetAllImagePaths(project);
+            }
+            m_CollectImagesOnly = true;
+            IList<IXmlWritable> roots = parents as IList<IXmlWritable>;
+            if (roots != null)
+            {
+                GetAllFiles(roots);
+            }
+            return new List<String>(m_ImagePaths);
+        }
+
+        /// <summary>
+        /// Full paths of all image files the project uses, each once, the idle
+        /// image included. Paths outside the images directory are left out
+        /// (the file checks report them).
+        /// </summary>
+        public IList<String> GetAllImagePaths(IProject project)
+        {
+            m_CollectImagesOnly = true;
+            AddImagePath(project.IdleImageFilePath);
+            GetAllFiles(project);
+            return new List<String>(m_ImagePaths);
+        }
+
+        private void AddImagePath(String relativePath)
+        {
+            String path;
+            if (!Ares.Data.ImagePaths.TryResolve(Ares.Settings.Settings.Instance.ImagesDirectory, relativePath, out path))
+                return;
+            // Linux file names are case-sensitive
+            String key = OperatingSystem.IsWindows() ? path.ToUpperInvariant() : path;
+            if (m_ImagePathKeys.Add(key))
+            {
+                m_ImagePaths.Add(path);
+            }
+        }
+
         public void VisitFileElement(IFileElement fileElement)
         {
+            if (m_CollectImagesOnly)
+                return;
             switch (m_RemoveDuplicates)
             {
                 case DuplicateRemoval.PathBased:
@@ -208,10 +259,14 @@ namespace Ares.ModelInfo
 
         public void VisitImageEffect(IImageEffect imageEffect)
         {
+            // images are not sound files: only collected for GetAllImagePaths
+            AddImagePath(imageEffect.FilePath);
         }
 
         public void VisitMusicByTags(IMusicByTags musicByTags)
         {
+            if (m_CollectImagesOnly)
+                return;
             foreach (String file in musicByTags.GetAllMatchingFiles())
             {
                 IFileElement element = Ares.Data.DataModule.ElementFactory.CreateFileElement(file, SoundFileType.Music);

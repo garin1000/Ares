@@ -40,6 +40,7 @@ namespace Ares.ModelInfo
         {
             m_ModelErrors = errors;
             m_Ct = ct;
+            CheckIdleImage(project);
             foreach (IMode mode in project.GetModes())
             {
                 foreach (IModeElement element in mode.GetElements())
@@ -133,6 +134,46 @@ namespace Ares.ModelInfo
 
         public void VisitImageEffect(IImageEffect imageEffect)
         {
+            if (String.IsNullOrEmpty(imageEffect.FilePath))
+            {
+                AddError(m_ModelErrors, ModelError.ErrorSeverity.Error, StringResources.ImageWithoutFile, imageEffect);
+                return;
+            }
+            String fullPath;
+            if (!TryGetImagePath(imageEffect.FilePath, imageEffect, out fullPath))
+                return;
+            if (!System.IO.File.Exists(fullPath))
+            {
+                AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
+                    String.Format(StringResources.FileNotFound, fullPath), imageEffect);
+            }
+        }
+
+        private void CheckIdleImage(IProject project)
+        {
+            if (String.IsNullOrEmpty(project.IdleImageFilePath))
+                return;
+            String fullPath;
+            if (!TryGetImagePath(project.IdleImageFilePath, project, out fullPath))
+                return;
+            if (!System.IO.File.Exists(fullPath))
+            {
+                AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
+                    String.Format(StringResources.IdleImageNotFound, fullPath), project);
+            }
+        }
+
+        /// <summary>
+        /// Full path of an image inside the images directory; reports an error
+        /// on the element for a path that is invalid or lies outside it.
+        /// </summary>
+        private bool TryGetImagePath(String relativePath, Object element, out String fullPath)
+        {
+            if (Ares.Data.ImagePaths.TryResolve(Ares.Settings.Settings.Instance.ImagesDirectory, relativePath, out fullPath))
+                return true;
+            AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
+                String.Format(StringResources.ImageOutsideImagesDirectory, relativePath), element);
+            return false;
         }
     }
 }
