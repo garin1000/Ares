@@ -94,6 +94,29 @@ namespace Ares.Tests.ModelChecks
         }
 
         [TestMethod]
+        public void CollectImageEntries_NonImageFile_LeftOut()
+        {
+            // the import refuses such an entry, and with it the whole package
+            IProject project = CreateProject(CreateImage("map.png"), CreateImage(Path.Combine("maps", "old.tif")));
+
+            CollectionAssert.AreEqual(new[] { "Images/map.png" }, EntryNames(Exporter.CollectImageEntries(project)));
+        }
+
+        [TestMethod]
+        public void ImagePaths_ThenAllFiles_SameInstance_SoundFilesListed()
+        {
+            IFileElement sound = DataModule.ElementFactory.CreateFileElement("door.wav", SoundFileType.SoundEffect);
+            IProject project = CreateProject(CreateImage("map.png"), sound);
+            FileLists fileLists = new FileLists();
+
+            fileLists.GetAllImagePaths(project);
+            IList<IFileElement> files = fileLists.GetAllFiles(project);
+
+            Assert.AreEqual(1, files.Count);
+            Assert.AreSame(sound, files[0]);
+        }
+
+        [TestMethod]
         public void CollectImageEntries_ExportedElements()
         {
             IList<IXmlWritable> elements = new List<IXmlWritable>();
@@ -121,6 +144,14 @@ namespace Ares.Tests.ModelChecks
             // the images directory defaults to a folder in the user's pictures: nothing else goes there
             Assert.ThrowsExactly<ArgumentException>(() => Target("Images/desktop.ini"));
             Assert.ThrowsExactly<ArgumentException>(() => Target("Images/run.exe"));
+        }
+
+        [TestMethod]
+        [OSCondition(OperatingSystems.Windows)]
+        public void ImageEntryWithColon_IsRefusedOnWindows()
+        {
+            // "evil.exe:x.png" would write an alternate data stream of a file evil.exe
+            Assert.ThrowsExactly<ArgumentException>(() => Target("Images/evil.exe:x.png"));
         }
 
         [TestMethod]

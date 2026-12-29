@@ -114,13 +114,15 @@ namespace Ares.ModelInfo
             {
                 return GetAllImagePaths(project);
             }
-            m_CollectImagesOnly = true;
+            // a collector of its own: this instance stays usable for GetAllFiles
+            FileLists collector = new FileLists(m_RemoveDuplicates);
+            collector.m_CollectImagesOnly = true;
             IList<IXmlWritable> roots = parents as IList<IXmlWritable>;
             if (roots != null)
             {
-                GetAllFiles(roots);
+                collector.GetAllFiles(roots);
             }
-            return new List<String>(m_ImagePaths);
+            return new List<String>(collector.m_ImagePaths);
         }
 
         /// <summary>
@@ -130,10 +132,11 @@ namespace Ares.ModelInfo
         /// </summary>
         public IList<String> GetAllImagePaths(IProject project)
         {
-            m_CollectImagesOnly = true;
-            AddImagePath(project.IdleImageFilePath);
-            GetAllFiles(project);
-            return new List<String>(m_ImagePaths);
+            FileLists collector = new FileLists(m_RemoveDuplicates);
+            collector.m_CollectImagesOnly = true;
+            collector.AddImagePath(project.IdleImageFilePath);
+            collector.GetAllFiles(project);
+            return new List<String>(collector.m_ImagePaths);
         }
 
         private void AddImagePath(String relativePath)

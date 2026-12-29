@@ -126,6 +126,9 @@
   <data name="ImageWithoutFile" xml:space="preserve">
     <value>Keine Bilddatei ausgewählt</value>
   </data>
+  <data name="ImageFileTypeNotSupported" xml:space="preserve">
+    <value>{0} ist keine unterstützte Bilddatei (.jpg, .jpeg, .png, .bmp, .gif, .webp)</value>
+  </data>
   <data name="IdleImageNotFound" xml:space="preserve">
     <value>Ruhebild {0} nicht gefunden</value>
   </data>

@@ -165,15 +165,24 @@ namespace Ares.ModelInfo
 
         /// <summary>
         /// Full path of an image inside the images directory; reports an error
-        /// on the element for a path that is invalid or lies outside it.
+        /// on the element for a path that is invalid or lies outside it, and for
+        /// a file that isn't a supported image (the package export leaves both out).
         /// </summary>
         private bool TryGetImagePath(String relativePath, Object element, out String fullPath)
         {
-            if (Ares.Data.ImagePaths.TryResolve(Ares.Settings.Settings.Instance.ImagesDirectory, relativePath, out fullPath))
-                return true;
-            AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
-                String.Format(StringResources.ImageOutsideImagesDirectory, relativePath), element);
-            return false;
+            if (!Ares.Data.ImagePaths.TryResolve(Ares.Settings.Settings.Instance.ImagesDirectory, relativePath, out fullPath))
+            {
+                AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
+                    String.Format(StringResources.ImageOutsideImagesDirectory, relativePath), element);
+                return false;
+            }
+            if (!ImageFiles.IsImageFile(fullPath))
+            {
+                AddError(m_ModelErrors, ModelError.ErrorSeverity.Error,
+                    String.Format(StringResources.ImageFileTypeNotSupported, relativePath), element);
+                return false;
+            }
+            return true;
         }
     }
 }

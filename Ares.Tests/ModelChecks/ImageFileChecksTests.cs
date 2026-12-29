@@ -220,6 +220,34 @@ namespace Ares.Tests.ModelChecks
         }
 
         [TestMethod]
+        public void ExistingFileOfAnotherType_Error()
+        {
+            // the player can't show it, and the package export leaves it out
+            File.WriteAllText(InImagesDir("notes.txt"), "text");
+            IImageEffect image = CreateImage("notes.txt");
+            IProject project = CreateProject(image);
+
+            IList<ModelError> errors = Check(project, image);
+
+            Assert.AreEqual(1, errors.Count);
+            Assert.AreEqual(ModelError.ErrorSeverity.Error, errors[0].Severity);
+            StringAssert.Contains(errors[0].Message, "notes.txt");
+        }
+
+        [TestMethod]
+        public void ExistingIdleOfAnotherType_ErrorOnProject()
+        {
+            File.WriteAllText(InImagesDir("idle.tif"), "not supported");
+            IProject project = CreateProject(CreateImage("tavern.jpg"));
+            project.IdleImageFilePath = "idle.tif";
+
+            IList<ModelError> errors = Check(project, project);
+
+            Assert.AreEqual(1, errors.Count);
+            StringAssert.Contains(errors[0].Message, "idle.tif");
+        }
+
+        [TestMethod]
         public void NoIdle_NoError()
         {
             IProject project = CreateProject(CreateImage("tavern.jpg"));

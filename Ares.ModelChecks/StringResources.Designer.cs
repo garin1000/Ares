@@ -133,6 +133,15 @@ namespace Ares.ModelInfo {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to {0} is not a supported image file (.jpg, .jpeg, .png, .bmp, .gif, .webp).
+        /// </summary>
+        internal static string ImageFileTypeNotSupported {
+            get {
+                return ResourceManager.GetString("ImageFileTypeNotSupported", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to No image file selected.
         /// </summary>
         internal static string ImageWithoutFile {

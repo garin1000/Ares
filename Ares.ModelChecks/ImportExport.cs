@@ -296,27 +296,32 @@ namespace Ares.ModelInfo
         }
 
         /// <summary>
-        /// Where a package entry is extracted to: a path in the music or sounds directory, 
-        /// String.Empty for the project file (at the root of the package), 
-        /// null for the tags database (isTagsDBFile is set).
-        /// </summary>
-        /// <summary>
         /// As GetTargetFileName without images directory; entries in "Images/" go into
         /// the images directory. Only image files may go there: the images directory
-        /// defaults to a folder in the user's pictures.
+        /// defaults to a folder in the user's pictures. The same rules as for image
+        /// paths in projects apply (ImagePaths).
         /// </summary>
         public static String GetTargetFileName(String entryName, String musicDirectory, String soundDirectory, String imagesDirectory, out bool isTagsDBFile)
         {
             if (IsInDirectory(entryName, Exporter.IMAGES_DIR))
             {
                 isTagsDBFile = false;
-                if (String.IsNullOrEmpty(imagesDirectory) || !ImageFiles.IsImageFile(entryName))
+                String path;
+                if (!ImageFiles.IsImageFile(entryName)
+                    || !Ares.Data.ImagePaths.TryResolve(imagesDirectory, entryName.Substring(Exporter.IMAGES_DIR.Length + 1), out path))
+                {
                     throw new ArgumentException(StringResources.InvalidImportFile);
-                return GetPathInside(imagesDirectory, entryName.Substring(Exporter.IMAGES_DIR.Length + 1));
+                }
+                return path;
             }
             return GetTargetFileName(entryName, musicDirectory, soundDirectory, out isTagsDBFile);
         }
 
+        /// <summary>
+        /// Where a package entry is extracted to: a path in the music or sounds directory,
+        /// String.Empty for the project file (at the root of the package),
+        /// null for the tags database (isTagsDBFile is set).
+        /// </summary>
         public static String GetTargetFileName(String entryName, String musicDirectory, String soundDirectory, out bool isTagsDBFile)
         {
             isTagsDBFile = false;
@@ -383,7 +388,8 @@ namespace Ares.ModelInfo
         /// <summary>
         /// Package entries for the image files of a project or of exported
         /// elements: entry name ("Images/...") and full path of the file.
-        /// Images outside the images directory are left out: the import couldn't place them.
+        /// Images outside the images directory and files of other types are left out
+        /// (the file checks report them): the import would refuse the package.
         /// </summary>
         public static IList<KeyValuePair<String, String>> CollectImageEntries(Object data)
         {
@@ -392,7 +398,7 @@ namespace Ares.ModelInfo
             foreach (String path in new Ares.ModelInfo.FileLists().GetAllImagePaths(data))
             {
                 String relativePath;
-                if (!ImageFiles.TryGetRelativePath(imagesDirectory, path, out relativePath))
+                if (!ImageFiles.IsImageFile(path) || !ImageFiles.TryGetRelativePath(imagesDirectory, path, out relativePath))
                     continue;
                 String entryName = ZipEntry.CleanName(System.IO.Path.Combine(IMAGES_DIR, relativePath));
                 entries.Add(new KeyValuePair<String, String>(entryName, path));
