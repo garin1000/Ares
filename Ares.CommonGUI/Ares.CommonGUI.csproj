@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Ares.Data\Ares.Data.csproj" />
     <ProjectReference Include="..\Ares.ModelChecks\Ares.ModelInfo.csproj" />
+    <ProjectReference Include="..\Ares.Playing\Ares.Playing.csproj" />
     <ProjectReference Include="..\Ares.Settings\Ares.Settings.csproj" />
   </ItemGroup>
 
