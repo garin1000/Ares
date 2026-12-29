@@ -146,6 +146,18 @@ namespace Ares.CommonGUI
             ApplyChoice();
         }
 
+        /// <summary>Switches the images on or off on the chosen screen; stored like SetDisplay.</summary>
+        public void SetEnabled(bool enabled)
+        {
+            lock (m_Lock)
+            {
+                m_Enabled = enabled;
+            }
+            CopyChoiceToSettings();
+            m_CommitSettings();
+            ApplyChoice();
+        }
+
         /// <summary>
         /// The screen that must not show the images, e.g. the one with the
         /// player's window; null for none.

@@ -1294,6 +1294,8 @@ namespace Ares.Player
 
         private void InformClientOfEverything()
         {
+            // first, so the full state sent next has it
+            InformClientOfImages();
             m_Network.InformClientOfEverything(m_PlayingControl.GlobalVolume, m_PlayingControl.MusicVolume,
                 m_PlayingControl.SoundVolume, m_PlayingControl.CurrentMode, MusicInfo.GetInfo(m_PlayingControl.CurrentMusicElement),
                 m_PlayingControl.CurrentModeElements, m_Project,
@@ -1302,7 +1304,6 @@ namespace Ares.Player
                 Settings.Settings.Instance.TagMusicFadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange,
                 Settings.Settings.Instance.PlayMusicOnAllSpeakers,
                 Settings.Settings.Instance.ButtonMusicFadeMode, Settings.Settings.Instance.ButtonMusicFadeTime);
-            InformClientOfImages();
         }
 
         public void StateRequested()

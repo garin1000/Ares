@@ -350,23 +350,28 @@ namespace Ares.Players.Web
         /// <summary>
         /// Checks a screen choice of PUT /api/images/display against the
         /// reported screens: a selectable screen, or the chosen one (also
-        /// when it isn't attached now); none given keeps the chosen one.
+        /// when it isn't attached now). Ids are compared without case, as in
+        /// the player's screen selection.
         /// </summary>
+        /// <param name="screenToShow">the screen as reported; null if none was given: the player keeps its own
+        /// chosen screen (the reported one may be older)</param>
         /// <returns>204, 409 without an image display, 404 for an unknown screen, 400 for one that can't show the images</returns>
         internal int CheckImageDisplayRequest(String screenId, out String screenToShow)
         {
             screenToShow = null;
             if (CheckImagesAvailable() != StatusCodes.Status204NoContent)
                 return StatusCodes.Status409Conflict;
+            if (screenId == null)
+                return StatusCodes.Status204NoContent;
             lock (m_Sync)
             {
                 ImagesState images = m_State.Images;
-                if (screenId == null || screenId == images.Screen)
+                if (String.Equals(screenId, images.Screen, StringComparison.OrdinalIgnoreCase))
                 {
                     screenToShow = images.Screen;
                     return StatusCodes.Status204NoContent;
                 }
-                ImageScreenState screen = images.Screens.FirstOrDefault(s => s.Id == screenId);
+                ImageScreenState screen = images.Screens.FirstOrDefault(s => String.Equals(s.Id, screenId, StringComparison.OrdinalIgnoreCase));
                 if (screen == null)
                     return StatusCodes.Status404NotFound;
                 if (!screen.Selectable)

@@ -81,7 +81,7 @@ namespace Ares.Players
         void InformClientOfVolume(Ares.Playing.VolumeTarget target, int value);
         void InformClientOfFading(int fadeTime, bool fadeOnlyOnChange);
         void InformClientOfImportProgress(int percent, String additionalInfo);
-        /// <summary>Only from a player with an image display; any thread.</summary>
+        /// <summary>Only from a player with an image display, from one thread (the GUI Player's UI thread), so the events keep their order.</summary>
         void InformClientOfImages(ImageScreens images);
     }
 

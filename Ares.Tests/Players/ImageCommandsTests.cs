@@ -83,13 +83,28 @@ namespace Ares.Tests.Players
             Assert.AreEqual(StatusCodes.Status204NoContent, network.CheckImagesAvailable());
         }
 
+        /// <summary>
+        /// The player keeps its own chosen screen: the reported one may be
+        /// older (e.g. just changed in the player's settings).
+        /// </summary>
         [TestMethod]
-        public void NoScreenGiven_KeepsTheChosenOne()
+        public void NoScreenGiven_LeftToThePlayer()
         {
             WebNetwork network = CreateNetwork(new FakeImageNetworkClient(), Second);
             string screen;
 
             Assert.AreEqual(StatusCodes.Status204NoContent, network.CheckImageDisplayRequest(null, out screen));
+            Assert.IsNull(screen, "the reported screen may be outdated");
+        }
+
+        /// <summary>Like the screen selection: ids are compared without case.</summary>
+        [TestMethod]
+        public void ScreenIdOtherCase_Accepted()
+        {
+            WebNetwork network = CreateNetwork(new FakeImageNetworkClient(), String.Empty);
+            string screen;
+
+            Assert.AreEqual(StatusCodes.Status204NoContent, network.CheckImageDisplayRequest(Second.ToLowerInvariant(), out screen));
             Assert.AreEqual(Second, screen);
         }
 

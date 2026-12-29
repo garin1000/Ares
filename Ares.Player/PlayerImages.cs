@@ -93,8 +93,14 @@ namespace Ares.Player
         private void AddImagesSettingsPage(SettingsDialog dialog)
         {
             ImageDisplay display = m_ImageDisplay;
-            if (display != null)
-                dialog.AddPage(new ImagesSettingsPage(display.GetScreens(), display.SetDisplay));
+            if (display == null)
+                return;
+            dialog.AddPage(new ImagesSettingsPage(display.GetScreens(), (enabled, screenId) =>
+            {
+                display.SetDisplay(enabled, screenId);
+                // at once: the network restarts only later, after the other settings
+                InformClientOfImages();
+            }));
         }
 
         private void HideImagesButton_Click(object sender, RoutedEventArgs e)
@@ -110,7 +116,10 @@ namespace Ares.Player
                 ImageDisplay display = m_ImageDisplay;
                 if (display == null || m_Closed)
                     return;
-                display.SetDisplay(enabled, screenId);
+                if (screenId == null)
+                    display.SetEnabled(enabled);
+                else
+                    display.SetDisplay(enabled, screenId);
                 InformClientOfImages();
             });
         }

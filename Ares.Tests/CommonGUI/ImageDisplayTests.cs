@@ -80,6 +80,25 @@ namespace Ares.Tests.CommonGUI
             m_Display = new ImageDisplay(error => { }, () => m_ScreensChangedCalls++, () => m_Window, m_Ui.Post, NoImage, () => m_Commits++);
         }
 
+        /// <summary>A controller switches the display on or off without naming the screen: the chosen one stays.</summary>
+        [TestMethod]
+        public void SetEnabled_KeepsTheChosenScreen()
+        {
+            Run(() =>
+            {
+                CreateDisplay();
+                m_Display.SetDisplay(false, Third.Id);
+                m_Commits = 0;
+
+                m_Display.SetEnabled(true);
+
+                Assert.IsTrue(m_Ui.PumpUntil(() => m_Display.ShownScreen == Third.Id), "not shown on the chosen screen");
+                Assert.IsTrue(Ares.Settings.Settings.Instance.ImageDisplayEnabled);
+                Assert.AreEqual(Third.Id, Ares.Settings.Settings.Instance.ImageDisplayScreen);
+                Assert.AreEqual(1, m_Commits, "not sent to the Editor");
+            });
+        }
+
         /// <summary>A running Editor would otherwise write its older copy back (on exit or with its next sync).</summary>
         [TestMethod]
         public void SetDisplay_SentToTheEditor()
