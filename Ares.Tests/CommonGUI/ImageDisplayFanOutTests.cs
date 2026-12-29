@@ -169,11 +169,14 @@ namespace Ares.Tests.CommonGUI
                 Pump(50);
 
                 ShowBackground("b.jpg");
-                Assert.IsTrue(PumpUntil(() => ViewShows("b.jpg")), "newer background not shown");
+                Pump(50);
+                // b is decoded after a (one decode at a time)
                 m_Loader.Release("a.jpg");
+                Assert.IsTrue(PumpUntil(() => ViewShows("b.jpg")), "newer background not shown");
                 Assert.IsTrue(PumpUntil(() => m_Loader.BitmapFor("a.jpg") != null && IsDisposed(m_Loader.BitmapFor("a.jpg"))),
                     "overtaken bitmap not disposed");
 
+                Pump(100);
                 Assert.IsTrue(ViewShows("b.jpg"), "overtaken decode must not replace the newer background");
             });
         }
@@ -295,6 +298,57 @@ namespace Ares.Tests.CommonGUI
 
                 Assert.IsTrue(PumpUntil(() => m_Loader.BitmapFor("a.jpg") != null && IsDisposed(m_Loader.BitmapFor("a.jpg"))),
                     "bitmap of a decode the UI thread can't take any more not disposed");
+            });
+        }
+
+        /// <summary>Quick switching through big images must not decode them all at once.</summary>
+        [TestMethod]
+        public void OneDecodeAtATime_NewerWaitsForTheRunningOne()
+        {
+            Run(() =>
+            {
+                m_Loader.Hold("a.jpg");
+                ShowBackground("a.jpg");
+                Assert.IsTrue(PumpUntil(() => m_Loader.LoadCount("a.jpg") == 1), "decode not started");
+
+                ShowBackground("b.jpg");
+                ShowBackground("c.jpg");
+                Pump(200);
+
+                Assert.AreEqual(0, m_Loader.LoadCount("b.jpg") + m_Loader.LoadCount("c.jpg"), "decoded while another decode runs");
+                m_Loader.Release("a.jpg");
+                Assert.IsTrue(PumpUntil(() => ViewShows("c.jpg")), "latest background not shown");
+                Assert.AreEqual(0, m_Loader.LoadCount("b.jpg"), "overtaken composition decoded");
+            });
+        }
+
+        /// <summary>Guard: an exception when posting the result must not end the program (worker thread).</summary>
+        [TestMethod]
+        public void PostThrowsAfterDecoding_BitmapDisposed()
+        {
+            Run(() =>
+            {
+                m_Loader.Hold("a.jpg");
+                ShowBackground("a.jpg");
+                Assert.IsTrue(PumpUntil(() => m_Loader.LoadCount("a.jpg") == 1), "decode not started");
+
+                m_Ui.ThrowOnPost();
+                m_Loader.Release("a.jpg");
+
+                Assert.IsTrue(PumpUntil(() => m_Loader.BitmapFor("a.jpg") != null && IsDisposed(m_Loader.BitmapFor("a.jpg"))),
+                    "bitmap not disposed when posting failed");
+            });
+        }
+
+        /// <summary>Guard: playback threads call CompositionChanged; a failing post must not reach them.</summary>
+        [TestMethod]
+        public void PostThrowsOnChange_NotPassedToTheCaller()
+        {
+            Run(() =>
+            {
+                m_Ui.ThrowOnPost();
+
+                m_FanOut.CompositionChanged();
             });
         }
 
@@ -435,9 +489,12 @@ namespace Ares.Tests.CommonGUI
         {
             private readonly ConcurrentQueue<Action> m_Actions = new ConcurrentQueue<Action>();
             private volatile bool m_Closed;
+            private volatile bool m_Throwing;
 
             public bool Post(Action action)
             {
+                if (m_Throwing)
+                    throw new InvalidOperationException("dispatcher shut down");
                 if (m_Closed)
                     return false;
                 m_Actions.Enqueue(action);
@@ -454,6 +511,11 @@ namespace Ares.Tests.CommonGUI
             public void Close()
             {
                 m_Closed = true;
+            }
+
+            public void ThrowOnPost()
+            {
+                m_Throwing = true;
             }
         }
 

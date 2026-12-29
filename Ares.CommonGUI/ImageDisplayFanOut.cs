@@ -37,7 +37,8 @@ namespace Ares.CommonGUI
     /// <summary>
     /// Connects playback to the image views. A change notification (any
     /// thread) is moved to the UI thread, which pulls the current composition.
-    /// Images not loaded yet are decoded on a worker thread; the views switch
+    /// Images not loaded yet are decoded on a worker thread, one decode at a
+    /// time (a hanging file blocks the next ones); the views switch
     /// only when everything is decoded, so the old picture stays until then.
     /// Bitmaps are handed to the views and disposed only on the UI thread,
     /// after the views got the images that replace them.
@@ -59,6 +60,7 @@ namespace Ares.CommonGUI
         private readonly List<ImageCompositionView> m_Views = new List<ImageCompositionView>();
         private readonly Dictionary<String, AvaloniaBitmap> m_Bitmaps = new Dictionary<String, AvaloniaBitmap>(PathComparer);
         private readonly HashSet<String> m_Decoding = new HashSet<String>(PathComparer);
+        private bool m_DecodeRunning;
         private ImageCompositionSnapshot m_Latest;
 
         /// <param name="decodeLimit">
@@ -106,7 +108,21 @@ namespace Ares.CommonGUI
         public void CompositionChanged()
         {
             if (!m_Disposed)
-                m_PostToUi(Update);
+                TryPostToUi(Update);
+        }
+
+        /// <summary>Never throws: the callers are playback and worker threads.</summary>
+        private bool TryPostToUi(Action action)
+        {
+            try
+            {
+                return m_PostToUi(action);
+            }
+            catch (Exception)
+            {
+                // the UI thread is gone (shutdown)
+                return false;
+            }
         }
 
         /// <summary>UI thread. Later notifications are ignored.</summary>
@@ -126,6 +142,18 @@ namespace Ares.CommonGUI
             if (m_Disposed)
                 return;
             m_Latest = m_PullSnapshot();
+            StartDecodeIfNeeded();
+            ApplyLatestIfLoaded();
+        }
+
+        /// <summary>
+        /// One decode at a time, for the latest composition only: quick
+        /// switching through big images must not decode them all at once.
+        /// </summary>
+        private void StartDecodeIfNeeded()
+        {
+            if (m_DecodeRunning)
+                return;
             List<String> missing = new List<String>();
             foreach (ImageItem item in ItemsOf(m_Latest))
             {
@@ -135,12 +163,11 @@ namespace Ares.CommonGUI
                     missing.Add(item.FilePath);
                 }
             }
-            if (missing.Count > 0)
-            {
-                Size maximumSize = m_DecodeLimit();
-                ThreadPool.QueueUserWorkItem(state => Decode(missing, maximumSize));
-            }
-            ApplyLatestIfLoaded();
+            if (missing.Count == 0)
+                return;
+            m_DecodeRunning = true;
+            Size maximumSize = m_DecodeLimit();
+            ThreadPool.QueueUserWorkItem(state => Decode(missing, maximumSize));
         }
 
         private void Decode(List<String> paths, Size maximumSize)
@@ -163,7 +190,7 @@ namespace Ares.CommonGUI
                 if (error != null)
                     errors.Add(error);
             }
-            if (m_Disposed || !m_PostToUi(() => Decoded(decoded, errors)))
+            if (m_Disposed || !TryPostToUi(() => Decoded(decoded, errors)))
                 DisposeAll(decoded.Values);
         }
 
@@ -184,8 +211,10 @@ namespace Ares.CommonGUI
                 m_Decoding.Remove(entry.Key);
                 m_Bitmaps[entry.Key] = entry.Value;
             }
+            m_DecodeRunning = false;
             foreach (String error in errors)
                 m_ReportError(error);
+            StartDecodeIfNeeded();
             ApplyLatestIfLoaded();
         }
 
