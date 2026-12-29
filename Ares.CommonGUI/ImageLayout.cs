@@ -34,7 +34,7 @@ namespace Ares.CommonGUI
         public OverlayImage(Size imageSize, int maximumSizePercent)
         {
             ImageSize = imageSize;
-            MaximumSizePercent = maximumSizePercent;
+            MaximumSizePercent = Math.Clamp(maximumSizePercent, 1, 100);
         }
 
         public Size ImageSize { get; private set; }
@@ -44,7 +44,8 @@ namespace Ares.CommonGUI
     /// <summary>
     /// Where the images of a composition are drawn on a screen (pure, no drawing).
     /// Overlays sit side by side in their order, centred as a row and vertically,
-    /// with a gap of 2 % of the width. Each gets an equal share of the width and
+    /// with a gap of 2 % of the width (less for many overlays). Each gets an equal
+    /// share of the width (unreadable ones too, so the others keep their size) and
     /// fits, aspect kept, into a box of its maximum size in percent of the
     /// screen's width and height. Empty sizes (no screen, unreadable image)
     /// give empty rectangles.
@@ -82,7 +83,8 @@ namespace Ares.CommonGUI
             List<Rectangle> result = new List<Rectangle>();
             if (overlays.Count == 0)
                 return result;
-            int gap = target.Width / GapDivisor;
+            // the gaps take at most a quarter of the width, so many overlays still get room
+            int gap = Math.Min(target.Width / GapDivisor, target.Width / (4 * overlays.Count));
             int share = (target.Width - gap * (overlays.Count - 1)) / overlays.Count;
             List<Size> sizes = new List<Size>();
             int rowWidth = 0;

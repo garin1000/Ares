@@ -38,13 +38,13 @@ namespace Ares.CommonGUI
             IsPrimary = isPrimary;
         }
 
-        /// <summary>The screens of Avalonia's screen list (bounds in pixels).</summary>
+        /// <summary>The screens of Avalonia's screen list (bounds in pixels), one of them primary.</summary>
         public static IList<ScreenCandidate> FromScreens(IEnumerable<Avalonia.Platform.Screen> screens)
         {
             List<ScreenCandidate> result = new List<ScreenCandidate>();
             foreach (Avalonia.Platform.Screen screen in screens)
                 result.Add(FromScreen(screen));
-            return result;
+            return WithPrimary(result);
         }
 
         public static ScreenCandidate FromScreen(Avalonia.Platform.Screen screen)
@@ -71,6 +71,49 @@ namespace Ares.CommonGUI
             }
         }
 
+        /// <summary>
+        /// The screens with one of them primary: if the system reports none (e.g. X11
+        /// without a primary output), the screen at (0,0) or else the first one counts
+        /// as primary, so the main screen is never chosen for the images.
+        /// </summary>
+        public static IList<ScreenCandidate> WithPrimary(IList<ScreenCandidate> screens)
+        {
+            if (screens.Count == 0)
+                return screens;
+            foreach (ScreenCandidate screen in screens)
+            {
+                if (screen.IsPrimary)
+                    return screens;
+            }
+            int primaryIndex = 0;
+            for (int i = 0; i < screens.Count; ++i)
+            {
+                if (screens[i].Bounds.Contains(0, 0))
+                {
+                    primaryIndex = i;
+                    break;
+                }
+            }
+            List<ScreenCandidate> result = new List<ScreenCandidate>(screens);
+            ScreenCandidate primary = screens[primaryIndex];
+            result[primaryIndex] = new ScreenCandidate(primary.Name, primary.Bounds, true);
+            return result;
+        }
+
+        private String SizeSuffix
+        {
+            get { return String.Format(CultureInfo.InvariantCulture, ",{0}x{1}", Bounds.Width, Bounds.Height); }
+        }
+
+        /// <summary>
+        /// True if the id stands for a screen of this name and size (at any position).
+        /// </summary>
+        internal bool HasNameAndSizeOf(String id)
+        {
+            return String.Equals(Name, NameOfId(id), StringComparison.OrdinalIgnoreCase)
+                && id.EndsWith(SizeSuffix, StringComparison.OrdinalIgnoreCase);
+        }
+
         internal static String NameOfId(String id)
         {
             int separator = id.LastIndexOf('|');
@@ -84,7 +127,7 @@ namespace Ares.CommonGUI
     /// player's main window): the images must never cover the main screen,
     /// even when a monitor is unplugged. The configured screen is the one with
     /// the stored name and bounds; after the screens were rearranged, the only
-    /// one with the stored name.
+    /// one with the stored name and size.
     /// </summary>
     public static class ScreenSelection
     {
@@ -157,11 +200,12 @@ namespace Ares.CommonGUI
                 if (SameText(screen.Id, screenId))
                     return screen;
             }
-            String name = ScreenCandidate.NameOfId(screenId);
+            if (String.IsNullOrEmpty(ScreenCandidate.NameOfId(screenId)))
+                return null;
             ScreenCandidate sameName = null;
             foreach (ScreenCandidate screen in screens)
             {
-                if (!SameText(screen.Name, name))
+                if (!screen.HasNameAndSizeOf(screenId))
                     continue;
                 if (sameName != null)
                     return null; // can't tell which one was meant

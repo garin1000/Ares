@@ -29,8 +29,8 @@ namespace Ares.Tests.CommonGUI
     /// <summary>
     /// Which screen shows the images: only the configured one, never the
     /// primary screen, never the screen excluded for the main window.
-    /// A screen is identified by its name and bounds; the name alone still
-    /// finds it after the screens were rearranged, if it is unique.
+    /// A screen is identified by its name and bounds; name and size still
+    /// find it after the screens were rearranged, if they are unique.
     /// </summary>
     [TestClass]
     public class ScreenSelectionTests
@@ -132,6 +132,79 @@ namespace Ares.Tests.CommonGUI
             ScreenCandidate moved = new ScreenCandidate("Beamer", new Rectangle(-1280, 0, 1280, 1024), false);
 
             Assert.AreSame(moved, ScreenSelection.Choose(new List<ScreenCandidate> { Primary, moved }, true, Second.Id, null));
+        }
+
+        [TestMethod]
+        public void ConfiguredMoved_UniqueNameButOtherSize_None()
+        {
+            // a name may be a device name the system hands out again ("\\.\DISPLAY3"):
+            // a screen of another size is taken for another monitor
+            ScreenCandidate other = new ScreenCandidate("Beamer", new Rectangle(-1920, 0, 1920, 1080), false);
+
+            Assert.IsNull(ScreenSelection.Choose(new List<ScreenCandidate> { Primary, other }, true, Second.Id, null));
+        }
+
+        [TestMethod]
+        public void ConfiguredMovedOntoTheWindowScreen_None()
+        {
+            ScreenCandidate moved = new ScreenCandidate("Beamer", new Rectangle(-1280, 0, 1280, 1024), false);
+
+            Assert.IsNull(ScreenSelection.Choose(new List<ScreenCandidate> { Primary, moved }, true, Second.Id, moved.Id));
+        }
+
+        [TestMethod]
+        public void NameWithSeparator_Found()
+        {
+            ScreenCandidate odd = new ScreenCandidate("A|B", new Rectangle(1920, 0, 1280, 1024), false);
+            ScreenCandidate moved = new ScreenCandidate("A|B", new Rectangle(-1280, 0, 1280, 1024), false);
+
+            Assert.AreSame(moved, ScreenSelection.Choose(new List<ScreenCandidate> { Primary, moved }, true, odd.Id, null));
+        }
+
+        [TestMethod]
+        public void NoScreens_NothingChosen()
+        {
+            IList<ScreenCandidate> none = new List<ScreenCandidate>();
+
+            Assert.IsNull(ScreenSelection.Choose(none, true, Second.Id, null));
+            Assert.AreEqual(Size.Empty, ScreenSelection.PreviewSize(none, Second.Id));
+            Assert.AreEqual(Size.Empty, ScreenSelection.DecodeLimit(none));
+        }
+
+        [TestMethod]
+        public void NoScreenReportsPrimary_ScreenAtOriginIsPrimary()
+        {
+            // e.g. X11 without a primary output: the main screen must still never be chosen
+            IList<ScreenCandidate> screens = ScreenCandidate.WithPrimary(new List<ScreenCandidate>
+            {
+                new ScreenCandidate("HDMI-1", new Rectangle(1920, 0, 1280, 1024), false),
+                new ScreenCandidate("eDP-1", new Rectangle(0, 0, 1920, 1080), false),
+            });
+
+            Assert.IsFalse(screens[0].IsPrimary);
+            Assert.IsTrue(screens[1].IsPrimary);
+        }
+
+        [TestMethod]
+        public void NoScreenReportsPrimaryNoneAtOrigin_FirstIsPrimary()
+        {
+            IList<ScreenCandidate> screens = ScreenCandidate.WithPrimary(new List<ScreenCandidate>
+            {
+                new ScreenCandidate("A", new Rectangle(100, 0, 1920, 1080), false),
+                new ScreenCandidate("B", new Rectangle(2020, 0, 1280, 1024), false),
+            });
+
+            Assert.IsTrue(screens[0].IsPrimary);
+            Assert.IsFalse(screens[1].IsPrimary);
+        }
+
+        [TestMethod]
+        public void OneScreenReportsPrimary_Unchanged()
+        {
+            IList<ScreenCandidate> screens = ScreenCandidate.WithPrimary(new List<ScreenCandidate> { Second, Primary });
+
+            Assert.AreSame(Second, screens[0]);
+            Assert.AreSame(Primary, screens[1]);
         }
 
         [TestMethod]

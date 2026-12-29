@@ -172,6 +172,30 @@ namespace Ares.Tests.CommonGUI
         }
 
         [TestMethod]
+        public void MaximumSizePercent_ClampedTo1To100()
+        {
+            Assert.AreEqual(100, new OverlayImage(new Size(400, 400), 150).MaximumSizePercent);
+            Assert.AreEqual(1, new OverlayImage(new Size(400, 400), 0).MaximumSizePercent);
+        }
+
+        [TestMethod]
+        public void ManyOverlays_AllPlacedInsideTheTarget()
+        {
+            // with a fixed gap of 2 % of the width, 52 or more overlays would get no room at all
+            List<OverlayImage> overlays = new List<OverlayImage>();
+            for (int i = 0; i < 60; ++i)
+                overlays.Add(Square());
+            Size screen = new Size(1920, 1080);
+
+            IList<Rectangle> placed = ImageLayout.PlaceOverlays(overlays, screen);
+
+            foreach (Rectangle rectangle in placed)
+                Assert.IsFalse(rectangle.IsEmpty, "overlay left out");
+            Assert.IsTrue(placed[0].Left >= 0);
+            Assert.IsTrue(placed[placed.Count - 1].Right <= screen.Width);
+        }
+
+        [TestMethod]
         public void NoOverlays_NoRectangles()
         {
             Assert.AreEqual(0, ImageLayout.PlaceOverlays(Overlays(), Target).Count);

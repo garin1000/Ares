@@ -501,6 +501,7 @@ namespace Ares.Tests.Playing
         public void UpdateDirectories_ImagesDirectoryFromSettings()
         {
             string settingsImagesDir = Path.Combine(Root, "AresTest", "FromSettings");
+            string oldImagesDir = Ares.Settings.Settings.Instance.ImagesDirectory;
             IProject project = DataModule.ProjectManager.CreateProject("Test");
             project.IdleImageFilePath = "idle.png";
             try
@@ -517,7 +518,7 @@ namespace Ares.Tests.Playing
             }
             finally
             {
-                Ares.Settings.Settings.Instance.ImagesDirectory = String.Empty; // the default
+                Ares.Settings.Settings.Instance.ImagesDirectory = oldImagesDir;
                 PlayingModule.ProjectPlayer.SetProject(null);
             }
         }
