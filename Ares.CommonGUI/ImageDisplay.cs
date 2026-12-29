@@ -168,12 +168,16 @@ namespace Ares.CommonGUI
         /// meanwhile): call it when the Editor's settings arrived and before
         /// the settings are written.
         /// </summary>
-        public void CopyChoiceToSettings()
+        /// <returns>whether the settings had another choice</returns>
+        public bool CopyChoiceToSettings()
         {
             lock (m_Lock)
             {
-                Settings.Settings.Instance.ImageDisplayEnabled = m_Enabled;
-                Settings.Settings.Instance.ImageDisplayScreen = m_ScreenId;
+                Settings.Settings settings = Settings.Settings.Instance;
+                bool behind = settings.ImageDisplayEnabled != m_Enabled || settings.ImageDisplayScreen != (m_ScreenId ?? String.Empty);
+                settings.ImageDisplayEnabled = m_Enabled;
+                settings.ImageDisplayScreen = m_ScreenId;
+                return behind;
             }
         }
 

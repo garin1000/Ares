@@ -38,6 +38,9 @@ namespace Ares.Player
         /// <summary>After the settings were read, before a project is opened and the network starts.</summary>
         private void StartImageDisplay()
         {
+            // closed while a start-up message box was open: the image window would keep the process alive
+            if (m_ShutdownDone)
+                return;
             m_ImageDisplay = new ImageDisplay(ImageErrorOccurred, ImageScreensChanged);
             UpdateExcludedScreen();
             PositionChanged += (sender, e) => UpdateExcludedScreen();
@@ -60,12 +63,16 @@ namespace Ares.Player
             display.Dispose();
         }
 
-        /// <summary>The Editor's settings replaced the Player's: the Player owns the screen choice.</summary>
+        /// <summary>
+        /// The Editor's settings replaced the Player's: the Player owns the
+        /// screen choice. If the Editor's copy was behind, it gets the choice,
+        /// or it would write its older copy back on exit.
+        /// </summary>
         private void KeepImageChoiceInSettings()
         {
             ImageDisplay display = m_ImageDisplay;
-            if (display != null)
-                display.CopyChoiceToSettings();
+            if (display != null && display.CopyChoiceToSettings())
+                Settings.Settings.Instance.Commit();
         }
 
         private void UpdateExcludedScreen()

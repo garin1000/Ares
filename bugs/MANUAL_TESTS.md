@@ -36,11 +36,11 @@ Player (since step 22), Settings, page "Images" ("Bilder").
 
 Windows with two monitors, a project with image elements (background and overlays), images display on the second monitor.
 
-1. Toolbar: a "Hide All Images" button (image-off icon) right of Stop All; menu Play: "Hide All Images" below "Stop All" (German: "Alle Bilder Ausblenden"). Both hide background and overlays at once, music keeps playing; the elements showing an overlay end (the Player's element list shows them as stopped).
+1. Toolbar: a "Hide All Images" button (image-off icon) right of Stop All; menu Play: "Hide All Images" below "Stop All" (German: "Alle Bilder Ausblenden"). Both hide background and overlays at once: the project's idle image is shown (black without one); the elements showing an overlay end completely, also their own music or sounds (the Player's element list shows them as stopped); other music keeps playing.
 2. Stop All (toolbar or Escape): music stops, overlays stay until their elements are stopped or the images are hidden.
 3. Drag the Player window onto the image monitor: the images disappear from it; drag it back: they come back. Minimize the Player (or hide it to the tray with `--minimized`) while it is on the image monitor: the images show there.
 4. Start the Editor, change something in its settings (e.g. the volume), switch the Player's images off in its settings page: the Player keeps its choice; close the Editor, then the Player, start the Player again: the choice is still the Player's (not the Editor's older copy).
-5. Choose an image file that can't be decoded (rename a text file to `.png`, use it in an element): the Player's messages window shows "Image display error: ..." (German: "Fehler in der Bildanzeige: ..."); with the web controller connected, it shows the error too.
+5. Choose an image file that can't be decoded (rename a text file to `.png`, use it in an element): the Player's messages window shows "Image file can't be read: ..." (German: "Bilddatei kann nicht gelesen werden: ..."); with the web controller connected, it shows the error too.
 6. Close the Player while an image is shown: the image window closes, the process ends (Task Manager), the choice is saved.
 
 ## IMG5: Image commands of the web API (step 25, "Image display: image commands in the web API")

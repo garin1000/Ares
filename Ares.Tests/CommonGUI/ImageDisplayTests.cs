@@ -186,6 +186,26 @@ namespace Ares.Tests.CommonGUI
             });
         }
 
+        /// <summary>The player sends the settings back to the Editor only if the Editor's copy was behind.</summary>
+        [TestMethod]
+        public void CopyChoiceToSettings_ReportsWhetherTheSettingsWereBehind()
+        {
+            Run(() =>
+            {
+                CreateDisplay();
+                m_Display.SetDisplay(true, Second.Id);
+
+                Assert.IsFalse(m_Display.CopyChoiceToSettings(), "settings were up to date");
+
+                Ares.Settings.Settings.Instance.ImageDisplayScreen = Third.Id;
+                Assert.IsTrue(m_Display.CopyChoiceToSettings(), "other screen in the settings");
+
+                Ares.Settings.Settings.Instance.ImageDisplayEnabled = false;
+                Assert.IsTrue(m_Display.CopyChoiceToSettings(), "switched off in the settings");
+                Assert.IsFalse(m_Display.CopyChoiceToSettings(), "copied already");
+            });
+        }
+
         [TestMethod]
         public void GetScreens_AllScreensWithTheChoice()
         {
