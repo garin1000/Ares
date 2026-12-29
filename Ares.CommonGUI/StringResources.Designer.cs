@@ -70,6 +70,24 @@ namespace Ares.CommonGUI {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Image file not found: {0}.
+        /// </summary>
+        internal static string ImageFileNotFound {
+            get {
+                return ResourceManager.GetString("ImageFileNotFound", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Image file can&apos;t be read: {0}.
+        /// </summary>
+        internal static string ImageFileUnreadable {
+            get {
+                return ResourceManager.GetString("ImageFileUnreadable", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Key {0} is used for modes {1} and {2}.
         /// </summary>
         internal static string DuplicateModeKey {

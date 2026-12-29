@@ -49,6 +49,8 @@
     <SemiAvaloniaDockVersion>12.0.0.2</SemiAvaloniaDockVersion>
     <!-- Icons: Material Design Icons (https://pictogrammers.com/library/mdi/) -->
     <MaterialIconsAvaloniaVersion>3.0.2</MaterialIconsAvaloniaVersion>
+    <!-- Image display: decoding with the SkiaSharp that Avalonia.Skia brings (keep the versions equal) -->
+    <SkiaSharpVersion>3.119.4</SkiaSharpVersion>
     <!-- Web controller (roadmap steps 4/5): OpenAPI description, mDNS announcement, QR code -->
     <AspNetCoreOpenApiVersion>10.0.16</AspNetCoreOpenApiVersion>
     <MdnsVersion>0.38.0</MdnsVersion>
