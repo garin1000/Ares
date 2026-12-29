@@ -105,6 +105,10 @@ namespace Ares.Settings
 
         public bool AllowFileMove { get; set; }
 
+        public String ImagesDirectory { get; set; }
+        public bool ImageDisplayEnabled { get; set; }
+        public String ImageDisplayScreen { get; set; }
+
     }
 
     public class Settings
@@ -128,6 +132,14 @@ namespace Ares.Settings
 
         public String MusicDirectory { get { return ResolveDirectory(Data.MusicDirectory); } set { if (value != MusicDirectory) Data.MusicDirectory = value; } }
         public String SoundDirectory { get { return ResolveDirectory(Data.SoundDirectory); } set { if (value != SoundDirectory) Data.SoundDirectory = value; } }
+
+        public String ImagesDirectory
+        {
+            get { return String.IsNullOrEmpty(Data.ImagesDirectory) ? DefaultImagesDirectory() : ResolveDirectory(Data.ImagesDirectory); }
+            set { if (value != ImagesDirectory) Data.ImagesDirectory = value; }
+        }
+        public bool ImageDisplayEnabled { get { return Data.ImageDisplayEnabled; } set { Data.ImageDisplayEnabled = value; } }
+        public String ImageDisplayScreen { get { return Data.ImageDisplayScreen ?? String.Empty; } set { Data.ImageDisplayScreen = value; } }
 
         public String LastDownloadLocation { get { return Data.LastDownloadLocation; } set { Data.LastDownloadLocation = value; } }
 
@@ -387,6 +399,16 @@ namespace Ares.Settings
             return System.IO.Path.Combine(DefaultMusicDirectory(), "Sounds");
         }
 
+        // A folder of its own, so package imports never touch the user's personal pictures.
+        // Without XDG user folders (no desktop) .NET knows no pictures folder: then ~/Pictures.
+        private static String DefaultImagesDirectory()
+        {
+            String pictures = Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+            if (String.IsNullOrEmpty(pictures))
+                pictures = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Pictures");
+            return System.IO.Path.Combine(pictures, "Ares");
+        }
+
         /// <summary>
         /// Creates the music folder if it is the default one and doesn't exist yet (e.g. ~/Music on a
         /// system without a desktop), so the tags database can be created in it. A folder the user
@@ -451,6 +473,9 @@ namespace Ares.Settings
             LastTipOfTheDay = -1;
             OutputDeviceIndex = -1;
             AllowFileMove = true;
+            ImagesDirectory = DefaultImagesDirectory();
+            ImageDisplayEnabled = false;
+            ImageDisplayScreen = String.Empty;
         }
 
         private void WriteSettings(XmlWriter writer)
@@ -524,6 +549,12 @@ namespace Ares.Settings
             writer.WriteAttributeString("ShowTip", ShowTipOfTheDay ? "true" : "false");
             writer.WriteAttributeString("LastTip", LastTipOfTheDay.ToString(System.Globalization.CultureInfo.InvariantCulture));
             writer.WriteEndElement();
+            writer.WriteStartElement("Images");
+            // as read: a relative folder stays relative (see ResolveDirectory)
+            writer.WriteAttributeString("Directory", Data.ImagesDirectory ?? String.Empty);
+            writer.WriteAttributeString("DisplayEnabled", ImageDisplayEnabled ? "true" : "false");
+            writer.WriteAttributeString("Screen", ImageDisplayScreen);
+            writer.WriteEndElement();
             writer.WriteEndElement();
         }
 
@@ -536,6 +567,10 @@ namespace Ares.Settings
             }
             Version = reader.GetIntegerAttributeOrDefault("Version", 0);
             LastDownloadLocation = String.Empty;
+            // files of older versions have no Images element
+            Data.ImagesDirectory = null;
+            ImageDisplayEnabled = false;
+            ImageDisplayScreen = String.Empty;
             reader.Read();
             while (reader.IsStartElement())
             {
@@ -737,6 +772,13 @@ namespace Ares.Settings
                         reader.ReadInnerXml();
                         reader.ReadEndElement();
                     }
+                }
+                else if (reader.IsStartElement("Images"))
+                {
+                    Data.ImagesDirectory = reader.GetAttribute("Directory");
+                    ImageDisplayEnabled = reader.GetBooleanAttributeOrDefault("DisplayEnabled", false);
+                    ImageDisplayScreen = reader.GetAttribute("Screen");
+                    reader.ReadOuterXml();
                 }
                 else
                 {
