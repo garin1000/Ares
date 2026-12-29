@@ -130,18 +130,12 @@ namespace Ares.Settings
             return System.IO.Path.GetFullPath(System.IO.Path.Combine(m_SettingsDirectory, path));
         }
 
-        // the default isn't stored: no value means the default folder
-        private String ResolveImagesDirectory(String path)
-        {
-            return String.IsNullOrEmpty(path) ? DefaultImagesDirectory() : ResolveDirectory(path);
-        }
-
         public String MusicDirectory { get { return ResolveDirectory(Data.MusicDirectory); } set { if (value != MusicDirectory) Data.MusicDirectory = value; } }
         public String SoundDirectory { get { return ResolveDirectory(Data.SoundDirectory); } set { if (value != SoundDirectory) Data.SoundDirectory = value; } }
 
         public String ImagesDirectory
         {
-            get { return ResolveImagesDirectory(Data.ImagesDirectory); }
+            get { return ResolveDirectory(Data.ImagesDirectory); }
             set { if (value != ImagesDirectory) Data.ImagesDirectory = value; }
         }
         public bool ImageDisplayEnabled { get { return Data.ImageDisplayEnabled; } set { Data.ImageDisplayEnabled = value; } }
@@ -801,6 +795,11 @@ namespace Ares.Settings
             {
                 SoundDirectory = DefaultSoundDirectory();
             }
+            // files of older versions have no images folder
+            if (String.IsNullOrEmpty(Data.ImagesDirectory))
+            {
+                ImagesDirectory = DefaultImagesDirectory();
+            }
             if (LastDownloadLocation == String.Empty)
             {
                 LastDownloadLocation = SoundDirectory;
@@ -813,8 +812,7 @@ namespace Ares.Settings
                 return true;
             if (other.MusicDirectory != this.MusicDirectory)
                 return true;
-            // resolved on both sides: the stored value is usually empty (the default)
-            if (ResolveImagesDirectory(other.ImagesDirectory) != this.ImagesDirectory)
+            if (other.ImagesDirectory != this.ImagesDirectory)
                 return true;
             if (other.WebTcpPort != this.WebTcpPort)
                 return true;

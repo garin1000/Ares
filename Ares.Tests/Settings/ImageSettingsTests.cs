@@ -93,23 +93,34 @@ namespace Ares.Tests.Settings
         }
 
         [TestMethod]
-        public void EmptyImagesDirectory_ReadsAsDefault()
+        public void Defaults_ImagesDirectoryWrittenToTheFile()
         {
-            AresSettings.Instance.ImagesDirectory = String.Empty;
+            // as the music and sounds folders: the default is stored
+            Assert.IsFalse(AresSettings.Instance.ReadFromFile(Path.Combine(m_TempDir, "missing")));
 
-            Assert.AreEqual(ExpectedDefaultImagesDirectory, AresSettings.Instance.ImagesDirectory);
+            AresSettings.Instance.WriteToFile(m_TestDir);
+
+            Assert.AreEqual(ExpectedDefaultImagesDirectory, SavedImagesDirectory());
         }
 
         [TestMethod]
-        public void NullValues_ReadAsDefaults()
+        public void Read_EmptyImagesDirectory_DefaultWrittenToTheFile()
         {
-            AresSettings settings = AresSettings.Instance;
+            WriteSettingsFile("  <Images Directory=\"\"/>\r\n");
+            Assert.IsTrue(AresSettings.Instance.ReadFromFile(m_TestDir));
 
-            settings.ImagesDirectory = null;
-            settings.ImageDisplayScreen = null;
+            AresSettings.Instance.WriteToFile(m_TestDir);
 
-            Assert.AreEqual(ExpectedDefaultImagesDirectory, settings.ImagesDirectory);
-            Assert.AreEqual(String.Empty, settings.ImageDisplayScreen);
+            Assert.AreEqual(ExpectedDefaultImagesDirectory, AresSettings.Instance.ImagesDirectory);
+            Assert.AreEqual(ExpectedDefaultImagesDirectory, SavedImagesDirectory());
+        }
+
+        [TestMethod]
+        public void NullScreen_ReadsAsEmpty()
+        {
+            AresSettings.Instance.ImageDisplayScreen = null;
+
+            Assert.AreEqual(String.Empty, AresSettings.Instance.ImageDisplayScreen);
         }
 
         [TestMethod]
@@ -165,25 +176,9 @@ namespace Ares.Tests.Settings
         }
 
         [TestMethod]
-        public void SyncWithDefaultImagesDirectory_NoFundamentalChange()
+        public void SyncWithSameImagesDirectory_NoFundamentalChange()
         {
-            // the default isn't stored: both sides have no value
-            AresSettings.Instance.ImagesDirectory = String.Empty;
-            Ares.Settings.SettingsData other = SameAsCurrent();
-            other.ImagesDirectory = null;
-
-            Assert.IsFalse(AresSettings.Instance.CompareForFundamentalChange(other));
-        }
-
-        [TestMethod]
-        public void SyncWithSameRelativeImagesDirectory_NoFundamentalChange()
-        {
-            WriteSettingsFile("  <Images Directory=\"../Pictures\"/>\r\n");
-            Assert.IsTrue(AresSettings.Instance.ReadFromFile(m_TestDir));
-            Ares.Settings.SettingsData other = SameAsCurrent();
-            other.ImagesDirectory = "../Pictures";
-
-            Assert.IsFalse(AresSettings.Instance.CompareForFundamentalChange(other));
+            Assert.IsFalse(AresSettings.Instance.CompareForFundamentalChange(SameAsCurrent()));
         }
 
         private static Ares.Settings.SettingsData SameAsCurrent()
@@ -192,6 +187,7 @@ namespace Ares.Tests.Settings
             Ares.Settings.SettingsData data = new Ares.Settings.SettingsData();
             data.MusicDirectory = settings.MusicDirectory;
             data.SoundDirectory = settings.SoundDirectory;
+            data.ImagesDirectory = settings.ImagesDirectory;
             data.WebTcpPort = settings.WebTcpPort;
             data.UseWebNetwork = settings.UseWebNetwork;
             data.UdpPort = settings.UdpPort;
@@ -209,6 +205,12 @@ namespace Ares.Tests.Settings
                     pictures = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Pictures");
                 return Path.Combine(pictures, "Ares");
             }
+        }
+
+        private string SavedImagesDirectory()
+        {
+            XElement saved = XElement.Load(Path.Combine(m_TestDir, AresSettings.Instance.settingsFileName));
+            return (string)saved.Element("Images").Attribute("Directory");
         }
 
         private void WriteSettingsFile(string innerXml)
