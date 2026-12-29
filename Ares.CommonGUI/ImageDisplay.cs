@@ -70,22 +70,26 @@ namespace Ares.CommonGUI
     public sealed class ImageDisplay : IDisposable
     {
         private readonly ImageScreenHost m_Host;
+        private readonly Action m_CommitSettings;
         private readonly object m_Lock = new object();
         // guarded by m_Lock
         private bool m_Enabled;
         private String m_ScreenId;
         private String m_ExcludedScreenId;
+        private bool m_Disposed;
 
         /// <param name="reportError">called on the UI thread</param>
         /// <param name="screensChanged">called on the UI thread when the attached screens changed</param>
         public ImageDisplay(Action<String> reportError, Action screensChanged)
-            : this(reportError, screensChanged, () => new ImageScreenWindow(), ImageDisplayFanOut.PostToDispatcher, ImageDisplayFanOut.LoadFile)
+            : this(reportError, screensChanged, () => new ImageScreenWindow(), ImageDisplayFanOut.PostToDispatcher, ImageDisplayFanOut.LoadFile,
+                  () => Settings.Settings.Instance.Commit())
         {
         }
 
         internal ImageDisplay(Action<String> reportError, Action screensChanged,
-            Func<IImageScreenWindow> createWindow, Func<Action, bool> postToUi, LoadImage load)
+            Func<IImageScreenWindow> createWindow, Func<Action, bool> postToUi, LoadImage load, Action commitSettings)
         {
+            m_CommitSettings = commitSettings;
             m_Enabled = Settings.Settings.Instance.ImageDisplayEnabled;
             m_ScreenId = Settings.Settings.Instance.ImageDisplayScreen;
             m_Host = new ImageScreenHost(Ares.Playing.PlayingModule.GetImageComposition, reportError, createWindow, postToUi, load);
@@ -123,6 +127,10 @@ namespace Ares.CommonGUI
             return new ImageScreenChoice(enabled, screens);
         }
 
+        /// <summary>
+        /// Stores the choice in the settings and sends them to the Editor, so
+        /// a running Editor doesn't write its older copy back.
+        /// </summary>
         public void SetDisplay(bool enabled, String screenId)
         {
             lock (m_Lock)
@@ -131,6 +139,7 @@ namespace Ares.CommonGUI
                 m_ScreenId = screenId;
             }
             CopyChoiceToSettings();
+            m_CommitSettings();
             ApplyChoice();
         }
 
@@ -149,7 +158,11 @@ namespace Ares.CommonGUI
             ApplyChoice();
         }
 
-        /// <summary>Stores the choice in the settings (they may have been replaced meanwhile).</summary>
+        /// <summary>
+        /// Stores the choice in the settings (they may have been replaced
+        /// meanwhile): call it when the Editor's settings arrived and before
+        /// the settings are written.
+        /// </summary>
         public void CopyChoiceToSettings()
         {
             lock (m_Lock)
@@ -167,17 +180,25 @@ namespace Ares.CommonGUI
         {
             lock (m_Lock)
             {
+                if (m_Disposed)
+                    return;
                 m_Host.Apply(m_Enabled, m_ScreenId, m_ExcludedScreenId);
-                // the user's switch, not whether a screen is attached right now:
+                // the user's choice, not whether the screen is attached right now:
                 // an unplugged monitor shouldn't make sequences run past overlays
-                Ares.Playing.PlayingModule.SetImagesShown(m_Enabled);
+                Ares.Playing.PlayingModule.SetImagesShown(m_Enabled && !String.IsNullOrEmpty(m_ScreenId));
             }
         }
 
         public void Dispose()
         {
-            Ares.Playing.PlayingModule.SetImageDisplay(null);
-            Ares.Playing.PlayingModule.SetImagesShown(false);
+            lock (m_Lock)
+            {
+                if (m_Disposed)
+                    return;
+                m_Disposed = true;
+                Ares.Playing.PlayingModule.SetImageDisplay(null);
+                Ares.Playing.PlayingModule.SetImagesShown(false);
+            }
             m_Host.Dispose();
         }
     }

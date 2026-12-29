@@ -44,6 +44,7 @@ namespace Ares.Tests.CommonGUI
         private UiQueue m_Ui;
         private FakeWindow m_Window;
         private int m_ScreensChangedCalls;
+        private int m_Commits;
         private ImageDisplay m_Display;
 
         private void Run(Action test)
@@ -56,6 +57,7 @@ namespace Ares.Tests.CommonGUI
                 Ares.Settings.Settings.Instance.ImageDisplayScreen = String.Empty;
                 m_Ui = new UiQueue();
                 m_ScreensChangedCalls = 0;
+                m_Commits = 0;
                 try
                 {
                     test();
@@ -75,7 +77,53 @@ namespace Ares.Tests.CommonGUI
         private void CreateDisplay()
         {
             m_Window = new FakeWindow(new List<ScreenCandidate> { Primary, Second, Third });
-            m_Display = new ImageDisplay(error => { }, () => m_ScreensChangedCalls++, () => m_Window, m_Ui.Post, NoImage);
+            m_Display = new ImageDisplay(error => { }, () => m_ScreensChangedCalls++, () => m_Window, m_Ui.Post, NoImage, () => m_Commits++);
+        }
+
+        /// <summary>A running Editor would otherwise write its older copy back (on exit or with its next sync).</summary>
+        [TestMethod]
+        public void SetDisplay_SentToTheEditor()
+        {
+            Run(() =>
+            {
+                CreateDisplay();
+
+                m_Display.SetDisplay(true, Second.Id);
+
+                Assert.AreEqual(1, m_Commits, "choice not sent to the Editor");
+            });
+        }
+
+        [TestMethod]
+        public void SetDisplay_AfterDispose_ImagesNotShownAgain()
+        {
+            Run(() =>
+            {
+                CreateDisplay();
+                ImageDisplay display = m_Display;
+                display.Dispose();
+                m_Display = null;
+
+                display.SetDisplay(true, Second.Id);
+
+                Assert.IsFalse(Ares.Playing.PlayingModule.ImagesShown, "overlays would block with no display");
+            });
+        }
+
+        /// <summary>No screen chosen: nothing can show the overlays, so they mustn't hold up their elements.</summary>
+        [TestMethod]
+        public void ImagesShown_NotWithoutAChosenScreen()
+        {
+            Run(() =>
+            {
+                CreateDisplay();
+
+                m_Display.SetDisplay(true, String.Empty);
+                Assert.IsFalse(Ares.Playing.PlayingModule.ImagesShown, "empty screen id");
+
+                m_Display.SetDisplay(true, null);
+                Assert.IsFalse(Ares.Playing.PlayingModule.ImagesShown, "null screen id");
+            });
         }
 
         [TestMethod]
@@ -259,6 +307,7 @@ namespace Ares.Tests.CommonGUI
             Run(() =>
             {
                 Ares.Settings.Settings.Instance.ImageDisplayEnabled = true;
+                Ares.Settings.Settings.Instance.ImageDisplayScreen = Second.Id;
 
                 CreateDisplay();
 
