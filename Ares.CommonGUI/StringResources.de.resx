@@ -156,4 +156,7 @@
   <data name="ImageFileUnreadable" xml:space="preserve">
     <value>Bilddatei kann nicht gelesen werden: {0}</value>
   </data>
+  <data name="ImageFileTooLarge" xml:space="preserve">
+    <value>Bild ist zu groß ({1} x {2} Pixel): {0}</value>
+  </data>
 </root>

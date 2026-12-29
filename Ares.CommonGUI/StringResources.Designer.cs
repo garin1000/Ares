@@ -88,6 +88,15 @@ namespace Ares.CommonGUI {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Image is too large ({1} x {2} pixels): {0}.
+        /// </summary>
+        internal static string ImageFileTooLarge {
+            get {
+                return ResourceManager.GetString("ImageFileTooLarge", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Key {0} is used for modes {1} and {2}.
         /// </summary>
         internal static string DuplicateModeKey {

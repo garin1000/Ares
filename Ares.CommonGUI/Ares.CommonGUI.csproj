@@ -16,6 +16,12 @@
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
     <PackageReference Include="Material.Icons.Avalonia" Version="$(MaterialIconsAvaloniaVersion)" />
     <PackageReference Include="SkiaSharp" Version="$(SkiaSharpVersion)" />
+    <!-- SkiaSharp brings only the Windows and macOS libraries; the apps get this one through Avalonia.Skia, the tests don't -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="$(SkiaSharpVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Ares.Tests" />
   </ItemGroup>
 
   <Import Project="..\UIStrings.targets" />
