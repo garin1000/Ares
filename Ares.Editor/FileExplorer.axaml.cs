@@ -844,6 +844,12 @@ namespace Ares.Editor
             {
                 return DragDropEffects.None;
             }
+            if (dragInfo == null && e.DataTransfer.Contains(DataFormat.File))
+            {
+                List<String> files = GetDroppedLocalFiles(e);
+                if (files != null && !FileTypes.MayDropFilesIntoLibrary(files, m_FileType))
+                    return DragDropEffects.None;
+            }
             if (e.DataTransfer.Contains(DataFormat.File) || dragInfo != null)
             {
                 bool control = (e.KeyModifiers & KeyModifiers.Control) != 0;

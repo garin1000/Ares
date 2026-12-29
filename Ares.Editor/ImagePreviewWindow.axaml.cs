@@ -68,8 +68,7 @@ namespace Ares.Editor
             base.OnAttachedToVisualTree(e);
             if (m_Display == null)
                 return;
-            // shaped like the image screen, so fit modes look as they will there
-            m_View.ScreenSize = ScreenSelection.PreviewSize(ReadScreens(), Ares.Settings.Settings.Instance.ImageDisplayScreen);
+            RefreshScreenSize();
             Ares.Playing.PlayingModule.SetImageDisplay(m_Display);
             // the current composition, not only the next change
             m_Display.CompositionChanged();
@@ -79,6 +78,15 @@ namespace Ares.Editor
         {
             Ares.Playing.PlayingModule.SetImageDisplay(null);
             base.OnDetachedFromVisualTree(e);
+        }
+
+        /// <summary>
+        /// Shaped like the image screen, so fit modes look as they will there;
+        /// again when the settings name another screen.
+        /// </summary>
+        public void RefreshScreenSize()
+        {
+            m_View.ScreenSize = ScreenSelection.PreviewSize(ReadScreens(), Ares.Settings.Settings.Instance.ImageDisplayScreen);
         }
 
         /// <summary>At the end of the program.</summary>

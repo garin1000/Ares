@@ -140,6 +140,24 @@ namespace Ares.Tests.Editor.Actions
         }
 
         [TestMethod]
+        public void MayDropFilesIntoLibrary_ImageFilesNotIntoMusicOrSounds()
+        {
+            // files from the system's file manager
+            string[] files = { System.IO.Path.Combine("x", "a.mp3"), System.IO.Path.Combine("x", "map.PNG") };
+
+            Assert.IsFalse(FileTypes.MayDropFilesIntoLibrary(files, FileType.Music));
+            Assert.IsFalse(FileTypes.MayDropFilesIntoLibrary(files, FileType.Sound));
+        }
+
+        [TestMethod]
+        public void MayDropFilesIntoLibrary_OtherFilesAndFoldersAsBefore()
+        {
+            string[] files = { System.IO.Path.Combine("x", "a.mp3"), System.IO.Path.Combine("x", "folder"), System.IO.Path.Combine("x", "notes.txt") };
+
+            Assert.IsTrue(FileTypes.MayDropFilesIntoLibrary(files, FileType.Music));
+        }
+
+        [TestMethod]
         public void CreateImageElement_FromFile()
         {
             string path = System.IO.Path.Combine("maps", "tavern.jpg");

@@ -97,7 +97,9 @@ Editor with a project; images folder with pictures in the folder and in a subfol
 3. Change the images folder in the settings: the explorer shows the new folder.
 4. Drag an image onto the editor of an image element: it gets the file (and the file's name while the title is still automatic). Drag two images or a folder onto it: refused.
 5. Drag an image or a folder into the editor of a sequential/parallel/choice container: image elements titled like the files are added (a folder adds all images in it and its subfolders). Into the editor of a music list or background sounds: refused (no drop cursor).
-6. Drag an image onto the Music or Sounds Explorer: refused, nothing is copied or moved. Music and sound files can still be copied between the two explorers and into editors as before.
+6. Drag an image onto the Music or Sounds Explorer, from the Image File Explorer and from Windows Explorer: refused, nothing is copied or moved. Music and sound files can still be copied between the two explorers and into editors as before.
+6a. Drag images (or a folder) from the images folder in Windows Explorer into a container editor: image elements are added. Images from elsewhere: the message names the music, sounds and images folders. Into a music list editor: nothing is added.
+6b. With the Image Preview visible, choose another image screen in the Player's settings (the Editor gets the settings): the preview takes the new screen's shape.
 7. Image Preview: play an element with a background image and one with an overlay in the Editor: the preview shows them like the image screen (its shape, fit modes, overlays in the bottom row). "Hide All Images" ("Alle Bilder ausblenden") hides them and ends the overlay's element.
 8. Hide the preview window (or put another tab in front of it) and play an image: no error; show it again: it shows the current images. With the preview hidden, an element with an overlay still waits for the overlay (as on a player's screen).
 9. Close the Editor with both windows open and start it again: both windows are back in their place; close it with both hidden: they stay hidden.

@@ -77,11 +77,11 @@ namespace Ares.Editor
             get { return LayoutId; }
         }
 
-        protected override void OnClosed()
+        /// <summary>At the end of the program (the window is only hidden when its tab is closed).</summary>
+        public void DisposePreview()
         {
             m_PreviewDelay.Stop();
             m_Preview.Dispose();
-            base.OnClosed();
         }
 
         /// <summary>Fills the tree again if the settings name another directory than the one shown.</summary>

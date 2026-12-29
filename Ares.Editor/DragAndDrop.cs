@@ -54,37 +54,31 @@ namespace Ares.Editor
                 if (!String.IsNullOrEmpty(path))
                     paths.Add(path);
             }
-            List<DraggedItem> items = GetDraggedItemsForLocalPaths(paths, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, unusableFiles);
+            List<DraggedItem> items = GetDraggedItemsForLocalPaths(paths, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory,
+                Settings.Settings.Instance.ImagesDirectory, unusableFiles);
             if (items.Count == 0)
                 return null;
             return new FileDragInfo { Source = FileSource.LocalFileSystem, DraggedItems = items };
         }
 
         /// <summary>
-        /// Dragged items for local files and folders inside the music or sounds library. If one library
-        /// contains the other, a path belongs to the inner one.
+        /// Dragged items for local files and folders inside the music, sounds or images library. If one library
+        /// contains another, a path belongs to the inner one.
         /// </summary>
-        public static List<DraggedItem> GetDraggedItemsForLocalPaths(IEnumerable<String> paths, String musicDirectory, String soundDirectory, List<String> unusableFiles)
+        public static List<DraggedItem> GetDraggedItemsForLocalPaths(IEnumerable<String> paths, String musicDirectory, String soundDirectory, String imagesDirectory,
+            List<String> unusableFiles)
         {
             List<DraggedItem> items = new List<DraggedItem>();
             foreach (String rawPath in paths)
             {
                 String path = System.IO.Path.GetFullPath(rawPath);
-                String musicRelative = String.IsNullOrEmpty(musicDirectory) ? null : Ares.TagsImport.FileOperations.GetRelativePath(path, System.IO.Path.GetFullPath(musicDirectory));
-                String soundRelative = String.IsNullOrEmpty(soundDirectory) ? null : Ares.TagsImport.FileOperations.GetRelativePath(path, System.IO.Path.GetFullPath(soundDirectory));
-                FileType type;
-                String relative;
-                if (musicRelative != null && (soundRelative == null || musicRelative.Length < soundRelative.Length))
-                {
-                    type = FileType.Music;
-                    relative = musicRelative;
-                }
-                else if (soundRelative != null)
-                {
-                    type = FileType.Sound;
-                    relative = soundRelative;
-                }
-                else
+                FileType type = FileType.Music;
+                String relative = null;
+                // as before: music only if it is strictly inside the sounds library
+                ChooseInnerLibrary(path, soundDirectory, FileType.Sound, ref type, ref relative);
+                ChooseInnerLibrary(path, musicDirectory, FileType.Music, ref type, ref relative);
+                ChooseInnerLibrary(path, imagesDirectory, FileType.Image, ref type, ref relative);
+                if (relative == null)
                 {
                     unusableFiles?.Add(path);
                     continue;
@@ -105,20 +99,35 @@ namespace Ares.Editor
             return items;
         }
 
+        /// <summary>The library of the shortest relative path so far (the innermost library).</summary>
+        private static void ChooseInnerLibrary(String path, String libraryDirectory, FileType libraryType, ref FileType type, ref String relative)
+        {
+            if (String.IsNullOrEmpty(libraryDirectory))
+                return;
+            String libraryRelative = Ares.TagsImport.FileOperations.GetRelativePath(path, System.IO.Path.GetFullPath(libraryDirectory));
+            if (libraryRelative != null && (relative == null || libraryRelative.Length < relative.Length))
+            {
+                type = libraryType;
+                relative = libraryRelative;
+            }
+        }
+
         public static IEnumerable<IElement> GetElementsFromDroppedItems(FileDragInfo dragInfo)
         {
-            return DoGetElementsFromDroppedItems(dragInfo, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, System.Threading.CancellationToken.None, null);
+            return DoGetElementsFromDroppedItems(dragInfo, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory,
+                Settings.Settings.Instance.ImagesDirectory, System.Threading.CancellationToken.None, null);
         }
 
         public static System.Threading.Tasks.Task<IList<IElement>> GetElementsFromDroppedItemsAsync(FileDragInfo dragInfo, System.Threading.CancellationToken token, Ares.ModelInfo.IProgressMonitor progressMonitor)
         {
             String musicDirectory = Settings.Settings.Instance.MusicDirectory;
             String soundDirectory = Settings.Settings.Instance.SoundDirectory;
+            String imagesDirectory = Settings.Settings.Instance.ImagesDirectory;
             return System.Threading.Tasks.Task.Factory.StartNew(() =>
                 {
                     try
                     {
-                        var result = new List<IElement>(DoGetElementsFromDroppedItems(dragInfo, musicDirectory, soundDirectory, token, progressMonitor));
+                        var result = new List<IElement>(DoGetElementsFromDroppedItems(dragInfo, musicDirectory, soundDirectory, imagesDirectory, token, progressMonitor));
                         return (IList<IElement>)result;
                     }
                     catch (OperationCanceledException)
@@ -132,7 +141,7 @@ namespace Ares.Editor
                 });
         }
 
-        private static IEnumerable<IElement> DoGetElementsFromDroppedItems(FileDragInfo dragInfo, String musicDirectory, String soundDirectory, 
+        private static IEnumerable<IElement> DoGetElementsFromDroppedItems(FileDragInfo dragInfo, String musicDirectory, String soundDirectory, String imagesDirectory,
             System.Threading.CancellationToken token, Ares.ModelInfo.IProgressMonitor progressMonitor)
         {
             Ares.TagsImport.SequentialProgressMonitor monitor1 = null, monitor2 = null;
@@ -203,7 +212,7 @@ namespace Ares.Editor
             Dictionary<string, DraggedItem> uniqueItems = new Dictionary<string, DraggedItem>();
             foreach (DraggedItem item in dragInfo.DraggedItems)
             {
-                AddItemsToSet(uniqueItems, item, allowedItems, unallowedItems, musicDirectory, soundDirectory, token);
+                AddItemsToSet(uniqueItems, item, allowedItems, unallowedItems, musicDirectory, soundDirectory, imagesDirectory, token);
                 token.ThrowIfCancellationRequested();
                 if (monitor1 != null)
                     monitor1.IncreaseProgress(100.0 / dragInfo.DraggedItems.Count);
@@ -220,7 +229,7 @@ namespace Ares.Editor
             }
         }
 
-        private static String GetBaseDirectory(FileType fileType, String musicDirectory, String soundDirectory)
+        private static String GetBaseDirectory(FileType fileType, String musicDirectory, String soundDirectory, String imagesDirectory)
         {
             switch (fileType)
             {
@@ -228,8 +237,10 @@ namespace Ares.Editor
                     return musicDirectory;
                 case FileType.Sound:
                     return soundDirectory;
+                case FileType.Image:
+                    return imagesDirectory;
                 default:
-                    return FileTypes.GetDirectory(fileType);
+                    throw new ArgumentOutOfRangeException("fileType");
             }
         }
 
@@ -257,9 +268,9 @@ namespace Ares.Editor
         }
 
         private static void AddItemsToSet(Dictionary<String, DraggedItem> uniqueItems, DraggedItem item, HashSet<String> allowedItems, HashSet<String> unallowedItems,
-            String musicDirectory, String soundDirectory, System.Threading.CancellationToken token)
+            String musicDirectory, String soundDirectory, String imagesDirectory, System.Threading.CancellationToken token)
         {
-            String baseDir = GetBaseDirectory(item.ItemType, musicDirectory, soundDirectory);
+            String baseDir = GetBaseDirectory(item.ItemType, musicDirectory, soundDirectory, imagesDirectory);
             String path = System.IO.Path.Combine(baseDir, item.RelativePath);
             if (item.NodeType == DraggedItemType.Directory)
             {
@@ -268,7 +279,7 @@ namespace Ares.Editor
                     foreach (String file in FileSearch.GetFilesInDirectory(item.ItemType, path, true))
                     {
                         AddItemsToSet(uniqueItems, new DraggedItem { NodeType = DraggedItemType.File, ItemType = item.ItemType, RelativePath = Ares.TagsImport.FileOperations.GetRelativePath(file, baseDir) ?? System.IO.Path.GetFileName(file) }, 
-                            allowedItems, unallowedItems, musicDirectory, soundDirectory, token);
+                            allowedItems, unallowedItems, musicDirectory, soundDirectory, imagesDirectory, token);
                         token.ThrowIfCancellationRequested();
                     }
                 }

@@ -151,6 +151,7 @@ namespace Ares.Editor
                 explorer?.ReFillTreeIfDirectoryChanged();
             }
             m_ImageExplorer?.ReFillTreeIfDirectoryChanged();
+            m_ImagePreview?.RefreshScreenSize();
         }
 
         private void LoadTagsDB()
@@ -176,6 +177,7 @@ namespace Ares.Editor
         private void Shutdown()
         {
             m_ImagePreview?.DisposeDisplay();
+            m_ImageExplorer?.DisposePreview();
             Actions.FilesWatcher.Instance.DeInit();
             Settings.Settings.Instance.SettingsChanged -= new EventHandler<Settings.Settings.SettingsEventArgs>(SettingsChanged);
             Settings.Settings.Instance.Shutdown();

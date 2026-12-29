@@ -101,6 +101,22 @@ namespace Ares.Editor.Actions
         }
 
         /// <summary>
+        /// Whether files from the system's file manager may be dropped into the
+        /// File Explorer of a library: no image files into music or sounds.
+        /// </summary>
+        public static bool MayDropFilesIntoLibrary(System.Collections.Generic.IEnumerable<String> paths, FileType library)
+        {
+            if (library == FileType.Image)
+                return true;
+            foreach (String path in paths)
+            {
+                if (Ares.ModelInfo.ImageFiles.IsImageFile(path))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
         /// The image element for a dropped image file (path relative to the
         /// images directory), titled like the file.
         /// </summary>
