@@ -1,0 +1,184 @@
+/*
+ Copyright (c) 2026  [Norbert Langermann]
+ Ares is (c) Joerg Ruedenauer, image display implemented by Norbert Langermann
+
+ This file is part of Ares.
+
+ Ares is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+
+ Ares is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with Ares; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+ */
+using System;
+using System.Collections.Generic;
+
+namespace Ares.CommonGUI
+{
+    /// <summary>A screen as the player offers it for the images.</summary>
+    public sealed class ImageScreenOption
+    {
+        public ImageScreenOption(String id, String name, int width, int height, bool isPrimary, bool isSelectable, bool isSelected)
+        {
+            Id = id;
+            Name = name;
+            Width = width;
+            Height = height;
+            IsPrimary = isPrimary;
+            IsSelectable = isSelectable;
+            IsSelected = isSelected;
+        }
+
+        public String Id { get; private set; }
+        public String Name { get; private set; }
+        public int Width { get; private set; }
+        public int Height { get; private set; }
+        public bool IsPrimary { get; private set; }
+        public bool IsSelectable { get; private set; }
+        /// <summary>The chosen screen (also while the display is switched off).</summary>
+        public bool IsSelected { get; private set; }
+    }
+
+    /// <summary>Whether the images are shown, and on which of the screens.</summary>
+    public sealed class ImageScreenChoice
+    {
+        public ImageScreenChoice(bool enabled, IList<ImageScreenOption> screens)
+        {
+            Enabled = enabled;
+            Screens = screens;
+        }
+
+        public bool Enabled { get; private set; }
+        public IList<ImageScreenOption> Screens { get; private set; }
+    }
+
+    /// <summary>
+    /// The image screen of the GUI Player. The screen is chosen in the
+    /// player's settings or by a controller; the choice is kept here and
+    /// stored in the settings. The screen showing the player's window is
+    /// excluded. Created and disposed on the UI thread; the other members can
+    /// be called on any thread.
+    /// </summary>
+    public sealed class ImageDisplay : IDisposable
+    {
+        private readonly ImageScreenHost m_Host;
+        private readonly object m_Lock = new object();
+        // guarded by m_Lock
+        private bool m_Enabled;
+        private String m_ScreenId;
+        private String m_ExcludedScreenId;
+
+        /// <param name="reportError">called on the UI thread</param>
+        /// <param name="screensChanged">called on the UI thread when the attached screens changed</param>
+        public ImageDisplay(Action<String> reportError, Action screensChanged)
+            : this(reportError, screensChanged, () => new ImageScreenWindow(), ImageDisplayFanOut.PostToDispatcher, ImageDisplayFanOut.LoadFile)
+        {
+        }
+
+        internal ImageDisplay(Action<String> reportError, Action screensChanged,
+            Func<IImageScreenWindow> createWindow, Func<Action, bool> postToUi, LoadImage load)
+        {
+            m_Enabled = Settings.Settings.Instance.ImageDisplayEnabled;
+            m_ScreenId = Settings.Settings.Instance.ImageDisplayScreen;
+            m_Host = new ImageScreenHost(Ares.Playing.PlayingModule.GetImageComposition, reportError, createWindow, postToUi, load);
+            m_Host.ScreensChanged += (sender, e) => screensChanged();
+            Ares.Playing.PlayingModule.SetImageDisplay(m_Host);
+            ApplyChoice();
+        }
+
+        /// <summary>Id of the screen showing the images, or null.</summary>
+        public String ShownScreen
+        {
+            get { return m_Host.ShownScreen; }
+        }
+
+        public ImageScreenChoice GetScreens()
+        {
+            bool enabled;
+            String screenId;
+            String excludedScreenId;
+            lock (m_Lock)
+            {
+                enabled = m_Enabled;
+                screenId = m_ScreenId;
+                excludedScreenId = m_ExcludedScreenId;
+            }
+            IList<ScreenCandidate> candidates = m_Host.GetScreens();
+            // the choice is shown even while the display is switched off
+            ScreenCandidate selected = ScreenSelection.Choose(candidates, true, screenId, excludedScreenId);
+            List<ImageScreenOption> screens = new List<ImageScreenOption>();
+            foreach (ScreenCandidate candidate in candidates)
+            {
+                screens.Add(new ImageScreenOption(candidate.Id, candidate.Name, candidate.Bounds.Width, candidate.Bounds.Height,
+                    candidate.IsPrimary, ScreenSelection.IsSelectable(candidate, excludedScreenId), candidate == selected));
+            }
+            return new ImageScreenChoice(enabled, screens);
+        }
+
+        public void SetDisplay(bool enabled, String screenId)
+        {
+            lock (m_Lock)
+            {
+                m_Enabled = enabled;
+                m_ScreenId = screenId;
+            }
+            CopyChoiceToSettings();
+            ApplyChoice();
+        }
+
+        /// <summary>
+        /// The screen that must not show the images, e.g. the one with the
+        /// player's window; null for none.
+        /// </summary>
+        public void SetExcludedScreen(String screenId)
+        {
+            lock (m_Lock)
+            {
+                if (m_ExcludedScreenId == screenId)
+                    return;
+                m_ExcludedScreenId = screenId;
+            }
+            ApplyChoice();
+        }
+
+        /// <summary>Stores the choice in the settings (they may have been replaced meanwhile).</summary>
+        public void CopyChoiceToSettings()
+        {
+            lock (m_Lock)
+            {
+                Settings.Settings.Instance.ImageDisplayEnabled = m_Enabled;
+                Settings.Settings.Instance.ImageDisplayScreen = m_ScreenId;
+            }
+        }
+
+        /// <summary>
+        /// Under the lock, so an older choice never overtakes a newer one; the
+        /// host only stores the request and posts it, it never calls back.
+        /// </summary>
+        private void ApplyChoice()
+        {
+            lock (m_Lock)
+            {
+                m_Host.Apply(m_Enabled, m_ScreenId, m_ExcludedScreenId);
+                // the user's switch, not whether a screen is attached right now:
+                // an unplugged monitor shouldn't make sequences run past overlays
+                Ares.Playing.PlayingModule.SetImagesShown(m_Enabled);
+            }
+        }
+
+        public void Dispose()
+        {
+            Ares.Playing.PlayingModule.SetImageDisplay(null);
+            Ares.Playing.PlayingModule.SetImagesShown(false);
+            m_Host.Dispose();
+        }
+    }
+}
