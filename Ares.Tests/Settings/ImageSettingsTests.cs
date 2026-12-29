@@ -154,6 +154,51 @@ namespace Ares.Tests.Settings
             Assert.AreEqual("../Pictures", (string)saved.Element("Images").Attribute("Directory"));
         }
 
+        [TestMethod]
+        public void SyncWithOtherImagesDirectory_FundamentalChange()
+        {
+            // as for the music and sounds folders: the players take the new folder
+            Ares.Settings.SettingsData other = SameAsCurrent();
+            other.ImagesDirectory = Path.Combine(Root, "OtherImages");
+
+            Assert.IsTrue(AresSettings.Instance.CompareForFundamentalChange(other));
+        }
+
+        [TestMethod]
+        public void SyncWithDefaultImagesDirectory_NoFundamentalChange()
+        {
+            // the default isn't stored: both sides have no value
+            AresSettings.Instance.ImagesDirectory = String.Empty;
+            Ares.Settings.SettingsData other = SameAsCurrent();
+            other.ImagesDirectory = null;
+
+            Assert.IsFalse(AresSettings.Instance.CompareForFundamentalChange(other));
+        }
+
+        [TestMethod]
+        public void SyncWithSameRelativeImagesDirectory_NoFundamentalChange()
+        {
+            WriteSettingsFile("  <Images Directory=\"../Pictures\"/>\r\n");
+            Assert.IsTrue(AresSettings.Instance.ReadFromFile(m_TestDir));
+            Ares.Settings.SettingsData other = SameAsCurrent();
+            other.ImagesDirectory = "../Pictures";
+
+            Assert.IsFalse(AresSettings.Instance.CompareForFundamentalChange(other));
+        }
+
+        private static Ares.Settings.SettingsData SameAsCurrent()
+        {
+            AresSettings settings = AresSettings.Instance;
+            Ares.Settings.SettingsData data = new Ares.Settings.SettingsData();
+            data.MusicDirectory = settings.MusicDirectory;
+            data.SoundDirectory = settings.SoundDirectory;
+            data.WebTcpPort = settings.WebTcpPort;
+            data.UseWebNetwork = settings.UseWebNetwork;
+            data.UdpPort = settings.UdpPort;
+            data.OutputDeviceIndex = settings.OutputDeviceIndex;
+            return data;
+        }
+
         /// <summary>A folder of its own, apart from the user's personal pictures.</summary>
         private static string ExpectedDefaultImagesDirectory
         {
