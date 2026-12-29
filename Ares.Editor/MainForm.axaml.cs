@@ -137,7 +137,8 @@ namespace Ares.Editor
         private void SettingsChanged(bool fundamentalChange)
         {
             Ui.ApplyAppearance(Ares.Settings.Settings.Instance.Appearance);
-            Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
+            Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory,
+                Ares.Settings.Settings.Instance.ImagesDirectory);
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Tags.TagsModule.GetTagsDB().FilesInterface.CloseDatabase();
             LoadTagsDB();
@@ -828,7 +829,8 @@ namespace Ares.Editor
             LoadTagsDB();
             Settings.Settings.Instance.SettingsChanged += new EventHandler<Settings.Settings.SettingsEventArgs>(SettingsChanged);
             Actions.Actions.Instance.UpdateGUI = UpdateGUI;
-            Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
+            Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory,
+                Ares.Settings.Settings.Instance.ImagesDirectory);
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Actions.Playing.Instance.ErrorHandling = new Actions.Playing.ErrorHandler(HandlePlayingError);
             UpdateGUI();

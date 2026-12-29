@@ -151,10 +151,11 @@ namespace Ares.Editor.Actions
             Ares.Playing.PlayingModule.ElementPlayer.StopElement(element);
         }
 
-        public void SetDirectories(String musicDir, String soundsDir)
+        public void SetDirectories(String musicDir, String soundsDir, String imagesDir)
         {
             Ares.Playing.PlayingModule.ElementPlayer.SetMusicPath(musicDir);
             Ares.Playing.PlayingModule.ElementPlayer.SetSoundPath(soundsDir);
+            Ares.Playing.PlayingModule.ElementPlayer.SetImagePath(imagesDir);
         }
 
         public bool IsPlaying { get; private set; }
