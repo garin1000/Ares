@@ -248,6 +248,7 @@ namespace Ares.Player
                 dialog.AddPage(new NetworkPageHost());
                 dialog.AddPage(new StreamingPageHost());
                 dialog.AddPage(new MusicPageHost());
+                AddImagesSettingsPage(dialog);
                 dialog.SetVisiblePage(pageIndex);
                 if (await dialog.ShowModal(this) == DialogResult.OK)
                 {
@@ -977,6 +978,7 @@ namespace Ares.Player
                 m_Network.Shutdown();
             }
             m_MessagesWindow?.Close();
+            StopImageDisplay();
             m_PlayingControl.Dispose();
             m_GlobalKeyHook.Dispose();
             if (m_BasicSettings != null)
@@ -1066,6 +1068,7 @@ namespace Ares.Player
         {
             if (m_Closed)
                 return;
+            KeepImageChoiceInSettings();
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             Ui.ApplyAppearance(settings.Appearance);
             // see ShowSettingsDialog: before the first await
@@ -1395,6 +1398,7 @@ namespace Ares.Player
 
             m_BasicSettings = new BasicSettings();
             await ReadSettings();
+            StartImageDisplay();
             showKeysMenuItem.IsChecked = Settings.Settings.Instance.ShowKeysInButtons;
             globalKeyHookItem.IsChecked = Settings.Settings.Instance.GlobalKeyHook;
             if (Settings.Settings.Instance.GlobalKeyHook)

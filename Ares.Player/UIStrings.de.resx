@@ -208,6 +208,12 @@
   <data name="Player_startEditorToolStripMenuItem" xml:space="preserve">
     <value>Starte Editor</value>
   </data>
+  <data name="Player_hideImagesButton" xml:space="preserve">
+    <value>Alle Bilder Ausblenden</value>
+  </data>
+  <data name="Player_hideImagesMenuItem" xml:space="preserve">
+    <value>Alle Bilder Ausblenden</value>
+  </data>
   <data name="Player_stopAllToolStripMenuItem" xml:space="preserve">
     <value>Alles Stoppen</value>
   </data>

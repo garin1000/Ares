@@ -1,0 +1,111 @@
+/*
+ Copyright (c) 2026  [Norbert Langermann]
+ Ares is (c) Joerg Ruedenauer, image display implemented by Norbert Langermann
+
+ This file is part of Ares.
+
+ Ares is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; either version 2 of the License, or
+ (at your option) any later version.
+
+ Ares is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with Ares; if not, write to the Free Software
+ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+ */
+using System;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Ares.CommonGUI;
+using Ares.Players;
+
+namespace Ares.Player
+{
+    /// <summary>
+    /// The image screen of the Player. The screen showing the Player's window
+    /// never shows the images.
+    /// </summary>
+    partial class Player
+    {
+        private ImageDisplay m_ImageDisplay;
+
+        /// <summary>After the settings were read, before a project is opened and the network starts.</summary>
+        private void StartImageDisplay()
+        {
+            m_ImageDisplay = new ImageDisplay(ImageErrorOccurred, ImageScreensChanged);
+            UpdateExcludedScreen();
+            PositionChanged += (sender, e) => UpdateExcludedScreen();
+            Resized += (sender, e) => UpdateExcludedScreen();
+            PropertyChanged += (sender, e) =>
+            {
+                if (e.Property == WindowStateProperty || e.Property == IsVisibleProperty)
+                    UpdateExcludedScreen();
+            };
+        }
+
+        /// <summary>Before the settings are written; the image window closes with it.</summary>
+        private void StopImageDisplay()
+        {
+            ImageDisplay display = m_ImageDisplay;
+            if (display == null)
+                return;
+            m_ImageDisplay = null;
+            display.CopyChoiceToSettings();
+            display.Dispose();
+        }
+
+        /// <summary>The Editor's settings replaced the Player's: the Player owns the screen choice.</summary>
+        private void KeepImageChoiceInSettings()
+        {
+            ImageDisplay display = m_ImageDisplay;
+            if (display != null)
+                display.CopyChoiceToSettings();
+        }
+
+        private void UpdateExcludedScreen()
+        {
+            ImageDisplay display = m_ImageDisplay;
+            if (display != null)
+                display.SetExcludedScreen(WindowScreen());
+        }
+
+        private String WindowScreen()
+        {
+            Avalonia.Platform.Screen screen = Screens != null ? Screens.ScreenFromWindow(this) : null;
+            String screenId = screen != null ? ScreenCandidate.FromScreen(screen).Id : null;
+            return ScreenSelection.WindowScreen(IsVisible, WindowState == WindowState.Minimized, screenId);
+        }
+
+        /// <summary>The page shows the current choice, also one made by a controller.</summary>
+        private void AddImagesSettingsPage(SettingsDialog dialog)
+        {
+            ImageDisplay display = m_ImageDisplay;
+            if (display != null)
+                dialog.AddPage(new ImagesSettingsPage(display.GetScreens(), display.SetDisplay));
+        }
+
+        private void HideImagesButton_Click(object sender, RoutedEventArgs e)
+        {
+            Ares.Playing.PlayingModule.ProjectPlayer.HideAllImages();
+        }
+
+        /// <summary>Called on the UI thread.</summary>
+        private void ImageErrorOccurred(String message)
+        {
+            Messages.AddMessage(MessageType.Error, message);
+            if (m_Network != null)
+                m_Network.ErrorOccurred(-1, message);
+        }
+
+        /// <summary>Called on the UI thread: a screen was attached or removed, the window may be on another one now.</summary>
+        private void ImageScreensChanged()
+        {
+            UpdateExcludedScreen();
+        }
+    }
+}

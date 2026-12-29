@@ -4,7 +4,7 @@ Open checks only; a section is deleted when it passed. Fork-only file (whether i
 
 ## IMG1: Image window on the chosen screen (step 18, "Image display: image window and its host")
 
-Possible once the GUI Player opens the window (step 22). Windows with two monitors; Linux/X11 if available.
+GUI Player (since step 22). Windows with two monitors; Linux/X11 if available.
 
 1. Choose the second monitor for the images, start an element with a background image: a borderless black window covers the whole second monitor (no taskbar button, no gap at the edges, also with display scaling 125 % / 150 % and with different scaling on the two monitors), the Player keeps the focus.
 2. Fit/Fill/Stretch and overlays look like the Editor's preview (black bars, overlays in the bottom row).
@@ -24,10 +24,21 @@ Editor or Player, Settings, page General.
 
 ## IMG3: Images page of the Player's settings (step 21, "Image display: images page of the Player's settings")
 
-Possible once the GUI Player adds the page (step 22). Player, Settings, page "Images" ("Bilder").
+Player (since step 22), Settings, page "Images" ("Bilder").
 
 1. With two monitors: "Show images on:" with a list that offers only the second monitor as "name (width x height)"; the primary monitor is not offered. Check box and list sit on one line.
 2. Move the Player window onto the second monitor and open the settings: that monitor isn't offered, the hint "No screen available: ..." is shown (wrapped, not cut off) and the list is disabled.
 3. Choose the monitor, check the box, OK: the images appear there; reopen: the choice is shown. Uncheck, OK: the images disappear; reopen: the monitor is still selected.
 4. With only one monitor: the list is empty and disabled, the hint is shown.
 5. German UI: "Bilder zeigen auf:" and the German hint.
+
+## IMG4: Image display in the GUI Player (step 22, "Image display: GUI Player shows the images")
+
+Windows with two monitors, a project with image elements (background and overlays), images display on the second monitor.
+
+1. Toolbar: a "Hide All Images" button (image-off icon) right of Stop All; menu Play: "Hide All Images" below "Stop All" (German: "Alle Bilder Ausblenden"). Both hide background and overlays at once, music keeps playing; the elements showing an overlay end (the Player's element list shows them as stopped).
+2. Stop All (toolbar or Escape): music stops, overlays stay until their elements are stopped or the images are hidden.
+3. Drag the Player window onto the image monitor: the images disappear from it; drag it back: they come back. Minimize the Player (or hide it to the tray with `--minimized`) while it is on the image monitor: the images show there.
+4. Start the Editor, change something in its settings (e.g. the volume), switch the Player's images off in its settings page: the Player keeps its choice; close the Editor, then the Player, start the Player again: the choice is still the Player's (not the Editor's older copy).
+5. Choose an image file that can't be decoded (rename a text file to `.png`, use it in an element): the Player's messages window shows "Image display error: ..." (German: "Fehler in der Bildanzeige: ..."); with the web controller connected, it shows the error too.
+6. Close the Player while an image is shown: the image window closes, the process ends (Task Manager), the choice is saved.
