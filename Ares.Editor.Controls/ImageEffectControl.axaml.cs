@@ -74,7 +74,7 @@ namespace Ares.Editor.ElementEditors
             m_ModeElement = modeElement;
             m_Project = project;
             ShowValues();
-            if (this.IsAttachedToVisualTree())
+            if (m_Element != null && this.IsAttachedToVisualTree())
             {
                 Actions.ElementChanges.Instance.AddListener(m_Element.Id, Update);
                 m_Listening = true;
@@ -177,17 +177,42 @@ namespace Ares.Editor.ElementEditors
             ImageLayer layer = layerBox.SelectedIndex == 1 ? ImageLayer.Overlay : ImageLayer.Background;
             ImageFitMode fitMode = fitModeBox.SelectedIndex >= 0 ? (ImageFitMode)fitModeBox.SelectedIndex : m_Element.FitMode;
             // an emptied box keeps the stored size
-            int maximumSize = maximumSizeBox.Value.HasValue ? (int)maximumSizeBox.Value.Value : m_Element.MaximumSizePercent;
+            int maximumSize = maximumSizeBox.Value.HasValue ? (int)Math.Round(maximumSizeBox.Value.Value) : m_Element.MaximumSizePercent;
             bool hidesOverlays = hidesOverlaysBox.IsChecked == true;
-            EnableLayerOptions();
-            if (layer == m_Element.Layer && fitMode == m_Element.FitMode && maximumSize == m_Element.MaximumSizePercent
-                && hidesOverlays == m_Element.HidesOverlays)
-                return;
             listen = false;
-            Actions.Actions.Instance.AddNew(new Actions.ImageEffectChangeAction(m_Element, m_Element.FilePath, layer, fitMode,
-                maximumSize, hidesOverlays), m_Project);
-            ShowPreview();
-            listen = true;
+            try
+            {
+                EnableLayerOptions();
+                bool othersUnchanged = layer == m_Element.Layer && fitMode == m_Element.FitMode && hidesOverlays == m_Element.HidesOverlays;
+                bool changed = !othersUnchanged || maximumSize != m_Element.MaximumSizePercent;
+                if (changed && !(othersUnchanged && ContinueSizeChange(maximumSize)))
+                {
+                    Actions.Actions.Instance.AddNew(new Actions.ImageEffectChangeAction(m_Element, m_Element.FilePath, layer, fitMode,
+                        maximumSize, hidesOverlays), m_Project);
+                }
+                // the box shows what is stored (rounded, or again after it was emptied)
+                if (maximumSizeBox.Value != m_Element.MaximumSizePercent)
+                    maximumSizeBox.Value = m_Element.MaximumSizePercent;
+                ShowPreview();
+            }
+            finally
+            {
+                listen = true;
+            }
+        }
+
+        /// <summary>
+        /// A size typed digit by digit is one undo step: it goes on in the last
+        /// change if that set only this element's size.
+        /// </summary>
+        private bool ContinueSizeChange(int maximumSize)
+        {
+            Actions.ImageEffectChangeAction last = Actions.Actions.Instance.LastAction as Actions.ImageEffectChangeAction;
+            if (last == null || last.Image != m_Element || !last.ChangesOnlyMaximumSize)
+                return false;
+            last.SetMaximumSize(maximumSize);
+            last.Do(m_Project);
+            return true;
         }
     }
 }

@@ -24,15 +24,33 @@ using Ares.Data;
 namespace Ares.Editor.Actions
 {
     /// <summary>
-    /// Sets all properties of an image element at once. Never merged with an
-    /// earlier change: every edit is its own undo step.
+    /// Sets all properties of an image element at once. Every edit is its own
+    /// undo step, except that a typed size may go on in the last change
+    /// (SetMaximumSize).
     /// </summary>
     public class ImageEffectChangeAction : Action
     {
         private readonly IImageEffect m_Image;
         private readonly ImageValues m_OldValues;
-        private readonly ImageValues m_NewValues;
+        private ImageValues m_NewValues;
         private readonly bool m_FileChanged;
+
+        public IImageEffect Image { get { return m_Image; } }
+
+        /// <summary>Whether this change sets nothing but the maximum size.</summary>
+        public bool ChangesOnlyMaximumSize
+        {
+            get { return m_OldValues.WithMaximumSize(m_NewValues.MaximumSizePercent).Equals(m_NewValues); }
+        }
+
+        /// <summary>
+        /// Another maximum size for this change, e.g. while the size is typed
+        /// digit by digit; call Do afterwards.
+        /// </summary>
+        public void SetMaximumSize(int maximumSizePercent)
+        {
+            m_NewValues = m_NewValues.WithMaximumSize(maximumSizePercent);
+        }
 
         public ImageEffectChangeAction(IImageEffect image, String filePath, ImageLayer layer,
             ImageFitMode fitMode, int maximumSizePercent, bool hidesOverlays)
@@ -80,6 +98,20 @@ namespace Ares.Editor.Actions
                 m_FitMode = fitMode;
                 m_MaximumSizePercent = maximumSizePercent;
                 m_HidesOverlays = hidesOverlays;
+            }
+
+            public int MaximumSizePercent { get { return m_MaximumSizePercent; } }
+
+            public ImageValues WithMaximumSize(int maximumSizePercent)
+            {
+                return new ImageValues(m_FilePath, m_Layer, m_FitMode, maximumSizePercent, m_HidesOverlays);
+            }
+
+            public bool Equals(ImageValues other)
+            {
+                return String.Equals(m_FilePath, other.m_FilePath, StringComparison.Ordinal) && m_Layer == other.m_Layer
+                    && m_FitMode == other.m_FitMode && m_MaximumSizePercent == other.m_MaximumSizePercent
+                    && m_HidesOverlays == other.m_HidesOverlays;
             }
 
             public void ApplyTo(IImageEffect image)

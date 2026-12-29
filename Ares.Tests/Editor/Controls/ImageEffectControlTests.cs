@@ -158,6 +158,68 @@ namespace Ares.Tests.Editor.Controls
         }
 
         [TestMethod]
+        public void MaximumSizeTyped_OneUndoStep()
+        {
+            UiTest.Run(() =>
+            {
+                Get<ComboBox>("layerBox").SelectedIndex = 1;
+                NumericUpDown box = Get<NumericUpDown>("maximumSizeBox");
+
+                // typing "35": the box takes each keystroke
+                box.Value = 3;
+                box.Value = 35;
+
+                Assert.AreEqual(35, m_Element.MaximumSizePercent);
+                Ares.Editor.Actions.Actions.Instance.Undo(null);
+                Assert.AreEqual(50, m_Element.MaximumSizePercent);
+                Assert.AreEqual(ImageLayer.Overlay, m_Element.Layer, "the layer change was undone, too");
+            });
+        }
+
+        [TestMethod]
+        public void MaximumSizeWithFraction_StoredAndShownRounded()
+        {
+            UiTest.Run(() =>
+            {
+                Get<ComboBox>("layerBox").SelectedIndex = 1;
+                NumericUpDown box = Get<NumericUpDown>("maximumSizeBox");
+
+                box.Value = 30.6m;
+
+                Assert.AreEqual(31, m_Element.MaximumSizePercent);
+                Assert.AreEqual(31m, box.Value);
+            });
+        }
+
+        [TestMethod]
+        public void MaximumSizeEmptied_StoredValueShownAgain()
+        {
+            UiTest.Run(() =>
+            {
+                Get<ComboBox>("layerBox").SelectedIndex = 1;
+                NumericUpDown box = Get<NumericUpDown>("maximumSizeBox");
+
+                box.Value = null;
+
+                Assert.AreEqual(50, m_Element.MaximumSizePercent);
+                Assert.AreEqual(50m, box.Value);
+            });
+        }
+
+        [TestMethod]
+        public void SetElement_None_Accepted()
+        {
+            UiTest.Run(() =>
+            {
+                m_Control.SetElement(null, null, null);
+
+                Get<ComboBox>("layerBox").SelectedIndex = 1;
+
+                Assert.AreEqual(ImageLayer.Background, m_Element.Layer, "the previous element changed");
+            });
+        }
+
+        [TestMethod]
         public void HidesOverlaysChanged_Stored()
         {
             UiTest.Run(() =>
