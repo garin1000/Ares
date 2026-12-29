@@ -53,6 +53,7 @@ namespace Ares.Players
             Settings.Settings settings = Settings.Settings.Instance;
             PlayingModule.ProjectPlayer.SetMusicPath(settings.MusicDirectory);
             PlayingModule.ProjectPlayer.SetSoundPath(settings.SoundDirectory);
+            PlayingModule.ProjectPlayer.SetImagePath(settings.ImagesDirectory);
         }
 
         private int ModifyVolume(ref int volume, bool up)
@@ -75,7 +76,8 @@ namespace Ares.Players
         {
             if (key == (int)Keys.Escape)
             {
-                PlayingModule.ProjectPlayer.StopAll();
+                // overlays stay until their elements are stopped or all images are hidden
+                PlayingModule.ProjectPlayer.StopAllExceptOverlays();
                 // the web listeners (audio stream of the web API) stay connected, unless the
                 // streaming settings changed: they reconnect, and the next start applies the settings
                 if (PlayingModule.Streamer.IsStreaming && (!Settings.Settings.Instance.WebAudioStream || StreamingSettingsChanged()))

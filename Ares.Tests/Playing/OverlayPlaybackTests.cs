@@ -481,6 +481,47 @@ namespace Ares.Tests.Playing
             Assert.IsTrue(m_Callbacks.WaitUntilFinished(map.Id, Timeout), "overlay element not stopped");
         }
 
+        [TestMethod]
+        public void EscapeKey_KeepsOverlay()
+        {
+            IImageEffect map = CreateImage("map.png", ImageLayer.Overlay);
+            PlayingModule.ElementPlayer.PlayElement(map);
+            AssertOverlaysEventually("map.png");
+
+            using (Ares.Players.PlayingControl control = new Ares.Players.PlayingControl())
+            {
+                RunWithTimeout(() => control.KeyReceived((int)Keys.Escape));
+            }
+
+            AssertOverlays("map.png");
+            Assert.IsFalse(m_Callbacks.WaitUntilFinished(map.Id, StillRunningWait), "overlay element finished");
+        }
+
+        [TestMethod]
+        public void UpdateDirectories_ImagesDirectoryFromSettings()
+        {
+            string settingsImagesDir = Path.Combine(Root, "AresTest", "FromSettings");
+            IProject project = DataModule.ProjectManager.CreateProject("Test");
+            project.IdleImageFilePath = "idle.png";
+            try
+            {
+                PlayingModule.ProjectPlayer.SetProject(project);
+                Ares.Settings.Settings.Instance.ImagesDirectory = settingsImagesDir;
+
+                using (Ares.Players.PlayingControl control = new Ares.Players.PlayingControl())
+                {
+                    control.UpdateDirectories();
+                }
+
+                Assert.AreEqual(Path.Combine(settingsImagesDir, "idle.png"), BackgroundPath());
+            }
+            finally
+            {
+                Ares.Settings.Settings.Instance.ImagesDirectory = String.Empty; // the default
+                PlayingModule.ProjectPlayer.SetProject(null);
+            }
+        }
+
         private IElement CreateOverlayWithHidingBackground(string name)
         {
             IElementContainer<IParallelElement> scene = DataModule.ElementFactory.CreateParallelContainer(name);
