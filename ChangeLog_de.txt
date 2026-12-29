@@ -1,3 +1,21 @@
+Version 4.2.0
+----------------------------------------------------------------------------------
+- Editor/Player: Bildanzeige: das neue Element "Bild" zeigt ein Bild auf einem
+  zweiten Bildschirm, als Hintergrund oder darüber eingeblendet (z.B. eine Karte
+  oder ein Handout). Bilder liegen im Bilderverzeichnis (Einstellungsseite
+  "Allgemein", Standard Bilder\Ares). Ein Projekt kann ein Ruhebild haben, das
+  gezeigt wird, solange kein Bild abgespielt wird
+- Editor: Bilder-Explorer und Bildvorschau (Menü "Ansicht"); Bilder werden mit
+  "Bild hinzufügen" hinzugefügt oder aus dem Bilder-Explorer in einen Container
+  gezogen
+- Player: Die Einstellungsseite "Bilder" wählt den Bildschirm für die Bilder;
+  "Alle Bilder Ausblenden" in der Werkzeugleiste und im Menü "Abspielen". Der
+  Kommandozeilen-Player zeigt keine Bilder (Einblendungen werden übersprungen)
+- Player: Web-Controller und Web-API können die Bilder ausblenden, die
+  Bildanzeige ein- und ausschalten und den Bildschirm wählen
+- Allgemein: Exportierte Projekte (.apkg) enthalten die Bilder. Ares 4.1 und
+  älter kann Pakete mit Bildern nicht importieren
+
 Version 4.1.0
 ----------------------------------------------------------------------------------
 - Player: Modul für Foundry VTT: ein Reiter in Foundrys Seitenleiste steuert den

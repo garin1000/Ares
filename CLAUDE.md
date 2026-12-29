@@ -97,6 +97,18 @@ A module for Foundry VTT (v13/v14) in `Ares.WebController/foundry` (README there
 - **Release**: `Setup/Release.proj -t:Foundry` (run by the workflow's Linux job) puts `module.json` and `ares-foundry-module.zip` into the output; the manifest URL is `.../releases/latest/download/module.json`, its `download` points to the zip of the tag `v<version>`.
 - Not yet tested: Foundry on HTTPS or hosted (Chrome's local network prompt), players outside the local network (STUN/TURN), Firefox and Safari, the GUI player's new settings fields, Foundry v13.
 
+## Image display (branch `feature/image-display`)
+
+Image elements show pictures on a second monitor (background plus overlays, a per-project idle image). Design, behaviour and lock rules: `ImageDisplay.md`. Decisions and results:
+
+- **Only the GUI Player shows images**; the command line player has no display (`images.available: false`) and skips overlays, so sequences don't block. Overlays block their sequence only where images are shown (`PlayingModule.SetImagesShown`); the Editor always blocks.
+- Model `IImageEffect` (visitor `VisitImageEffect`), project attribute `IdleImage`; paths relative to the images directory and never outside it (`ImagePaths.TryResolve`). Images only in sequential/parallel/choice containers and modes (`ImageFiles.ContainerAcceptsImages`/`MayAddToContainer`): music lists would stall at an image. Packages carry them under `Images/`; Ares ≤ 4.1 refuses such packages.
+- Settings: `ImagesDirectory` stored and synced like music/sounds (fundamental change; default `Pictures/Ares`, General page); `ImageDisplayEnabled`/`ImageDisplayScreen` belong to the Player (page "Images"), the Editor's sync doesn't override them. Screen ids `name|x,y,wxh` (`ScreenSelection`); the primary screen and the screen with the Player's window are never used.
+- Rendering in `Ares.CommonGUI` with SkiaSharp decoding (`ImageLoader`) and Avalonia drawing (`ImageCompositionView`); `ImageDisplayFanOut` decodes on a worker and swaps on the UI thread; `ImageScreenHost` owns the full-screen window. `Ares.Playing` stays toolkit-free (pull model).
+- Web API: state part and SSE event `images`, `PUT /api/images/display`, `POST /api/images/hide` (`WebApi.md`); the web controller (and the Foundry tab) has an "Images" card.
+- Editor: image element editor (file by drag & drop from the Image File Explorer), "Add Image", "Set/Remove Idle Image", Image File Explorer and Image Preview (View menu; created on demand or when the saved layout has them, `EditorDock.HasSavedWindow`). File-type decisions are in `Ares.Editor.Actions/FileTypes.cs`.
+- Not yet tested on real hardware with two monitors; open manual checks in `bugs/MANUAL_TESTS.md` (fork).
+
 Keep this file up to date as each step lands. Record decisions here, such as which protocol or web framework was chosen.
 
 ### Things to watch for in the roadmap

@@ -1,3 +1,21 @@
+Version 4.2.0
+----------------------------------------------------------------------------------
+- Editor/Player: Image display: the new element "Image" shows a picture on a
+  second screen, as background or as overlay above it (e.g. a map or a handout).
+  Images lie in the images folder (settings page "General", default
+  Pictures\Ares). A project can have an idle image that is shown while no image
+  is played
+- Editor: Image File Explorer and Image Preview (menu "View"); images are added
+  with "Add Image" or by dragging them from the Image File Explorer into a
+  container
+- Player: The settings page "Images" chooses the screen for the images; "Hide
+  All Images" in the toolbar and the menu "Play". The command line player shows
+  no images (overlays are skipped)
+- Player: The web controller and the web API can hide the images, switch the
+  image display on and off and choose the screen
+- General: Exported projects (.apkg) contain the images. Ares 4.1 and older
+  can't import packages with images
+
 Version 4.1.0
 ----------------------------------------------------------------------------------
 - Player: Module for Foundry VTT: a sidebar tab in Foundry controls the player,
