@@ -108,6 +108,36 @@ namespace Ares.Tests.Editor.Actions
             Assert.AreEqual(0, ErrorCount(image));
         }
 
+        [TestMethod]
+        public void ImageEffectChange_SameFile_NoCheck()
+        {
+            IImageEffect image = DataModule.ElementFactory.CreateImageEffect("Image");
+            image.FilePath = "idle.png";
+            IProject project = CreateProject(image);
+
+            // a spinner sends one change per step: each would check all files of the project
+            AssertNoChecks(() => Ares.Editor.Actions.Actions.Instance.AddNew(
+                new ImageEffectChangeAction(image, "idle.png", ImageLayer.Overlay, ImageFitMode.Fit, 40, false), project));
+        }
+
+        private static void AssertNoChecks(System.Action action)
+        {
+            using (ManualResetEvent updated = new ManualResetEvent(false))
+            {
+                EventHandler<EventArgs> handler = (sender, e) => updated.Set();
+                Ares.ModelInfo.ModelChecks.Instance.ErrorsUpdated += handler;
+                try
+                {
+                    action();
+                    Assert.IsFalse(updated.WaitOne(TimeSpan.FromMilliseconds(500)), "file checks run");
+                }
+                finally
+                {
+                    Ares.ModelInfo.ModelChecks.Instance.ErrorsUpdated -= handler;
+                }
+            }
+        }
+
         private static void RunAndWaitForChecks(System.Action action)
         {
             using (ManualResetEvent updated = new ManualResetEvent(false))

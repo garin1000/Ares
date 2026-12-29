@@ -32,6 +32,7 @@ namespace Ares.Editor.Actions
         private readonly IImageEffect m_Image;
         private readonly ImageValues m_OldValues;
         private readonly ImageValues m_NewValues;
+        private readonly bool m_FileChanged;
 
         public ImageEffectChangeAction(IImageEffect image, String filePath, ImageLayer layer,
             ImageFitMode fitMode, int maximumSizePercent, bool hidesOverlays)
@@ -39,21 +40,29 @@ namespace Ares.Editor.Actions
             m_Image = image;
             m_OldValues = new ImageValues(image.FilePath, image.Layer, image.FitMode, image.MaximumSizePercent, image.HidesOverlays);
             m_NewValues = new ImageValues(filePath, layer, fitMode, maximumSizePercent, hidesOverlays);
+            m_FileChanged = !String.Equals(image.FilePath, filePath, StringComparison.Ordinal);
         }
 
         public override void Do(Ares.Data.IProject project)
         {
             m_NewValues.ApplyTo(m_Image);
             ElementChanges.Instance.ElementChanged(m_Image.Id);
-            // no directory watcher for images: check the changed file here
-            Ares.ModelInfo.ModelChecks.Instance.Check(Ares.ModelInfo.CheckType.File, project);
+            CheckFiles(project);
         }
 
         public override void Undo(Ares.Data.IProject project)
         {
             m_OldValues.ApplyTo(m_Image);
             ElementChanges.Instance.ElementChanged(m_Image.Id);
-            Ares.ModelInfo.ModelChecks.Instance.Check(Ares.ModelInfo.CheckType.File, project);
+            CheckFiles(project);
+        }
+
+        private void CheckFiles(Ares.Data.IProject project)
+        {
+            // no directory watcher for images: check a changed file here (the
+            // other values need no check, and a spinner sends one change per step)
+            if (m_FileChanged)
+                Ares.ModelInfo.ModelChecks.Instance.Check(Ares.ModelInfo.CheckType.File, project);
         }
 
         private class ImageValues
@@ -123,6 +132,8 @@ namespace Ares.Editor.Actions
 
         public override void Undo(Ares.Data.IProject project)
         {
+            // the title first here too (not in reverse order): the file check of the
+            // change reports the restored title; the two touch different properties
             if (m_Rename != null)
                 m_Rename.Undo(project);
             m_Change.Undo(project);
