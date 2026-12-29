@@ -391,4 +391,37 @@
   <data name="SpeakersDialog_defaultButton" xml:space="preserve">
     <value>Standard</value>
   </data>
+  <data name="ImageEffectControl_fileLabel" xml:space="preserve">
+    <value>Bilddatei:</value>
+  </data>
+  <data name="ImageEffectControl_fileDropHint" xml:space="preserve">
+    <value>Bild aus dem Bilder-Explorer hierher ziehen</value>
+  </data>
+  <data name="ImageEffectControl_layerLabel" xml:space="preserve">
+    <value>Ebene:</value>
+  </data>
+  <data name="ImageEffectControl_layerBackground" xml:space="preserve">
+    <value>Hintergrund</value>
+  </data>
+  <data name="ImageEffectControl_layerOverlay" xml:space="preserve">
+    <value>Einblendung</value>
+  </data>
+  <data name="ImageEffectControl_fitModeLabel" xml:space="preserve">
+    <value>Skalierung:</value>
+  </data>
+  <data name="ImageEffectControl_fitModeFit" xml:space="preserve">
+    <value>Einpassen (ganzes Bild sichtbar)</value>
+  </data>
+  <data name="ImageEffectControl_fitModeFill" xml:space="preserve">
+    <value>Füllen (Ränder abgeschnitten)</value>
+  </data>
+  <data name="ImageEffectControl_fitModeStretch" xml:space="preserve">
+    <value>Strecken</value>
+  </data>
+  <data name="ImageEffectControl_maximumSizeLabel" xml:space="preserve">
+    <value>Maximale Größe (% von Breite und Höhe):</value>
+  </data>
+  <data name="ImageEffectControl_hidesOverlaysBox" xml:space="preserve">
+    <value>Alle Einblendungen ausblenden</value>
+  </data>
 </root>

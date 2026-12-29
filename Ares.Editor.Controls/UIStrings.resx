@@ -472,4 +472,37 @@
   <data name="ContainerControl_albumMenuItem" xml:space="preserve">
     <value>Album</value>
   </data>
+  <data name="ImageEffectControl_fileLabel" xml:space="preserve">
+    <value>Image file:</value>
+  </data>
+  <data name="ImageEffectControl_fileDropHint" xml:space="preserve">
+    <value>Drag an image here from the Image File Explorer</value>
+  </data>
+  <data name="ImageEffectControl_layerLabel" xml:space="preserve">
+    <value>Layer:</value>
+  </data>
+  <data name="ImageEffectControl_layerBackground" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="ImageEffectControl_layerOverlay" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="ImageEffectControl_fitModeLabel" xml:space="preserve">
+    <value>Scaling:</value>
+  </data>
+  <data name="ImageEffectControl_fitModeFit" xml:space="preserve">
+    <value>Fit (whole image visible)</value>
+  </data>
+  <data name="ImageEffectControl_fitModeFill" xml:space="preserve">
+    <value>Fill (edges cut off)</value>
+  </data>
+  <data name="ImageEffectControl_fitModeStretch" xml:space="preserve">
+    <value>Stretch</value>
+  </data>
+  <data name="ImageEffectControl_maximumSizeLabel" xml:space="preserve">
+    <value>Maximum size (% of width and height):</value>
+  </data>
+  <data name="ImageEffectControl_hidesOverlaysBox" xml:space="preserve">
+    <value>Hide all overlays</value>
+  </data>
 </root>
