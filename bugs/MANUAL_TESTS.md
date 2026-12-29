@@ -14,3 +14,10 @@ Possible once the GUI Player opens the window (step 22). Windows with two monito
 6. Unplug (or disable in the Windows display settings) the image monitor: the window disappears, no error; plug it in again: the images come back on it.
 7. Note what Windows reports as the screen name (shown in the screen choice): friendly name or `\\.\DISPLAYn`.
 8. Close the Player: the image window closes with it, the process ends.
+
+## IMG2: Images folder on the General page (step 20, "Image display: images folder in the settings dialog")
+
+Editor or Player, Settings, page General.
+
+1. The folder group shows a third row "Image Files:" ("Bilddateien:" in German) with the images folder (default `Pictures\Ares`), aligned with the music and sound rows; a long path is shortened at the front.
+2. "..." opens the folder picker at the current images folder; choosing another folder shows it in the row; OK, reopen the dialog: the new folder is shown. Cancel keeps the old one.

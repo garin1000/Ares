@@ -39,6 +39,7 @@ namespace Ares.CommonGUI
         {
             musicDirLabel.Text = settings.MusicDirectory;
             soundDirLabel.Text = settings.SoundDirectory;
+            imagesDirLabel.Text = settings.ImagesDirectory;
             if (basicSettings.UserSettingsLocation == BasicSettings.SettingsLocation.Custom)
             {
                 otherDirButton.IsChecked = true;
@@ -107,6 +108,7 @@ namespace Ares.CommonGUI
             }
             m_Settings.MusicDirectory = musicDirLabel.Text;
             m_Settings.SoundDirectory = soundDirLabel.Text;
+            m_Settings.ImagesDirectory = imagesDirLabel.Text;
             m_Settings.CheckForUpdate = updateCheckBox.IsChecked == true;
             m_Settings.Appearance = Math.Max(appearanceBox.SelectedIndex, 0);
             Ui.ApplyAppearance(m_Settings.Appearance);
@@ -140,6 +142,11 @@ namespace Ares.CommonGUI
         private void SelectSoundButton_Click(object sender, RoutedEventArgs e)
         {
             SelectDirectory(soundDirLabel);
+        }
+
+        private void SelectImagesButton_Click(object sender, RoutedEventArgs e)
+        {
+            SelectDirectory(imagesDirLabel);
         }
 
         private void SelectOtherDirButton_Click(object sender, RoutedEventArgs e)

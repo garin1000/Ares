@@ -49,6 +49,9 @@
   <data name="SettingsDialog_label2" xml:space="preserve">
     <value>Geräuschdateien:</value>
   </data>
+  <data name="SettingsDialog_imagesLabel" xml:space="preserve">
+    <value>Bilddateien:</value>
+  </data>
   <data name="SettingsDialog_otherDirButton" xml:space="preserve">
     <value>Anderes Verzeichnis:</value>
   </data>

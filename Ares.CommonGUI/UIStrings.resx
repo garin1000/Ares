@@ -70,6 +70,9 @@
   <data name="SettingsDialog_label2" xml:space="preserve">
     <value>Sound Files:</value>
   </data>
+  <data name="SettingsDialog_imagesLabel" xml:space="preserve">
+    <value>Image Files:</value>
+  </data>
   <data name="SettingsDialog_okButton" xml:space="preserve">
     <value>OK</value>
   </data>
