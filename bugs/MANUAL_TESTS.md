@@ -101,3 +101,13 @@ Editor with a project; images folder with pictures in the folder and in a subfol
 7. Image Preview: play an element with a background image and one with an overlay in the Editor: the preview shows them like the image screen (its shape, fit modes, overlays in the bottom row). "Hide All Images" ("Alle Bilder ausblenden") hides them and ends the overlay's element.
 8. Hide the preview window (or put another tab in front of it) and play an image: no error; show it again: it shows the current images. With the preview hidden, an element with an overlay still waits for the overlay (as on a player's screen).
 9. Close the Editor with both windows open and start it again: both windows are back in their place; close it with both hidden: they stay hidden.
+
+## IMG10: Image elements stay out of music lists (review fixes of step 29, "Image display: image element review fixes")
+
+Editor with a project that has a mode with a sequential container holding an image element, and a music list.
+
+1. Project Explorer: drag the image node (move, Ctrl copy, Ctrl+Shift link) onto the music list node: refused (no drop highlight); onto another sequential/parallel/choice container: works. Copy the image node and paste into the music list: "Paste" disabled or nothing pasted. The same with a mode element whose start element is an image.
+2. Drag the image row from the container's editor into the music list's editor: nothing is added (as before).
+3. Main window, menu Edit with the project node selected: "Remove Idle Image" is disabled while the project has no idle image, enabled once it has one.
+4. "Set Idle Image...": type the name of a non-image file inside the images folder (e.g. `notes.txt`): the message "This is not an image file: ..." ("Das ist keine Bilddatei: ...") appears, nothing changes.
+5. Open the editor of an image through a link first, then "Edit" on the image's mode element node, rename in the editor: the mode element node gets the new name too.

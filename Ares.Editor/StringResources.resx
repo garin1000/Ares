@@ -548,4 +548,7 @@ You should adapt some settings first.</value>
   <data name="ImagePreview" xml:space="preserve">
     <value>Image Preview</value>
   </data>
+  <data name="NotAnImageFile" xml:space="preserve">
+    <value>This is not an image file: {0}</value>
+  </data>
 </root>

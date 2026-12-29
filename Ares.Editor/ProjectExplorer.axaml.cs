@@ -187,6 +187,8 @@ namespace Ares.Editor
             UpdateContextMenuDueToSelection(menu);
             UpdateVisiblityDueToModeElement(menu);
             UpdatePasteItems(menu);
+            if (menu == projectContextMenu)
+                UpdateIdleImageItems();
             foreach (Object item in menu.Items)
             {
                 Control copy = CopyMenuItem(item);
@@ -723,8 +725,10 @@ namespace Ares.Editor
 
         private async System.Threading.Tasks.Task SetIdleImage()
         {
+            IProject project = m_Project;
             String relativePath = await SelectImageFile();
-            if (relativePath != null)
+            // another project may have been opened meanwhile (e.g. handed over by a second start)
+            if (relativePath != null && m_Project == project)
                 SetIdleImage(relativePath);
         }
 
@@ -746,6 +750,13 @@ namespace Ares.Editor
                 StringResources.ImageFilesFilter + "|" + Ares.ModelInfo.ImageFiles.FileDialogPattern, imagesDirectory);
             if (fileName == null)
                 return null;
+            // the dialog's filter is only a suggestion (e.g. a typed name)
+            if (!Ares.ModelInfo.ImageFiles.IsImageFile(fileName))
+            {
+                await MessageBoxes.Show(this, String.Format(StringResources.NotAnImageFile, fileName),
+                    StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
+            }
             String relativePath;
             if (!Ares.ModelInfo.ImageFiles.TryGetRelativePath(imagesDirectory, fileName, out relativePath))
             {
@@ -1992,7 +2003,8 @@ namespace Ares.Editor
             }
             else if (parentElement is IGeneralElementContainer)
             {
-                return !(element is IMode) && !(element is IBackgroundSoundChoice);
+                // music lists add images as they are and stall at them in the Player
+                return !(element is IMode) && !(element is IBackgroundSoundChoice) && Ares.ModelInfo.ImageFiles.MayAddToContainer(parentElement, element);
             }
             else
             {
@@ -2373,6 +2385,11 @@ namespace Ares.Editor
                 }
             }
             UpdatePasteItems(menu);
+            UpdateIdleImageItems();
+        }
+
+        private void UpdateIdleImageItems()
+        {
             removeIdleImageMenuItem.IsEnabled = m_Project != null && Actions.SetProjectIdleImageAction.IsChange(m_Project, String.Empty);
         }
 

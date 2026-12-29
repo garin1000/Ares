@@ -543,4 +543,7 @@ Soll es jetzt gespeichert werden?</value>
   <data name="ImagePreview" xml:space="preserve">
     <value>Bildvorschau</value>
   </data>
+  <data name="NotAnImageFile" xml:space="preserve">
+    <value>Das ist keine Bilddatei: {0}</value>
+  </data>
 </root>

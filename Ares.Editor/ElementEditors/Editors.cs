@@ -50,6 +50,7 @@ namespace Ares.Editor.ElementEditors
             EditorBase existing = EditorRegistry.Instance.GetEditor(element.Id);
             if (existing != null)
             {
+                (existing as ImageEffectEditor)?.AdoptModeElement(modeElement);
                 existing.Activate();
             }
             else

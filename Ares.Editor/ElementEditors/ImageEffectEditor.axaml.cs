@@ -57,6 +57,18 @@ namespace Ares.Editor.ElementEditors
             Actions.ElementChanges.Instance.AddListener(ElementId, Update);
         }
 
+        /// <summary>
+        /// The editor was first opened without the mode element (e.g. through
+        /// a link): renames from now on rename the mode element too.
+        /// </summary>
+        public void AdoptModeElement(IModeElement modeElement)
+        {
+            if (m_ModeElement != null || modeElement == null || m_Element == null)
+                return;
+            m_ModeElement = modeElement;
+            imageControl.SetElement(m_Element, m_Project, modeElement);
+        }
+
         protected override void OnClosed()
         {
             if (m_Element != null)

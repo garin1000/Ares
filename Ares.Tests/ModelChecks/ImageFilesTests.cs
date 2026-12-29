@@ -65,6 +65,50 @@ namespace Ares.Tests.ModelChecks
         }
 
         [TestMethod]
+        public void MayAddToContainer_ImageOnlyWhereAccepted()
+        {
+            Ares.Data.IImageEffect image = Ares.Data.DataModule.ElementFactory.CreateImageEffect("I");
+
+            Assert.IsFalse(ImageFiles.MayAddToContainer(Ares.Data.DataModule.ElementFactory.CreateSequentialBackgroundMusicList("L"), image));
+            Assert.IsTrue(ImageFiles.MayAddToContainer(Ares.Data.DataModule.ElementFactory.CreateSequentialContainer("S"), image));
+        }
+
+        [TestMethod]
+        public void MayAddToContainer_WrappedOrLinkedImage()
+        {
+            // rows of a container grid, mode elements and links all carry the image inside
+            Ares.Data.IImageEffect image = Ares.Data.DataModule.ElementFactory.CreateImageEffect("I");
+            Ares.Data.ISequentialContainer scene = Ares.Data.DataModule.ElementFactory.CreateSequentialContainer("S");
+            Ares.Data.IXmlWritable row = scene.AddElement(image);
+            Ares.Data.IXmlWritable modeElement = Ares.Data.DataModule.ElementFactory.CreateModeElement("M", image);
+            Ares.Data.IXmlWritable link = Ares.Data.DataModule.ElementFactory.CreateReferenceElement(image.Id);
+            Ares.Data.IElement musicList = Ares.Data.DataModule.ElementFactory.CreateRandomBackgroundMusicList("L");
+
+            Assert.IsFalse(ImageFiles.MayAddToContainer(musicList, row), "row");
+            Assert.IsFalse(ImageFiles.MayAddToContainer(musicList, modeElement), "mode element");
+            Assert.IsFalse(ImageFiles.MayAddToContainer(musicList, link), "link");
+        }
+
+        [TestMethod]
+        public void MayAddToContainer_MusicListOfAModeElement()
+        {
+            Ares.Data.IImageEffect image = Ares.Data.DataModule.ElementFactory.CreateImageEffect("I");
+            Ares.Data.IModeElement modeElement = Ares.Data.DataModule.ElementFactory.CreateModeElement("M",
+                Ares.Data.DataModule.ElementFactory.CreateSequentialBackgroundMusicList("L"));
+
+            Assert.IsFalse(ImageFiles.MayAddToContainer(modeElement, image));
+        }
+
+        [TestMethod]
+        public void MayAddToContainer_OtherElementsUnchanged()
+        {
+            // the other rules (e.g. no modes in containers) are the callers'
+            Ares.Data.IElement file = Ares.Data.DataModule.ElementFactory.CreateFileElement("a.mp3", Ares.Data.SoundFileType.Music);
+
+            Assert.IsTrue(ImageFiles.MayAddToContainer(Ares.Data.DataModule.ElementFactory.CreateSequentialBackgroundMusicList("L"), file));
+        }
+
+        [TestMethod]
         public void KnownExtensions()
         {
             Assert.IsTrue(ImageFiles.IsImageFile(Path.Combine(Root, "a", "tavern.jpg")));

@@ -54,6 +54,32 @@ namespace Ares.ModelInfo
         }
 
         /// <summary>
+        /// Whether the element (also a container row, a mode element or a
+        /// link) may be added to the container: an image only where
+        /// <see cref="ContainerAcceptsImages"/> allows it.
+        /// </summary>
+        public static bool MayAddToContainer(Object container, Ares.Data.IXmlWritable element)
+        {
+            if (container is Ares.Data.IModeElement containerModeElement)
+                container = containerModeElement.StartElement;
+            // bounded: links of hand-edited projects may form a cycle
+            for (int depth = 0; depth < 32 && element != null; ++depth)
+            {
+                if (element is Ares.Data.IImageEffect)
+                    return ContainerAcceptsImages(container);
+                if (element is Ares.Data.IContainerElement row)
+                    element = row.InnerElement;
+                else if (element is Ares.Data.IModeElement modeElement)
+                    element = modeElement.StartElement;
+                else if (element is Ares.Data.IReferenceElement reference)
+                    element = Ares.Data.DataModule.ElementRepository.GetElement(reference.ReferencedId);
+                else
+                    return true;
+            }
+            return true;
+        }
+
+        /// <summary>
         /// Patterns of image files, e.g. "*.jpg".
         /// </summary>
         public static String[] FilePatterns
