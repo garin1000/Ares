@@ -79,19 +79,28 @@ namespace Ares.Tests.CommonGUI
         }
 
         [TestMethod]
-        public void ChosenScreen_PreselectedAndKept()
+        public void ChosenScreen_Preselected()
         {
             UiTest.Run(() =>
             {
                 ImagesSettingsPage page = CreatePage(true, Third, null);
+
                 Assert.IsTrue(Find<CheckBox>(page, "showCheckBox").IsChecked == true, "enabled state not shown");
                 StringAssert.Contains(Find<ComboBox>(page, "screenBox").SelectedItem.ToString(), "T");
+            });
+        }
+
+        /// <summary>A controller may have changed the choice while the dialog was open: OK on an untouched page keeps that.</summary>
+        [TestMethod]
+        public void Unchanged_NotPassedOn()
+        {
+            UiTest.Run(() =>
+            {
+                ImagesSettingsPage page = CreatePage(true, Third, null);
 
                 page.OnConfirm();
 
-                Assert.IsTrue(m_Called, "choice not passed on");
-                Assert.IsTrue(m_Enabled);
-                Assert.AreEqual(Third, m_ScreenId);
+                Assert.IsFalse(m_Called, "unchanged choice passed on");
             });
         }
 
@@ -100,12 +109,14 @@ namespace Ares.Tests.CommonGUI
         {
             UiTest.Run(() =>
             {
-                ImagesSettingsPage page = CreatePage(true, "gone|0,0,10x10", null);
+                ImagesSettingsPage page = CreatePage(false, "gone|0,0,10x10", null);
                 Assert.IsNull(Find<ComboBox>(page, "screenBox").SelectedItem);
+                Find<CheckBox>(page, "showCheckBox").IsChecked = true;
 
                 page.OnConfirm();
 
                 Assert.IsTrue(m_Called, "choice not passed on");
+                Assert.IsTrue(m_Enabled);
                 Assert.AreEqual("gone|0,0,10x10", m_ScreenId, "an unplugged screen must stay chosen");
             });
         }

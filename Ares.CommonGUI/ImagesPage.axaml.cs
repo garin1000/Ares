@@ -93,13 +93,17 @@ namespace Ares.CommonGUI
     {
         private readonly ImagesPage m_Page = new ImagesPage();
         private readonly Action<bool, String> m_SetDisplay;
+        private readonly bool m_OldEnabled;
+        private readonly String m_OldScreenId;
 
         /// <param name="choice">the current choice (ImageDisplay.GetScreens)</param>
-        /// <param name="setDisplay">gets the confirmed choice: enabled, screen id (ImageDisplay.SetDisplay)</param>
+        /// <param name="setDisplay">gets the confirmed choice if it was changed: enabled, screen id (ImageDisplay.SetDisplay)</param>
         public ImagesSettingsPage(ImageScreenChoice choice, Action<bool, String> setDisplay)
         {
             m_SetDisplay = setDisplay;
             m_Page.SetData(choice);
+            m_OldEnabled = m_Page.ShowImages;
+            m_OldScreenId = m_Page.ScreenId;
         }
 
         public Control Page
@@ -112,8 +116,14 @@ namespace Ares.CommonGUI
             get { return UIStrings.ImagesPage_title; }
         }
 
+        /// <summary>
+        /// Only a change: a controller may have changed the choice while the
+        /// dialog was open.
+        /// </summary>
         public void OnConfirm()
         {
+            if (m_Page.ShowImages == m_OldEnabled && m_Page.ScreenId == m_OldScreenId)
+                return;
             m_SetDisplay(m_Page.ShowImages, m_Page.ScreenId);
         }
     }
