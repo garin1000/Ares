@@ -132,6 +132,8 @@ namespace Ares.CommonGUI
         /// <summary>Colour around the screen area of a preview.</summary>
         public static readonly Avalonia.Media.Color OutsideScreenColor = Colors.DimGray;
 
+        private static readonly IBrush OutsideScreenBrush = new Avalonia.Media.Immutable.ImmutableSolidColorBrush(OutsideScreenColor);
+
         private Size m_ScreenSize = Size.Empty;
 
         public ImageCompositionView()
@@ -161,10 +163,11 @@ namespace Ares.CommonGUI
         public void ShowImages(LoadedImage background, IList<LoadedImage> overlays)
         {
             Background = background;
-            Overlays = overlays != null ? new List<LoadedImage>(overlays).AsReadOnly() : NoOverlays;
+            Overlays = WithoutNulls(overlays).AsReadOnly();
             InvalidateVisual();
         }
 
+        /// <summary>Where the images go; overlays may be null or contain nulls.</summary>
         public static CompositionPlan Plan(Size client, Size screen, LoadedImage background, IList<LoadedImage> overlays)
         {
             bool isPreview = !screen.IsEmpty;
@@ -174,13 +177,27 @@ namespace Ares.CommonGUI
                 return new CompositionPlan(area, isPreview, draws);
             if (background != null)
                 AddDraw(draws, background, ImageLayout.PlaceBackground(background.PixelSize, area.Size, background.FitMode), area);
+            List<LoadedImage> shown = WithoutNulls(overlays);
             List<OverlayImage> placing = new List<OverlayImage>();
-            foreach (LoadedImage overlay in overlays)
+            foreach (LoadedImage overlay in shown)
                 placing.Add(new OverlayImage(overlay.PixelSize, overlay.MaximumSizePercent));
             IList<Rectangle> places = ImageLayout.PlaceOverlays(placing, area.Size);
-            for (int i = 0; i < overlays.Count; ++i)
-                AddDraw(draws, overlays[i], places[i], area);
+            for (int i = 0; i < shown.Count; ++i)
+                AddDraw(draws, shown[i], places[i], area);
             return new CompositionPlan(area, isPreview, draws);
+        }
+
+        private static List<LoadedImage> WithoutNulls(IList<LoadedImage> images)
+        {
+            List<LoadedImage> result = new List<LoadedImage>();
+            if (images == null)
+                return result;
+            foreach (LoadedImage image in images)
+            {
+                if (image != null)
+                    result.Add(image);
+            }
+            return result;
         }
 
         private static void AddDraw(List<ImageDraw> draws, LoadedImage image, Rectangle placeInArea, Rectangle area)
@@ -196,9 +213,11 @@ namespace Ares.CommonGUI
         {
             Size client = new Size((int)Bounds.Width, (int)Bounds.Height);
             CompositionPlan plan = Plan(client, m_ScreenSize, Background, Overlays);
+            Avalonia.Rect wholeControl = new Avalonia.Rect(Bounds.Size);
             if (plan.IsPreview)
-                context.FillRectangle(new SolidColorBrush(OutsideScreenColor), new Avalonia.Rect(Bounds.Size));
-            Avalonia.Rect area = ToRect(plan.ScreenArea);
+                context.FillRectangle(OutsideScreenBrush, wholeControl);
+            // full screen: also the fraction of a pixel that the integer plan leaves out
+            Avalonia.Rect area = plan.IsPreview ? ToRect(plan.ScreenArea) : wholeControl;
             context.FillRectangle(Brushes.Black, area);
             using (context.PushClip(area))
             {
@@ -207,7 +226,7 @@ namespace Ares.CommonGUI
                     AvaloniaBitmap bitmap = draw.Image.Bitmap;
                     if (bitmap == null)
                         continue;
-                    context.DrawImage(bitmap, new Avalonia.Rect(bitmap.Size), ToRect(draw.Place));
+                    context.DrawImage(bitmap, ToRect(draw.Place));
                 }
             }
         }

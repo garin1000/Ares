@@ -131,6 +131,45 @@ namespace Ares.Tests.CommonGUI
         }
 
         [TestMethod]
+        public void NoOverlayList_OnlyTheBackground()
+        {
+            LoadedImage background = Image(100, 50, ImageFitMode.Fill);
+
+            CompositionPlan plan = ImageCompositionView.Plan(new Size(100, 50), Size.Empty, background, null);
+
+            Assert.AreEqual(1, plan.Draws.Count);
+            Assert.AreSame(background, plan.Draws[0].Image);
+        }
+
+        [TestMethod]
+        public void NullOverlayEntries_Skipped()
+        {
+            LoadedImage overlay = Image(10, 10, ImageFitMode.Fit, 80);
+
+            CompositionPlan plan = ImageCompositionView.Plan(new Size(100, 50), Size.Empty, null,
+                new List<LoadedImage> { null, overlay });
+
+            Assert.AreEqual(1, plan.Draws.Count);
+            Assert.AreSame(overlay, plan.Draws[0].Image);
+            Assert.AreEqual(new Rectangle(30, 5, 40, 40), plan.Draws[0].Place);
+        }
+
+        [TestMethod]
+        public void ShowImages_NullOverlayEntriesLeftOut()
+        {
+            UiTest.Run(() =>
+            {
+                ImageCompositionView view = new ImageCompositionView();
+                LoadedImage overlay = new LoadedImage(null, ImageFitMode.Fit, 80);
+
+                view.ShowImages(null, new List<LoadedImage> { null, overlay, null });
+
+                Assert.AreEqual(1, view.Overlays.Count);
+                Assert.AreSame(overlay, view.Overlays[0]);
+            });
+        }
+
+        [TestMethod]
         public void ToAvalonia_SameSize()
         {
             // the headless platform without Skia doesn't keep a bitmap's pixels: CopyRows is tested on its own
