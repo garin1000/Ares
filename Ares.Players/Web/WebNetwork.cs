@@ -313,6 +313,31 @@ namespace Ares.Players.Web
             Send("importProgress", progress);
         }
 
+        public void InformClientOfImages(ImageScreens images)
+        {
+            ImagesState state = new ImagesState
+            {
+                Available = true,
+                Enabled = images.Enabled,
+                Screen = images.ScreenId ?? String.Empty,
+                Screens = images.Screens.Select(screen => new ImageScreenState
+                {
+                    Id = screen.Id,
+                    Name = screen.Name,
+                    Width = screen.Width,
+                    Height = screen.Height,
+                    Primary = screen.IsPrimary,
+                    Selectable = screen.IsSelectable,
+                    Selected = screen.IsSelected,
+                }).ToList(),
+            };
+            lock (m_Sync)
+            {
+                m_State.Images = state;
+            }
+            Send("images", state);
+        }
+
         #endregion
 
         #region Playing callbacks

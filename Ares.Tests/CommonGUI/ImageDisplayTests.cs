@@ -243,6 +243,20 @@ namespace Ares.Tests.CommonGUI
             });
         }
 
+        /// <summary>The player tells the controllers only about a real change (the window moves often).</summary>
+        [TestMethod]
+        public void SetExcludedScreen_ReportsAChange()
+        {
+            Run(() =>
+            {
+                CreateDisplay();
+
+                Assert.IsTrue(m_Display.SetExcludedScreen(Second.Id), "change not reported");
+                Assert.IsFalse(m_Display.SetExcludedScreen(Second.Id), "same screen reported as a change");
+                Assert.IsTrue(m_Display.SetExcludedScreen(null), "change to none not reported");
+            });
+        }
+
         [TestMethod]
         public void ExcludedScreen_ImagesLeaveIt()
         {

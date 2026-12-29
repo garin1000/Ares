@@ -32,7 +32,16 @@ The Player (`Ares.Player` and `Ares.CmdLinePlayer`) offers an HTTP interface for
   "musicOnAllSpeakers": false,
   "previousNextFading": { "mode": "none", "time": 500 },
   "importProgress": null,
-  "audioStream": false
+  "audioStream": false,
+  "images": {
+    "available": true, "enabled": true, "screen": "DELL U2415|2560,0,1920x1200",
+    "screens": [
+      { "id": "Generic PnP Monitor|0,0,2560x1440", "name": "Generic PnP Monitor", "width": 2560, "height": 1440,
+        "primary": true, "selectable": false, "selected": false },
+      { "id": "DELL U2415|2560,0,1920x1200", "name": "DELL U2415", "width": 1920, "height": 1200,
+        "primary": false, "selectable": true, "selected": true }
+    ]
+  }
 }
 ```
 
@@ -43,6 +52,7 @@ The Player (`Ares.Player` and `Ares.CmdLinePlayer`) offers an HTTP interface for
 - `previousNextFading.mode`: `none`, `fade`, `crossFade`.
 - `importProgress` is `{ "percent": 40, "info": "…" }` while a packed project (`.apkg`) is imported.
 - `audioStream`: whether `GET /api/audio` streams the player's output (setting `WebAudioStream`).
+- `images`: the image display. `available` is `false` in a player without one (the command line player); the other fields are then empty. `enabled`: whether the images are shown; `screen`: id of the chosen screen (empty for none; it stays chosen while it isn't attached); `screens`: the attached screens. The primary screen and the screen with the Player's window are never `selectable`; `selected` marks the screen that shows (or, while `enabled` is off, would show) the images.
 
 ## Events
 
@@ -51,7 +61,7 @@ The Player (`Ares.Player` and `Ares.CmdLinePlayer`) offers an HTTP interface for
 | Event | Data |
 |---|---|
 | `state` | the full state, as above. Sent first, and again when the project changes |
-| `activeMode`, `activeElements`, `music`, `musicList`, `volume`, `repeat`, `tagCategories`, `tags`, `musicOnAllSpeakers`, `previousNextFading`, `importProgress`, `audioStream` | the new value of that part of the state |
+| `activeMode`, `activeElements`, `music`, `musicList`, `volume`, `repeat`, `tagCategories`, `tags`, `musicOnAllSpeakers`, `previousNextFading`, `importProgress`, `audioStream`, `images` | the new value of that part of the state |
 | `message` | `{ "type": "error", "text": "…" }`: an error the player reports |
 | `ping` | `{}`, every 20 seconds, so that dead connections are noticed |
 

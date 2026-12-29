@@ -1302,6 +1302,7 @@ namespace Ares.Player
                 Settings.Settings.Instance.TagMusicFadeTime, Settings.Settings.Instance.TagMusicFadeOnlyOnChange,
                 Settings.Settings.Instance.PlayMusicOnAllSpeakers,
                 Settings.Settings.Instance.ButtonMusicFadeMode, Settings.Settings.Instance.ButtonMusicFadeTime);
+            InformClientOfImages();
         }
 
         public void StateRequested()

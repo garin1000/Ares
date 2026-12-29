@@ -19,6 +19,7 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
+using System.Collections.Generic;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Ares.CommonGUI;
@@ -70,8 +71,8 @@ namespace Ares.Player
         private void UpdateExcludedScreen()
         {
             ImageDisplay display = m_ImageDisplay;
-            if (display != null)
-                display.SetExcludedScreen(WindowScreen());
+            if (display != null && display.SetExcludedScreen(WindowScreen()))
+                InformClientOfImages();
         }
 
         private String WindowScreen()
@@ -105,7 +106,27 @@ namespace Ares.Player
         /// <summary>Called on the UI thread: a screen was attached or removed, the window may be on another one now.</summary>
         private void ImageScreensChanged()
         {
-            UpdateExcludedScreen();
+            ImageDisplay display = m_ImageDisplay;
+            if (display == null)
+                return;
+            display.SetExcludedScreen(WindowScreen());
+            InformClientOfImages();
+        }
+
+        /// <summary>The current choice and screens to the controllers (with the whole state and after changes).</summary>
+        private void InformClientOfImages()
+        {
+            ImageDisplay display = m_ImageDisplay;
+            INetworks network = m_Network;
+            if (display == null || network == null)
+                return;
+            ImageScreenChoice choice = display.GetScreens();
+            List<ImageScreenInfo> screens = new List<ImageScreenInfo>();
+            foreach (ImageScreenOption screen in choice.Screens)
+            {
+                screens.Add(new ImageScreenInfo(screen.Id, screen.Name, screen.Width, screen.Height, screen.IsPrimary, screen.IsSelectable, screen.IsSelected));
+            }
+            network.InformClientOfImages(new ImageScreens(choice.Enabled, choice.ScreenId, screens));
         }
     }
 }

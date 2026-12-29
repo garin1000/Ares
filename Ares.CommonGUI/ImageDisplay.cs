@@ -150,15 +150,17 @@ namespace Ares.CommonGUI
         /// The screen that must not show the images, e.g. the one with the
         /// player's window; null for none.
         /// </summary>
-        public void SetExcludedScreen(String screenId)
+        /// <returns>whether it changed</returns>
+        public bool SetExcludedScreen(String screenId)
         {
             lock (m_Lock)
             {
                 if (m_ExcludedScreenId == screenId)
-                    return;
+                    return false;
                 m_ExcludedScreenId = screenId;
             }
             ApplyChoice();
+            return true;
         }
 
         /// <summary>

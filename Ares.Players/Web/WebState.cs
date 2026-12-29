@@ -42,6 +42,28 @@ namespace Ares.Players.Web
         public ImportProgressState ImportProgress { get; set; }
         /// <summary>Whether GET /api/audio streams the player's output (setting WebAudioStream)</summary>
         public bool AudioStream { get; set; }
+        public ImagesState Images { get; set; } = new ImagesState();
+    }
+
+    /// <summary>The image display; not available in a player without one (command line player).</summary>
+    public sealed class ImagesState
+    {
+        public bool Available { get; set; }
+        public bool Enabled { get; set; }
+        /// <summary>Id of the chosen screen, also if it isn't attached now; empty for none</summary>
+        public String Screen { get; set; } = String.Empty;
+        public List<ImageScreenState> Screens { get; set; } = new List<ImageScreenState>();
+    }
+
+    public sealed class ImageScreenState
+    {
+        public String Id { get; set; }
+        public String Name { get; set; }
+        public int Width { get; set; }
+        public int Height { get; set; }
+        public bool Primary { get; set; }
+        public bool Selectable { get; set; }
+        public bool Selected { get; set; }
     }
 
 

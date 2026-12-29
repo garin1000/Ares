@@ -81,6 +81,8 @@ namespace Ares.Players
         void InformClientOfVolume(Ares.Playing.VolumeTarget target, int value);
         void InformClientOfFading(int fadeTime, bool fadeOnlyOnChange);
         void InformClientOfImportProgress(int percent, String additionalInfo);
+        /// <summary>Only from a player with an image display; any thread.</summary>
+        void InformClientOfImages(ImageScreens images);
     }
 
     public interface INetworks : INetwork, IUDPBroadcast
@@ -132,6 +134,8 @@ namespace Ares.Players
         public void InformClientOfFading(int fadeTime, bool fadeOnlyOnChange) { mWeb?.InformClientOfFading(fadeTime, fadeOnlyOnChange); }
 
         public void InformClientOfImportProgress(int percent, String additionalInfo) { mWeb?.InformClientOfImportProgress(percent, additionalInfo); }
+
+        public void InformClientOfImages(ImageScreens images) { mWeb?.InformClientOfImages(images); }
 
         public Networks(INetworkClient client, bool useWeb)
         {
