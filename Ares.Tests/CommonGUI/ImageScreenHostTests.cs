@@ -265,6 +265,42 @@ namespace Ares.Tests.CommonGUI
             });
         }
 
+        [TestMethod]
+        public void ShowThrows_NotShown_SameScreenTriedAgain()
+        {
+            Run(() =>
+            {
+                m_Host.Apply(true, Second.Id, null);
+                Assert.IsTrue(m_Ui.PumpUntil(() => m_Window.IsShown));
+                m_Window.ThrowOnNextShow();
+
+                m_Host.Apply(true, Third.Id, null);
+
+                Assert.IsTrue(m_Ui.PumpUntil(() => m_Errors.Count > 0), "error not reported");
+                Assert.IsNull(m_Host.ShownScreen, "a screen reported as shown after showing failed");
+                m_Host.Apply(true, Third.Id, null);
+                Assert.IsTrue(m_Ui.PumpUntil(() => m_Window.ShownBounds == Third.Bounds), "same screen not tried again");
+                Assert.AreEqual(Third.Id, m_Host.ShownScreen);
+            });
+        }
+
+        /// <summary>Moving the window again flickers and may take the focus from the player.</summary>
+        [TestMethod]
+        public void Apply_SameScreenAgain_WindowNotMovedAgain()
+        {
+            Run(() =>
+            {
+                m_Host.Apply(true, Second.Id, null);
+                Assert.IsTrue(m_Ui.PumpUntil(() => m_Window.IsShown));
+
+                m_Host.Apply(true, Second.Id, Third.Id);
+                m_Host.CompositionChanged();
+                m_Ui.Pump();
+
+                Assert.AreEqual(1, m_Window.ShowCount);
+            });
+        }
+
         /// <summary>Guard: playback and network threads call in; a failing post must not reach them.</summary>
         [TestMethod]
         public void PostThrows_NotPassedToTheCaller()
@@ -308,6 +344,7 @@ namespace Ares.Tests.CommonGUI
             public bool IsClosed { get; private set; }
             public Rectangle ShownBounds { get; private set; }
             public int ShowThreadId { get; private set; }
+            public int ShowCount { get; private set; }
             public List<int> ReadThreadIds { get; private set; }
 
             public event EventHandler ScreensChanged;
@@ -327,6 +364,7 @@ namespace Ares.Tests.CommonGUI
                 }
                 ShownBounds = screenBounds;
                 ShowThreadId = Thread.CurrentThread.ManagedThreadId;
+                ShowCount++;
                 IsShown = true;
             }
 

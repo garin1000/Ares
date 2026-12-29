@@ -108,7 +108,35 @@ namespace Ares.CommonGUI
         public void CompositionChanged()
         {
             if (!m_Disposed)
-                TryPostToUi(Update);
+                TryPostToUi(Guarded(Update));
+        }
+
+        /// <summary>Errors in the posted work are reported; they must not reach the dispatcher.</summary>
+        private Action Guarded(Action action)
+        {
+            return () =>
+            {
+                try
+                {
+                    action();
+                }
+                catch (Exception ex)
+                {
+                    Report(String.Format(StringResources.ImageDisplayError, ex.Message));
+                }
+            };
+        }
+
+        private void Report(String error)
+        {
+            try
+            {
+                m_ReportError(error);
+            }
+            catch (Exception)
+            {
+                // reporting must never end the UI thread's work
+            }
         }
 
         /// <summary>Never throws: the callers are playback and worker threads.</summary>
@@ -190,7 +218,7 @@ namespace Ares.CommonGUI
                 if (error != null)
                     errors.Add(error);
             }
-            if (m_Disposed || !TryPostToUi(() => Decoded(decoded, errors)))
+            if (m_Disposed || !TryPostToUi(Guarded(() => Decoded(decoded, errors))))
                 DisposeAll(decoded.Values);
         }
 
@@ -213,7 +241,7 @@ namespace Ares.CommonGUI
             }
             m_DecodeRunning = false;
             foreach (String error in errors)
-                m_ReportError(error);
+                Report(error);
             StartDecodeIfNeeded();
             ApplyLatestIfLoaded();
         }

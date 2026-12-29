@@ -49,6 +49,23 @@ namespace Ares.Tests.CommonGUI
             Assert.IsTrue(ImageScreenWindow.MayClose(WindowCloseReason.WindowClosing, true));
         }
 
+        /// <summary>Guard: Avalonia marks the host's Close as programmatic, so the window really closes.</summary>
+        [TestMethod]
+        public void CloseWindow_Closes()
+        {
+            UiTest.Run(() =>
+            {
+                ImageScreenWindow window = new ImageScreenWindow();
+                bool closed = false;
+                window.Closed += (sender, e) => closed = true;
+                window.Show();
+
+                window.CloseWindow();
+
+                Assert.IsTrue(closed);
+            });
+        }
+
         [TestMethod]
         public void ApplicationOrSystemEnds_Allowed()
         {

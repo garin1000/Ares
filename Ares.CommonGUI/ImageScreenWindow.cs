@@ -55,7 +55,15 @@ namespace Ares.CommonGUI
             };
             m_Screens = Screens;
             if (m_Screens != null)
-                m_Screens.Changed += (sender, e) => ScreensChanged?.Invoke(this, EventArgs.Empty);
+            {
+                m_Screens.Changed += ScreensOfThePlatformChanged;
+                Closed += (sender, e) => m_Screens.Changed -= ScreensOfThePlatformChanged;
+            }
+        }
+
+        private void ScreensOfThePlatformChanged(object sender, EventArgs e)
+        {
+            ScreensChanged?.Invoke(this, EventArgs.Empty);
         }
 
         public ImageCompositionView View { get; private set; }
@@ -81,16 +89,19 @@ namespace Ares.CommonGUI
 
         public void ShowOn(Rectangle screenBounds)
         {
-            // full screen applies to the screen the window is on: move it there first
+            // full screen applies to the screen the window is on: move it there
+            // first, small, so it lies on that screen only whatever the scaling
             WindowState = WindowState.Normal;
-            Position = new PixelPoint(screenBounds.X, screenBounds.Y);
-            double scaling = ScalingOf(screenBounds);
-            Width = screenBounds.Width / scaling;
-            Height = screenBounds.Height / scaling;
+            Width = PlacingSize;
+            Height = PlacingSize;
+            Position = new PixelPoint(screenBounds.X + screenBounds.Width / 2, screenBounds.Y + screenBounds.Height / 2);
             if (!IsVisible)
                 Show();
             WindowState = WindowState.FullScreen;
         }
+
+        /// <summary>Size (DIPs) of the window while it's moved to its screen.</summary>
+        private const double PlacingSize = 100;
 
         public void HideWindow()
         {
@@ -100,15 +111,6 @@ namespace Ares.CommonGUI
         public void CloseWindow()
         {
             Close();
-        }
-
-        private double ScalingOf(Rectangle screenBounds)
-        {
-            if (m_Screens == null)
-                return 1.0;
-            Avalonia.Platform.Screen screen = m_Screens.ScreenFromPoint(
-                new PixelPoint(screenBounds.X + screenBounds.Width / 2, screenBounds.Y + screenBounds.Height / 2));
-            return screen != null && screen.Scaling > 0 ? screen.Scaling : 1.0;
         }
     }
 }

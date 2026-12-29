@@ -176,6 +176,10 @@ namespace Ares.CommonGUI
                 SetShown(null);
                 return;
             }
+            // moving the window again would flicker and may take the focus
+            if (screen.Id == ShownScreen)
+                return;
+            SetShown(null);
             m_Window.ShowOn(screen.Bounds);
             SetShown(screen.Id);
         }
@@ -200,8 +204,9 @@ namespace Ares.CommonGUI
                     m_Screens = screens;
                 }
                 ShowOnChosenScreen();
-                if (ScreensChanged != null)
-                    ScreensChanged(this, EventArgs.Empty);
+                EventHandler screensChanged = ScreensChanged;
+                if (screensChanged != null)
+                    screensChanged(this, EventArgs.Empty);
             })();
         }
 

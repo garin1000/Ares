@@ -339,6 +339,32 @@ namespace Ares.Tests.CommonGUI
             });
         }
 
+        /// <summary>Guard: an exception in the posted work must not reach the dispatcher (the Player would end).</summary>
+        [TestMethod]
+        public void PullThrows_Reported_NotPassedToTheDispatcher()
+        {
+            UiTest.Run(() =>
+            {
+                UiQueue ui = new UiQueue();
+                List<string> errors = new List<string>();
+                ImageDisplayFanOut fanOut = new ImageDisplayFanOut(() => { throw new InvalidOperationException("pull failed"); },
+                    error => errors.Add(error), () => Limit, ui.Post, new FakeLoader().Load);
+                try
+                {
+                    fanOut.CompositionChanged();
+
+                    ui.Pump();
+
+                    Assert.AreEqual(1, errors.Count, "error not reported");
+                    StringAssert.Contains(errors[0], "pull failed");
+                }
+                finally
+                {
+                    fanOut.Dispose();
+                }
+            });
+        }
+
         /// <summary>Guard: playback threads call CompositionChanged; a failing post must not reach them.</summary>
         [TestMethod]
         public void PostThrowsOnChange_NotPassedToTheCaller()
