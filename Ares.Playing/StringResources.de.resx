@@ -201,6 +201,9 @@
   <data name="FilePlayingError" xml:space="preserve">
     <value>Fehler beim Abspielen der Datei: {0}</value>
   </data>
+  <data name="ImagePathError" xml:space="preserve">
+    <value>Ungültiger Bildpfad (muss im Bilderverzeichnis liegen): {0}</value>
+  </data>
   <data name="SetVolumeError" xml:space="preserve">
     <value>Fehler beim Setzen der Lautstärke: {0}</value>
   </data>

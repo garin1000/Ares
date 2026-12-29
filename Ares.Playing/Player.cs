@@ -198,6 +198,11 @@ namespace Ares.Playing
     {
         int PlayFile(IFileElement fileElement, int fadeInTime, Action<bool> afterPlayed, bool loop);
         int PlayWebRadio(IWebRadioElement webRadioElement, int fadeInTime, Action<bool> afterPlayed);
+        void ShowImage(IImageEffect imageEffect);
+        /// <summary>
+        /// Shows an overlay until the element is stopped; false if it can't be shown.
+        /// </summary>
+        bool ShowOverlay(IImageEffect imageEffect);
 
         bool Stopped { get; }
 
@@ -440,6 +445,16 @@ namespace Ares.Playing
             return Client.PlayWebRadio(element, fadeInTime, afterPlayed);
         }
 
+        public void ShowImage(IImageEffect imageEffect)
+        {
+            Client.ShowImage(imageEffect);
+        }
+
+        public bool ShowOverlay(IImageEffect imageEffect)
+        {
+            return Client.ShowOverlay(imageEffect);
+        }
+
         public void SetMusicOnAllSpeakers(bool onAllSpeakers)
         {
             Client.SetMusicOnAllSpeakers(onAllSpeakers);
@@ -559,6 +574,19 @@ namespace Ares.Playing
             {
                 Next();
             }
+        }
+
+        public override void VisitImageEffect(IImageEffect imageEffect)
+        {
+            if (imageEffect.Layer == ImageLayer.Overlay)
+            {
+                // a shown overlay stays until the element is stopped: don't continue
+                if (!Client.ShowOverlay(imageEffect))
+                    ElementSkipped();
+                return;
+            }
+            Client.ShowImage(imageEffect);
+            Next();
         }
 
         public override void VisitWebRadioElement(IWebRadioElement webRadio)
@@ -783,6 +811,66 @@ namespace Ares.Playing
             return false;
         }
 
+        /// <summary>
+        /// True if playing the content of the element takes no time (only images,
+        /// possibly in containers without delays), so it finishes synchronously.
+        /// </summary>
+        internal static bool HasOnlyInstantContent(IElement repeatedElement)
+        {
+            IContainerElement containerElement = repeatedElement as IContainerElement;
+            IElement content = containerElement != null ? containerElement.InnerElement : repeatedElement;
+            return IsInstant(new HashSet<IElement>(), content);
+        }
+
+        private static bool IsInstant(HashSet<IElement> visiting, IElement element)
+        {
+            // overlays count too: a shown one blocks, a failed one continues at once
+            if (element is IImageEffect)
+                return true;
+            if (!visiting.Add(element))
+                return false;
+            bool result = IsInstantComposite(visiting, element);
+            visiting.Remove(element);
+            return result;
+        }
+
+        private static bool IsInstantComposite(HashSet<IElement> visiting, IElement element)
+        {
+            if (element is IGeneralElementContainer)
+            {
+                foreach (IContainerElement inner in (element as IGeneralElementContainer).GetGeneralElements())
+                {
+                    if (!IsInstant(visiting, inner))
+                        return false;
+                }
+                return true;
+            }
+            if (element is IContainerElement)
+            {
+                return !TakesDelayTime(element) && IsInstant(visiting, (element as IContainerElement).InnerElement);
+            }
+            if (element is IReferenceElement)
+            {
+                // VisitReference skips missing links and links in a cycle at once
+                IReferenceElement reference = (IReferenceElement)element;
+                IElement referencedElement = Data.DataModule.ElementRepository.GetElement(reference.ReferencedId);
+                if (referencedElement == null || ReferenceCycles.IsInCycle(reference))
+                    return true;
+                return IsInstant(visiting, referencedElement);
+            }
+            return false;
+        }
+
+        private static bool TakesDelayTime(IElement element)
+        {
+            IDelayableElement delayable = element as IDelayableElement;
+            if (delayable != null && (delayable.FixedStartDelay.Ticks > 0 || delayable.MaximumRandomStartDelay.Ticks > 0))
+                return true;
+            IRepeatableElement repeatable = element as IRepeatableElement;
+            return repeatable != null && repeatable.RepeatCount != 1
+                && (repeatable.FixedIntermediateDelay.Ticks > 0 || repeatable.MaximumRandomIntermediateDelay.Ticks > 0);
+        }
+
         private void Next()
         {
             if (Client.Stopped)
@@ -814,6 +902,12 @@ namespace Ares.Playing
                 {
                     m_ElementQueue.RemoveAt(0);
                     m_LoopElement = true;
+                }
+                else if (repeatable.MaximumRandomIntermediateDelay.Ticks == 0 && repeatable.FixedIntermediateDelay.Ticks == 0
+                    && HasOnlyInstantContent(element.Element))
+                {
+                    // repeating it would change nothing and recurse on this stack
+                    m_ElementQueue.RemoveAt(0);
                 }
                 Monitor.Exit(syncObject);
                 if (firstPlay)
@@ -874,6 +968,8 @@ namespace Ares.Playing
         public void SetProject(Data.IProject project)
         {
             m_Project = project;
+            String idleImage = project != null ? project.IdleImageFilePath : String.Empty;
+            StartElementPlayer.StopOwners(Images.ShowIdleImage(idleImage), 0);
             if (m_Project == null)
             {
                 m_ActiveMode = null;
@@ -1003,6 +1099,25 @@ namespace Ares.Playing
             {
                 stoppingEvent.WaitOne();
             }
+        }
+
+        public void StopAllExceptOverlays()
+        {
+            List<StartElementPlayer> copy = new List<StartElementPlayer>();
+            lock (syncObject)
+            {
+                foreach (List<StartElementPlayer> players in m_Players.Values)
+                {
+                    copy.AddRange(players);
+                }
+            }
+            copy.ForEach(player => player.StopExceptOverlays());
+            RemoveAllMusicTags();
+        }
+
+        public void HideAllImages()
+        {
+            StartElementPlayer.StopOwners(Images.HideAll(), 0);
         }
 
         private TagsMusicPlayer tagsPlayer = null;
@@ -1264,6 +1379,15 @@ namespace Ares.Playing
         {
             SoundPath = path;
         }
+
+        public void SetImagePath(String path)
+        {
+            Images.SetImagePath(path);
+        }
+
+        internal ImagePlayer Images { get { return m_Images; } }
+
+        private readonly ImagePlayer m_Images = new ImagePlayer();
 
         private bool TriggerElement(int keyCode)
         {

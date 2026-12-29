@@ -249,6 +249,24 @@ namespace Ares.Playing
         /// Sets a volume.
         /// </summary>
         void SetVolume(VolumeTarget target, Int32 value);
+
+        /// <summary>
+        /// Sets the base directory for image files.
+        /// </summary>
+        void SetImagePath(String path);
+    }
+
+    /// <summary>
+    /// Shows the image composition, e.g. on a second screen.
+    /// </summary>
+    public interface IImageDisplay
+    {
+        /// <summary>
+        /// The composition has changed. May be called on any thread. Must return
+        /// quickly and must not call into the player; fetch the new state later
+        /// with PlayingModule.GetImageComposition.
+        /// </summary>
+        void CompositionChanged();
     }
 
     /// <summary>
@@ -272,6 +290,19 @@ namespace Ares.Playing
         /// must be handled by the client.
         /// </remarks>
         bool KeyReceived(Int32 keyCode);
+
+        /// <summary>
+        /// Stop All of the user: stops all audio and everything still pending,
+        /// but elements showing an overlay stay active with their overlays.
+        /// Doesn't wait.
+        /// </summary>
+        void StopAllExceptOverlays();
+
+        /// <summary>
+        /// Removes all images: shows the idle image and stops the elements
+        /// whose overlays were shown.
+        /// </summary>
+        void HideAllImages();
 
         /// <summary>
         /// Tells the player to start / stop a specific element.

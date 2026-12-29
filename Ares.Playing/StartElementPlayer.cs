@@ -85,6 +85,36 @@ namespace Ares.Playing
             return handle;
         }
 
+        public void ShowImage(IImageEffect imageEffect)
+        {
+            IList<Object> hiddenOwners = PlayingModule.ThePlayer.Images.ShowBackground(imageEffect, this);
+            if (hiddenOwners.Count == 0)
+                return;
+            // callers may hold an element player's lock: stop the owners without it (L1)
+            ThreadPool.QueueUserWorkItem(state => StopOwners(hiddenOwners, imageEffect.Id));
+        }
+
+        public bool ShowOverlay(IImageEffect imageEffect)
+        {
+            ImagePlayer images = PlayingModule.ThePlayer.Images;
+            if (!images.ImagesShown)
+                return false; // nobody would see it: don't block the element
+            ImageItem item = images.CreateItem(imageEffect);
+            if (item == null)
+                return false;
+            lock (syncObject)
+            {
+                if (m_Stopped)
+                    return true;
+                int handle = images.AddOverlay(item, this);
+                if (handle == 0)
+                    return false; // switched off meanwhile
+                m_Overlays.Add(handle);
+            }
+            images.NotifyDisplay(imageEffect.Id);
+            return true;
+        }
+
         public bool Stopped
         {
             get
@@ -101,6 +131,10 @@ namespace Ares.Playing
             List<ElementPlayerBase> players = new List<ElementPlayerBase>();
             lock (syncObject)
             {
+                // a stopped player (kept for its overlays) has nothing to fade,
+                // and its event is already set: waiting for it would skip the caller
+                if (m_Stopped)
+                    return null;
                 players.AddRange(m_SubPlayers.Keys);
                 m_MusicStopped = true;
             }
@@ -120,6 +154,8 @@ namespace Ares.Playing
             List<ElementPlayerBase> players = new List<ElementPlayerBase>();
             lock (syncObject)
             {
+                if (m_Stopped)
+                    return null;
                 players.AddRange(m_SubPlayers.Keys);
                 m_SoundsStopped = true;
             }
@@ -193,7 +229,29 @@ namespace Ares.Playing
             }
         }
 
-        public void Stop()
+        /// <summary>
+        /// Stop All of the user: a player showing overlays keeps them and stays
+        /// active until it is stopped; all its audio and pending steps end.
+        /// Other players stop completely.
+        /// </summary>
+        public void StopExceptOverlays()
+        {
+            bool showsOverlays;
+            lock (syncObject)
+            {
+                showsOverlays = m_Overlays.Count > 0;
+            }
+            if (showsOverlays)
+                StopAudioKeepImages();
+            else
+                Stop();
+        }
+
+        /// <summary>
+        /// Marks the player stopped, so that nothing new starts (L4 also keeps
+        /// new overlays out), and ends its files and delays. Doesn't finish it.
+        /// </summary>
+        private void StopAudioKeepImages()
         {
             List<Int32> copy = new List<int>();
             lock (syncObject)
@@ -203,6 +261,33 @@ namespace Ares.Playing
             }
             copy.ForEach(handle => PlayingModule.FilePlayer.StopFile(handle));
             m_StoppedEvent.Set();
+        }
+
+        internal static void StopOwners(IList<Object> owners, int elementId)
+        {
+            foreach (Object owner in owners)
+            {
+                try
+                {
+                    ((StartElementPlayer)owner).Stop();
+                }
+                catch (Exception ex)
+                {
+                    ErrorHandling.ErrorOccurred(elementId, ex.Message);
+                }
+            }
+        }
+
+        public void Stop()
+        {
+            StopAudioKeepImages();
+            List<Int32> overlays = new List<int>();
+            lock (syncObject)
+            {
+                overlays.AddRange(m_Overlays);
+                m_Overlays.Clear();
+            }
+            PlayingModule.ThePlayer.Images.RemoveOverlays(overlays, m_Element != null ? m_Element.Id : 0);
             Monitor.Enter(syncObject);
             m_CurrentFiles.Clear();
             m_SubPlayers.Clear();
@@ -245,6 +330,7 @@ namespace Ares.Playing
 
         private Dictionary<ElementPlayerBase, bool> m_SubPlayers;
         private List<Int32> m_CurrentFiles;
+        private readonly List<Int32> m_Overlays = new List<Int32>();
         private bool m_Stopped;
         private bool m_MusicStopped;
         private bool m_SoundsStopped;
