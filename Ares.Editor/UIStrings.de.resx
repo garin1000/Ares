@@ -964,4 +964,16 @@
   <data name="ProjectExplorer_removeIdleImageMenuItem" xml:space="preserve">
     <value>Ruhebild entfernen</value>
   </data>
+  <data name="ImageExplorer_refreshButton" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="ImagePreviewWindow_hideButton" xml:space="preserve">
+    <value>Alle Bilder ausblenden</value>
+  </data>
+  <data name="MainForm_imageExplorerToolStripMenuItem" xml:space="preserve">
+    <value>Bilder Explorer</value>
+  </data>
+  <data name="MainForm_imagePreviewToolStripMenuItem" xml:space="preserve">
+    <value>Bildvorschau</value>
+  </data>
 </root>

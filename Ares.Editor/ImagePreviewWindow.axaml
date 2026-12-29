@@ -1,0 +1,17 @@
+<p:DockContent xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mi="using:Material.Icons.Avalonia"
+               xmlns:p="using:Ares.Editor"
+               x:Class="Ares.Editor.ImagePreviewWindow">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="2">
+      <Button x:Name="hideButton" Padding="4" Background="Transparent">
+        <StackPanel Orientation="Horizontal" Spacing="4">
+          <mi:MaterialIcon Kind="ImageOff" />
+          <TextBlock Text="{x:Static p:UIStrings.ImagePreviewWindow_hideButton}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+    <Border x:Name="viewHost" Margin="4" Background="Black" />
+  </DockPanel>
+</p:DockContent>

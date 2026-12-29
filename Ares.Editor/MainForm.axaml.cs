@@ -96,6 +96,8 @@ namespace Ares.Editor
             projectExplorerToolStripMenuItem.Click += projectExplorerToolStripMenuItem_Click;
             fileExplorerToolStripMenuItem.Click += fileExplorerToolStripMenuItem_Click;
             soundFileExplorerToolStripMenuItem.Click += soundFileExplorerToolStripMenuItem_Click;
+            imageExplorerToolStripMenuItem.Click += (s, e) => ShowImageExplorer();
+            imagePreviewToolStripMenuItem.Click += (s, e) => ShowImagePreview();
             volumesToolStripMenuItem.Click += volumesToolStripMenuItem_Click;
             projectErrorsToolStripMenuItem.Click += projectErrorsToolStripMenuItem_Click;
             audioSourceSearchToolStripMenuItem.Click += audioSourceSearchToolStripMenuItem_Click;
@@ -148,6 +150,7 @@ namespace Ares.Editor
             {
                 explorer?.ReFillTreeIfDirectoryChanged();
             }
+            m_ImageExplorer?.ReFillTreeIfDirectoryChanged();
         }
 
         private void LoadTagsDB()
@@ -172,6 +175,7 @@ namespace Ares.Editor
 
         private void Shutdown()
         {
+            m_ImagePreview?.DisposeDisplay();
             Actions.FilesWatcher.Instance.DeInit();
             Settings.Settings.Instance.SettingsChanged -= new EventHandler<Settings.Settings.SettingsEventArgs>(SettingsChanged);
             Settings.Settings.Instance.Shutdown();
@@ -355,6 +359,50 @@ namespace Ares.Editor
             }
             else UpdateWindowState(m_FileExplorers[index]);
             ActivateWindow(m_FileExplorers[index]);
+        }
+
+        private ImageExplorer m_ImageExplorer;
+
+        private void ShowImageExplorer()
+        {
+            if (m_ImageExplorer == null)
+            {
+                m_ImageExplorer = new ImageExplorer();
+                m_ImageExplorer.Show(m_Dock);
+            }
+            else UpdateWindowState(m_ImageExplorer);
+            ActivateWindow(m_ImageExplorer);
+        }
+
+        private ImagePreviewWindow m_ImagePreview;
+
+        private void ShowImagePreview()
+        {
+            if (m_ImagePreview == null)
+            {
+                m_ImagePreview = new ImagePreviewWindow(ShowImageError);
+                m_ImagePreview.Show(m_Dock);
+            }
+            else UpdateWindowState(m_ImagePreview);
+            ActivateWindow(m_ImagePreview);
+        }
+
+        private bool m_ShowingImageError;
+
+        /// <summary>One message at a time: errors of later decodes meanwhile are dropped.</summary>
+        private async void ShowImageError(String errorMessage)
+        {
+            if (m_ShowingImageError)
+                return;
+            m_ShowingImageError = true;
+            try
+            {
+                await ShowError(errorMessage);
+            }
+            finally
+            {
+                m_ShowingImageError = false;
+            }
         }
 
         private Ares.Data.IProject m_CurrentProject;
@@ -708,6 +756,8 @@ namespace Ares.Editor
             projectExplorerToolStripMenuItem.IsChecked = m_ProjectExplorer != null && !m_ProjectExplorer.IsHidden;
             fileExplorerToolStripMenuItem.IsChecked = m_FileExplorers[0] != null && !m_FileExplorers[0].IsHidden;
             soundFileExplorerToolStripMenuItem.IsChecked = m_FileExplorers[1] != null && !m_FileExplorers[1].IsHidden;
+            imageExplorerToolStripMenuItem.IsChecked = m_ImageExplorer != null && !m_ImageExplorer.IsHidden;
+            imagePreviewToolStripMenuItem.IsChecked = m_ImagePreview != null && !m_ImagePreview.IsHidden;
             audioSourceSearchToolStripMenuItem.IsChecked = m_AudioSourceSearch != null && !m_AudioSourceSearch.IsHidden;
             volumesToolStripMenuItem.IsChecked = m_VolumeWindow != null && !m_VolumeWindow.IsHidden;
             projectErrorsToolStripMenuItem.IsChecked = m_ErrorWindow != null && !m_ErrorWindow.IsHidden;
@@ -812,6 +862,11 @@ namespace Ares.Editor
             ShowFileExplorer(FileType.Sound);
             ShowAudioSourceSearch();
             ShowVolumeWindow();
+            // the image windows are only created on demand, or for a layout that has them
+            if (hasLayout && m_Dock.HasSavedWindow(ImageExplorer.LayoutId))
+                ShowImageExplorer();
+            if (hasLayout && m_Dock.HasSavedWindow(ImagePreviewWindow.LayoutId))
+                ShowImagePreview();
             if (hasLayout)
             {
                 m_Dock.ApplyLoadedLayout();
@@ -831,6 +886,8 @@ namespace Ares.Editor
             Actions.Actions.Instance.UpdateGUI = UpdateGUI;
             Actions.Playing.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory,
                 Ares.Settings.Settings.Instance.ImagesDirectory);
+            // overlays block as on a player's screen, whether the preview is open or not
+            Ares.Playing.PlayingModule.SetImagesShown(true);
             Actions.FilesWatcher.Instance.SetDirectories(Ares.Settings.Settings.Instance.MusicDirectory, Ares.Settings.Settings.Instance.SoundDirectory);
             Actions.Playing.Instance.ErrorHandling = new Actions.Playing.ErrorHandler(HandlePlayingError);
             UpdateGUI();

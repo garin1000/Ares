@@ -1,0 +1,16 @@
+<p:DockContent xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:mi="using:Material.Icons.Avalonia"
+               xmlns:p="using:Ares.Editor"
+               x:Class="Ares.Editor.ImageExplorer">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="2">
+      <Button x:Name="refreshButton" Padding="4" Background="Transparent" ToolTip.Tip="{x:Static p:UIStrings.ImageExplorer_refreshButton}"><mi:MaterialIcon Kind="Refresh" /></Button>
+    </StackPanel>
+    <Grid RowDefinitions="*,Auto,150">
+      <p:AresTreeView x:Name="treeView1" />
+      <GridSplitter Grid.Row="1" Height="4" ResizeDirection="Rows" />
+      <Border x:Name="previewHost" Grid.Row="2" Margin="6,4" Background="Black" />
+    </Grid>
+  </DockPanel>
+</p:DockContent>

@@ -1162,4 +1162,16 @@
   <data name="ProjectExplorer_removeIdleImageMenuItem" xml:space="preserve">
     <value>Remove Idle Image</value>
   </data>
+  <data name="ImageExplorer_refreshButton" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="ImagePreviewWindow_hideButton" xml:space="preserve">
+    <value>Hide All Images</value>
+  </data>
+  <data name="MainForm_imageExplorerToolStripMenuItem" xml:space="preserve">
+    <value>Image File Explorer</value>
+  </data>
+  <data name="MainForm_imagePreviewToolStripMenuItem" xml:space="preserve">
+    <value>Image Preview</value>
+  </data>
 </root>

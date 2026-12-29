@@ -107,6 +107,51 @@ namespace Ares.Tests.Editor.Actions
         }
 
         [TestMethod]
+        public void MayDrop_ImagesOnlyWhereAccepted()
+        {
+            IElement musicList = DataModule.ElementFactory.CreateSequentialBackgroundMusicList("L");
+            IElement scene = DataModule.ElementFactory.CreateParallelContainer("P");
+
+            Assert.IsFalse(FileTypes.MayDrop(new[] { FileType.Music, FileType.Image }, musicList));
+            Assert.IsTrue(FileTypes.MayDrop(new[] { FileType.Image }, scene));
+        }
+
+        [TestMethod]
+        public void MayDrop_SoundFilesAsBefore()
+        {
+            // the editors accepted all music and sound drops before images existed
+            IElement musicList = DataModule.ElementFactory.CreateSequentialBackgroundMusicList("L");
+            Assert.IsTrue(FileTypes.MayDrop(new[] { FileType.Music, FileType.Sound }, musicList));
+        }
+
+        [TestMethod]
+        public void MayDropIntoLibrary_ImagesNotIntoMusicOrSounds()
+        {
+            Assert.IsFalse(FileTypes.MayDropIntoLibrary(new[] { FileType.Image }, FileType.Music));
+            Assert.IsFalse(FileTypes.MayDropIntoLibrary(new[] { FileType.Sound, FileType.Image }, FileType.Sound));
+        }
+
+        [TestMethod]
+        public void MayDropIntoLibrary_MusicAndSoundsAsBefore()
+        {
+            // music and sounds could be copied between the two libraries before images existed
+            Assert.IsTrue(FileTypes.MayDropIntoLibrary(new[] { FileType.Music, FileType.Sound }, FileType.Music));
+            Assert.IsTrue(FileTypes.MayDropIntoLibrary(new[] { FileType.Music }, FileType.Sound));
+        }
+
+        [TestMethod]
+        public void CreateImageElement_FromFile()
+        {
+            string path = System.IO.Path.Combine("maps", "tavern.jpg");
+
+            IImageEffect image = FileTypes.CreateImageElement(path);
+
+            Assert.AreEqual("tavern", image.Title);
+            Assert.AreEqual(path, image.FilePath);
+            Assert.AreEqual(ImageLayer.Background, image.Layer);
+        }
+
+        [TestMethod]
         public void UnknownType_Throws()
         {
             FileType unknown = (FileType)99;

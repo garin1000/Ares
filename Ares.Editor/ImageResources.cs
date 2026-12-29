@@ -53,6 +53,7 @@ namespace Ares.Editor
         public static IImage Folder => AresIcons.Get(MaterialIconKind.Folder, AresIcons.FolderColor);
         public static IImage MusicFile => AresIcons.Get(MaterialIconKind.MusicNote, AresIcons.MusicColor);
         public static IImage SoundFile => AresIcons.Get(MaterialIconKind.Waveform, AresIcons.SoundColor);
+        public static IImage ImageFile => AresIcons.Get(MaterialIconKind.Image, AresIcons.ImageColor);
         public static IImage ModeElement => AresIcons.Get(MaterialIconKind.ViewParallel, AresIcons.ContainerColor);
         public static IImage Error => AresIcons.Get(MaterialIconKind.AlertCircle, AresIcons.ErrorColor);
         public static IImage Warning => AresIcons.Get(MaterialIconKind.Alert, AresIcons.WarningColor);

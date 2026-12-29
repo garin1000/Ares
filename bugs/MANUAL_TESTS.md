@@ -87,3 +87,17 @@ Editor with a project; images folder with a few pictures (landscape and portrait
 5. Each change of layer, scaling or hiding overlays is one undo step; Undo/Redo update the boxes and the preview.
 6. Project node's context menu: "Set Idle Image..." opens a file dialog in the images folder (filter "Images"); a file outside the folder gives the message "The image must be in the images directory ..."; "Remove Idle Image" is enabled only while the project has one; both can be undone. Missing idle image files appear in the error list.
 7. German: "Bild", "Ebene", "Hintergrund"/"Einblendung", "Skalierung", "Ruhebild festlegen...", "Ruhebild entfernen".
+
+## IMG9: Image File Explorer and Image Preview (step 30, "Image display: Image File Explorer and Image Preview")
+
+Editor with a project; images folder with pictures in the folder and in a subfolder, plus a music and a sounds library.
+
+1. Menu View: "Image File Explorer" and "Image Preview" ("Bilder Explorer", "Bildvorschau") below the Sound File Explorer; at the first start with this version both windows are closed. Each entry opens its window in the right area and is checked while the window is visible; clicking it again hides the window.
+2. Image File Explorer ("Images Explorer"): root "Images" with folder icons and pink picture icons for the images (only image files); selecting an image shows it in the preview below after a moment, a folder shows black. A file that can't be decoded shows black, without a message. Refresh after adding a file in the file manager: it appears.
+3. Change the images folder in the settings: the explorer shows the new folder.
+4. Drag an image onto the editor of an image element: it gets the file (and the file's name while the title is still automatic). Drag two images or a folder onto it: refused.
+5. Drag an image or a folder into the editor of a sequential/parallel/choice container: image elements titled like the files are added (a folder adds all images in it and its subfolders). Into the editor of a music list or background sounds: refused (no drop cursor).
+6. Drag an image onto the Music or Sounds Explorer: refused, nothing is copied or moved. Music and sound files can still be copied between the two explorers and into editors as before.
+7. Image Preview: play an element with a background image and one with an overlay in the Editor: the preview shows them like the image screen (its shape, fit modes, overlays in the bottom row). "Hide All Images" ("Alle Bilder ausblenden") hides them and ends the overlay's element.
+8. Hide the preview window (or put another tab in front of it) and play an image: no error; show it again: it shows the current images. With the preview hidden, an element with an overlay still waits for the overlay (as on a player's screen).
+9. Close the Editor with both windows open and start it again: both windows are back in their place; close it with both hidden: they stay hidden.

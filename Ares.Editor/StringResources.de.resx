@@ -537,4 +537,10 @@ Soll es jetzt gespeichert werden?</value>
   <data name="ImageOutsideImagesDirectory" xml:space="preserve">
     <value>Das Bild muss im Bilderverzeichnis liegen ({0}). Sie können das Verzeichnis in den Einstellungen ändern.</value>
   </data>
+  <data name="Images" xml:space="preserve">
+    <value>Bilder</value>
+  </data>
+  <data name="ImagePreview" xml:space="preserve">
+    <value>Bildvorschau</value>
+  </data>
 </root>

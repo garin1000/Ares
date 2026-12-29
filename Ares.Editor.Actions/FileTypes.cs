@@ -73,6 +73,45 @@ namespace Ares.Editor.Actions
         }
 
         /// <summary>
+        /// Whether files of these types may be dropped into the container:
+        /// images not into music lists, background sounds or macros.
+        /// </summary>
+        public static bool MayDrop(System.Collections.Generic.IEnumerable<FileType> fileTypes, Object container)
+        {
+            foreach (FileType fileType in fileTypes)
+            {
+                if (fileType == FileType.Image && !Ares.ModelInfo.ImageFiles.ContainerAcceptsImages(container))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// Whether dragged files of these types may be dropped into the File
+        /// Explorer of a library.
+        /// </summary>
+        public static bool MayDropIntoLibrary(System.Collections.Generic.IEnumerable<FileType> fileTypes, FileType library)
+        {
+            foreach (FileType fileType in fileTypes)
+            {
+                if ((fileType == FileType.Image) != (library == FileType.Image))
+                    return false;
+            }
+            return true;
+        }
+
+        /// <summary>
+        /// The image element for a dropped image file (path relative to the
+        /// images directory), titled like the file.
+        /// </summary>
+        public static IImageEffect CreateImageElement(String relativePath)
+        {
+            IImageEffect image = DataModule.ElementFactory.CreateImageEffect(System.IO.Path.GetFileNameWithoutExtension(relativePath));
+            image.FilePath = relativePath;
+            return image;
+        }
+
+        /// <summary>
         /// Whether dragged items may set the file of an image element: exactly
         /// one image file.
         /// </summary>

@@ -214,7 +214,19 @@ namespace Ares.Editor.ElementEditors
         // files from a File Explorer, or from the system's file manager
         private bool CanAcceptFiles(DragEventArgs e)
         {
-            return ContainerControl.IsEnabled && (e.DataTransfer.Contains(DragAndDrop.FileDragFormat) || e.DataTransfer.Contains(DataFormat.File));
+            if (!ContainerControl.IsEnabled)
+                return false;
+            if (e.DataTransfer.Contains(DragAndDrop.FileDragFormat))
+                return MayDropItems(e.DataTransfer.TryGetValue(DragAndDrop.FileDragFormat));
+            return e.DataTransfer.Contains(DataFormat.File);
+        }
+
+        // images only where the container accepts them
+        private bool MayDropItems(FileDragInfo info)
+        {
+            if (info == null || info.DraggedItems == null)
+                return true;
+            return Actions.FileTypes.MayDrop(System.Linq.Enumerable.Select(info.DraggedItems, item => item.ItemType), m_Element);
         }
 
         private void Editor_DragEnter(object sender, DragEventArgs e)
@@ -270,7 +282,7 @@ namespace Ares.Editor.ElementEditors
                     list += Environment.NewLine + "...";
                 _ = MessageBoxes.Show(this, String.Format(StringResources.DroppedFilesNotInLibrary, Environment.NewLine, list), StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
-            if (info != null && info.DraggedItems != null && info.DraggedItems.Count > 0)
+            if (info != null && info.DraggedItems != null && info.DraggedItems.Count > 0 && MayDropItems(info))
             {
                 if (info.DraggedItems.Count > 1 || info.DraggedItems[0].NodeType == DraggedItemType.Directory)
                 {

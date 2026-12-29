@@ -542,4 +542,10 @@ You should adapt some settings first.</value>
   <data name="ImageOutsideImagesDirectory" xml:space="preserve">
     <value>The image must be in the images directory ({0}). You can change the directory in the settings.</value>
   </data>
+  <data name="Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="ImagePreview" xml:space="preserve">
+    <value>Image Preview</value>
+  </data>
 </root>

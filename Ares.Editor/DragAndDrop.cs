@@ -220,8 +220,23 @@ namespace Ares.Editor
             }
         }
 
+        private static String GetBaseDirectory(FileType fileType, String musicDirectory, String soundDirectory)
+        {
+            switch (fileType)
+            {
+                case FileType.Music:
+                    return musicDirectory;
+                case FileType.Sound:
+                    return soundDirectory;
+                default:
+                    return FileTypes.GetDirectory(fileType);
+            }
+        }
+
         private static IElement CreateFileElement(DraggedItem item, String musicDirectory, String soundDirectory)
         {
+            if (item.ItemType == FileType.Image)
+                return FileTypes.CreateImageElement(item.RelativePath);
             IFileElement element = Ares.Data.DataModule.ElementFactory.CreateFileElement(item.RelativePath, FileTypes.ToSoundFileType(item.ItemType));
             String dir = item.ItemType == FileType.Music ? musicDirectory : soundDirectory;
             String path = System.IO.Path.Combine(dir, item.RelativePath);
@@ -244,7 +259,7 @@ namespace Ares.Editor
         private static void AddItemsToSet(Dictionary<String, DraggedItem> uniqueItems, DraggedItem item, HashSet<String> allowedItems, HashSet<String> unallowedItems,
             String musicDirectory, String soundDirectory, System.Threading.CancellationToken token)
         {
-            String baseDir = item.ItemType == FileType.Music ? musicDirectory : soundDirectory;
+            String baseDir = GetBaseDirectory(item.ItemType, musicDirectory, soundDirectory);
             String path = System.IO.Path.Combine(baseDir, item.RelativePath);
             if (item.NodeType == DraggedItemType.Directory)
             {

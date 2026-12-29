@@ -836,9 +836,14 @@ namespace Ares.Editor
             return targetPath;
         }
 
-        private static DragDropEffects GetDropEffect(DragEventArgs e)
+        private DragDropEffects GetDropEffect(DragEventArgs e)
         {
             FileDragInfo dragInfo = e.DataTransfer.TryGetValue(DragAndDrop.FileDragFormat);
+            if (dragInfo != null && dragInfo.DraggedItems != null
+                && !FileTypes.MayDropIntoLibrary(System.Linq.Enumerable.Select(dragInfo.DraggedItems, item => item.ItemType), m_FileType))
+            {
+                return DragDropEffects.None;
+            }
             if (e.DataTransfer.Contains(DataFormat.File) || dragInfo != null)
             {
                 bool control = (e.KeyModifiers & KeyModifiers.Control) != 0;

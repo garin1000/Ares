@@ -95,6 +95,12 @@ namespace Ares.Editor
             }
         }
 
+        /// <summary>Whether the loaded layout has a place for the window (windows created only on demand).</summary>
+        public bool HasSavedWindow(String persistString)
+        {
+            return m_SavedWindows.ContainsKey(persistString);
+        }
+
         public void Show(DockContent content)
         {
             if (content.Dockable == null)

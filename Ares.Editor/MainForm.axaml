@@ -60,6 +60,8 @@
         <MenuItem x:Name="projectExplorerToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_projectExplorerToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F6" />
         <MenuItem x:Name="fileExplorerToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_fileExplorerToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F7" />
         <MenuItem x:Name="soundFileExplorerToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_soundFileExplorerToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F8" />
+        <MenuItem x:Name="imageExplorerToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_imageExplorerToolStripMenuItem}" ToggleType="CheckBox" />
+        <MenuItem x:Name="imagePreviewToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_imagePreviewToolStripMenuItem}" ToggleType="CheckBox" />
         <MenuItem x:Name="volumesToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_volumesToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F9" />
         <MenuItem x:Name="projectErrorsToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_projectErrorsToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F10" />
         <MenuItem x:Name="audioSourceSearchToolStripMenuItem" Header="{x:Static p:UIStrings.MainForm_audioSourceSearchToolStripMenuItem}" ToggleType="CheckBox" InputGesture="F11" />
