@@ -29,6 +29,7 @@ using Ares.CommonGUI;
 using Ares.Settings;
 using Ares.Editor.Plugins;
 using Ares.Editor.AudioSourceSearch;
+using Ares.Editor.Actions;
 
 namespace Ares.Editor
 {

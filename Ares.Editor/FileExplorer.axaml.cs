@@ -189,7 +189,7 @@ namespace Ares.Editor
 
         private String CurrentDirectory
         {
-            get { return m_FileType == FileType.Music ? Ares.Settings.Settings.Instance.MusicDirectory : Ares.Settings.Settings.Instance.SoundDirectory; }
+            get { return FileTypes.GetDirectory(m_FileType); }
         }
 
         /// <summary>Fills the tree again if the settings name another directory than the one shown.</summary>
@@ -295,7 +295,7 @@ namespace Ares.Editor
                         case ProjectUseFilterMode.UnusedFilter:
                         case ProjectUseFilterMode.UsedFilter:
                             List<KeyValuePair<Ares.Data.IMode, List<Ares.Data.IModeElement>>> modeElements = fileSearch.GetRootElements(m_Project, relativeDir, 
-                                dirType == FileType.Music ? Data.SoundFileType.Music : Data.SoundFileType.SoundEffect);
+                                FileTypes.ToSoundFileType(dirType));
                             if (m_ProjectUseFilter.FilterMode == ProjectUseFilterMode.UnusedFilter && modeElements.Count > 0) continue;
                             else if (m_ProjectUseFilter.FilterMode == ProjectUseFilterMode.UsedFilter && modeElements.Count == 0) continue;
                             break;
@@ -431,9 +431,9 @@ namespace Ares.Editor
                 DraggedItem item = node.Tag as DraggedItem;
                 if (item != null && !String.IsNullOrEmpty(item.RelativePath) && item.NodeType != DraggedItemType.Directory)
                 {
-                    Ares.Data.SoundFileType soundFileType = (item.ItemType == FileType.Music) ? Ares.Data.SoundFileType.Music : Ares.Data.SoundFileType.SoundEffect;
+                    Ares.Data.SoundFileType soundFileType = FileTypes.ToSoundFileType(item.ItemType);
 
-                    String path = soundFileType == Data.SoundFileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+                    String path = FileTypes.GetDirectory(item.ItemType);
                     path = System.IO.Path.Combine(path, item.RelativePath);
                     Ares.ModelInfo.AudioFileTags tag = Ares.ModelInfo.AudioFileTags.Read(path, true, true);
                     if (tag != null)
@@ -589,7 +589,7 @@ namespace Ares.Editor
             }
             if (!String.IsNullOrEmpty(editor))
             {
-                String basePath = item.ItemType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+                String basePath = FileTypes.GetDirectory(item.ItemType);
                 String filePath = System.IO.Path.Combine(basePath, item.RelativePath);
                 try
                 {
@@ -809,7 +809,7 @@ namespace Ares.Editor
             {
                 foreach (DraggedItem item in fileDragInfo.DraggedItems)
                 {
-                    String dir = item.ItemType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+                    String dir = FileTypes.GetDirectory(item.ItemType);
                     files.Add(System.IO.Path.Combine(dir, item.RelativePath));
                 }
             }
@@ -823,7 +823,7 @@ namespace Ares.Editor
         {
             if (targetNode == null || !(targetNode.Tag is DraggedItem))
                 return null;
-            String targetDir = m_FileType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+            String targetDir = FileTypes.GetDirectory(m_FileType);
             String targetPath = System.IO.Path.Combine(targetDir, ((DraggedItem)targetNode.Tag).RelativePath);
             if (!System.IO.Directory.Exists(targetPath))
             {
@@ -898,7 +898,7 @@ namespace Ares.Editor
                 {
                     return;
                 }
-                String targetDir = m_FileType == FileType.Music ? Settings.Settings.Instance.MusicDirectory : Settings.Settings.Instance.SoundDirectory;
+                String targetDir = FileTypes.GetDirectory(m_FileType);
                 String targetPath = System.IO.Path.Combine(targetDir, ((DraggedItem)node.Tag).RelativePath);
                 if (!System.IO.Directory.Exists(targetPath))
                 {
@@ -1210,7 +1210,7 @@ namespace Ares.Editor
         private List<String> GetFilesForClipboard()
         {
             List<String> items = new List<String>();
-            String basePath = m_FileType == FileType.Sound ? Ares.Settings.Settings.Instance.SoundDirectory : Ares.Settings.Settings.Instance.MusicDirectory;
+            String basePath = FileTypes.GetDirectory(m_FileType);
             treeView1.SelectedNodes.ForEach(node =>
             {
                 if (node.Tag is DraggedItem) // error nodes have no tag
@@ -1431,11 +1431,6 @@ namespace Ares.Editor
         Directory, File
     }
 
-    public enum FileType
-    {
-        Music, Sound
-    }
-
     public class DraggedItem
     {
         public DraggedItemType NodeType { get; set; }
@@ -1502,10 +1497,7 @@ namespace Ares.Editor
     {
         private static String[] GetPatterns(FileType dirType)
         {
-            if (dirType == FileType.Music)
-                return new String[] { "*.wav", "*.mp3", "*.m4a", "*.ogg", "*.opus", "*.pls", "*.m3u", "*.m3u8", "*.flac" };
-            else
-                return new String[] { "*.wav", "*.mp3", "*.m4a", "*.ogg", "*.opus", "*.flac" };
+            return FileTypes.GetFilePatterns(dirType);
         }
 
         private static readonly System.IO.EnumerationOptions sCaseInsensitive = new System.IO.EnumerationOptions { MatchCasing = System.IO.MatchCasing.CaseInsensitive };

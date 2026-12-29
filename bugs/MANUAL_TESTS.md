@@ -65,3 +65,11 @@ GUI Player with two monitors, web controller in a browser (phone size and deskto
 5. Command line player: no "Images" card.
 6. German browser: "Bilder", "Bilder anzeigen", "Bildschirm", "Alle Bilder ausblenden" (button tooltip).
 7. Foundry tab (GM): the card looks right in the light and dark theme. Note: `npm run foundry:build` fails on Windows (upstream bug in `foundry/vite.config.ts`, fixed later on master); build the module on Linux.
+
+## IMG7: Music and Sounds Explorers unchanged (step 27, "Image display: file types in one place")
+
+Editor with a project, a music and a sounds library.
+
+1. Music Explorer and Sounds Explorer list the same folders and files as before (music also `.pls`/`.m3u`, sounds not); the filters "used/unused in the project" still work.
+2. Drag a music file and a sound file into a project: the file elements are music or sound as before.
+3. Play a file from each explorer; "Open in editor", copy to the clipboard and dropping files onto a folder of each explorer use the right library.

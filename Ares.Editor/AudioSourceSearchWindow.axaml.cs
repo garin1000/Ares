@@ -38,6 +38,7 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.VisualTree;
 using Ares.CommonGUI;
+using FileType = Ares.Editor.Actions.FileType;
 
 namespace Ares.Editor.AudioSourceSearch
 {

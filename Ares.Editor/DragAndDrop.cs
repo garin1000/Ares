@@ -24,6 +24,7 @@ using Avalonia.Input;
 using Avalonia.Platform.Storage;
 
 using Ares.Data;
+using Ares.Editor.Actions;
 
 namespace Ares.Editor
 {
@@ -221,7 +222,7 @@ namespace Ares.Editor
 
         private static IElement CreateFileElement(DraggedItem item, String musicDirectory, String soundDirectory)
         {
-            IFileElement element = Ares.Data.DataModule.ElementFactory.CreateFileElement(item.RelativePath, item.ItemType == FileType.Music ? SoundFileType.Music : SoundFileType.SoundEffect);
+            IFileElement element = Ares.Data.DataModule.ElementFactory.CreateFileElement(item.RelativePath, FileTypes.ToSoundFileType(item.ItemType));
             String dir = item.ItemType == FileType.Music ? musicDirectory : soundDirectory;
             String path = System.IO.Path.Combine(dir, item.RelativePath);
             Ares.ModelInfo.AudioFileTags tag = Ares.ModelInfo.AudioFileTags.Read(path, true, true);
