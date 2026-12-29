@@ -949,4 +949,19 @@
   <data name="OnlineDbPage_customButton" xml:space="preserve">
     <value>Andere Adresse:</value>
   </data>
+  <data name="ImageEffectEditor_groupBox1" xml:space="preserve">
+    <value>Bild</value>
+  </data>
+  <data name="ImageEffectEditor_nameLabel" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="ProjectExplorer_addImageMenuItem" xml:space="preserve">
+    <value>Bild hinzufügen</value>
+  </data>
+  <data name="ProjectExplorer_setIdleImageMenuItem" xml:space="preserve">
+    <value>Ruhebild festlegen...</value>
+  </data>
+  <data name="ProjectExplorer_removeIdleImageMenuItem" xml:space="preserve">
+    <value>Ruhebild entfernen</value>
+  </data>
 </root>

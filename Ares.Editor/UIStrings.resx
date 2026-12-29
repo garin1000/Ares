@@ -1147,4 +1147,19 @@
   <data name="OnlineDbPage_customButton" xml:space="preserve">
     <value>Other address:</value>
   </data>
+  <data name="ImageEffectEditor_groupBox1" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="ImageEffectEditor_nameLabel" xml:space="preserve">
+    <value>Name:</value>
+  </data>
+  <data name="ProjectExplorer_addImageMenuItem" xml:space="preserve">
+    <value>Add Image</value>
+  </data>
+  <data name="ProjectExplorer_setIdleImageMenuItem" xml:space="preserve">
+    <value>Set Idle Image...</value>
+  </data>
+  <data name="ProjectExplorer_removeIdleImageMenuItem" xml:space="preserve">
+    <value>Remove Idle Image</value>
+  </data>
 </root>

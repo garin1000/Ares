@@ -38,6 +38,7 @@ namespace Ares.CommonGUI
         public static readonly Color MacroColor = Color.Parse("#7C8594");
         public static readonly Color ModeColor = Color.Parse("#F59E0B");
         public static readonly Color FolderColor = Color.Parse("#E3A33B");
+        public static readonly Color ImageColor = Color.Parse("#EC4899");
         public static readonly Color ErrorColor = Color.Parse("#E5484D");
         public static readonly Color WarningColor = Color.Parse("#F59E0B");
         public static readonly Color InfoColor = Color.Parse("#3B82F6");

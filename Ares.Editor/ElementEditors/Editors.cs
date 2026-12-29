@@ -110,6 +110,12 @@ namespace Ares.Editor.ElementEditors
                         ShowEditor(referencedElement, container, project, parent);
                     }
                 }
+                else if (element is Ares.Data.IImageEffect)
+                {
+                    ImageEffectEditor editor = new ImageEffectEditor();
+                    editor.SetElement(element as Ares.Data.IImageEffect, project, modeElement);
+                    ShowEditor(editor, parent);
+                }
                 else if (element is Ares.Data.IWebRadioElement)
                 {
                     WebRadioEditor editor = new WebRadioEditor();

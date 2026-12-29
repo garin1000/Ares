@@ -57,11 +57,15 @@ namespace Ares.Editor
         public static IImage Error => AresIcons.Get(MaterialIconKind.AlertCircle, AresIcons.ErrorColor);
         public static IImage Warning => AresIcons.Get(MaterialIconKind.Alert, AresIcons.WarningColor);
 
+        /// <summary>Indices of the image element's icons in the project tree's list.</summary>
+        public const int ImageEffectIconIndex = 26;
+        public const int ImageEffectReferenceIconIndex = 27;
+
         /// <summary>
         /// The project tree's icons, by image index: random music list, sequential music list,
         /// background sound choice, background sounds, project, choice container, sequential container,
         /// parallel container, mode, macro, broken reference, music by tags, web radio;
-        /// then the same again for references.
+        /// then the same again for references; then image element and image reference.
         /// </summary>
         public static List<IImage> CreateProjectTreeIcons()
         {
@@ -89,6 +93,9 @@ namespace Ares.Editor
                     list.Add(i == 4 ? AresSmall : AresIcons.Get(icons[i].Kind, icons[i].Color, reference && i != 10));
                 }
             }
+            // after the references: their index is the element's + 13
+            list.Add(AresIcons.Get(MaterialIconKind.Image, AresIcons.ImageColor));
+            list.Add(AresIcons.Get(MaterialIconKind.Image, AresIcons.ImageColor, true));
             return list;
         }
     }

@@ -116,6 +116,10 @@ namespace Ares.Editor
             addSequentialPlaylistToolStripMenuItem1.Click += addSequentialPlaylistToolStripMenuItem1_Click;
             addBackgroundSoundsToolStripMenuItem1.Click += addBackgroundSoundsToolStripMenuItem1_Click;
             webRadioItem2.Click += webRadioItem2_Click;
+            addImageMenuItem.Click += (sender, e) => AddImage();
+            addImageMenuItem2.Click += (sender, e) => AddImage();
+            setIdleImageMenuItem.Click += async (sender, e) => await SetIdleImage();
+            removeIdleImageMenuItem.Click += (sender, e) => SetIdleImage(String.Empty);
             addParallelElementToolStripMenuItem1.Click += addParallelElementToolStripMenuItem1_Click;
             addSequentialElementToolStripMenuItem1.Click += addSequentialElementToolStripMenuItem1_Click;
             addChoiceListToolStripMenuItem1.Click += addChoiceListToolStripMenuItem1_Click;
@@ -437,6 +441,10 @@ namespace Ares.Editor
             {
                 return elementContextMenu;
             }
+            else if (element is IImageEffect)
+            {
+                return elementContextMenu;
+            }
             else
                 return null;
         }
@@ -486,9 +494,15 @@ namespace Ares.Editor
             {
                 return 12;
             }
+            else if (element is IImageEffect)
+            {
+                return ImageResources.ImageEffectIconIndex;
+            }
             else if (element is IReferenceElement)
             {
                 IElement referencedElement = Data.DataModule.ElementRepository.GetElement((element as IReferenceElement).ReferencedId);
+                if (referencedElement is IImageEffect)
+                    return ImageResources.ImageEffectReferenceIconIndex;
                 if (referencedElement != null)
                     return GetNodeImageIndex(referencedElement) + 13;
                 else
@@ -685,6 +699,61 @@ namespace Ares.Editor
                 EditElement(SelectedNode.Tag as IElement);
             };
             RenameElement();            
+        }
+
+        private void AddImage()
+        {
+            String name = StringResources.NewImage;
+            IImageEffect element = DataModule.ElementFactory.CreateImageEffect(name);
+            if (SelectedNode.Tag is IMode)
+            {
+                AddModeElement(element, name);
+            }
+            else
+            {
+                AddContainerElement(element);
+            }
+            m_AfterEditAction = () =>
+            {
+                m_AfterEditAction = null;
+                EditElement(SelectedNode.Tag as IElement);
+            };
+            RenameElement();
+        }
+
+        private async System.Threading.Tasks.Task SetIdleImage()
+        {
+            String relativePath = await SelectImageFile();
+            if (relativePath != null)
+                SetIdleImage(relativePath);
+        }
+
+        private void SetIdleImage(String relativePath)
+        {
+            if (m_Project == null || !Actions.SetProjectIdleImageAction.IsChange(m_Project, relativePath))
+                return;
+            Actions.Actions.Instance.AddNew(new Actions.SetProjectIdleImageAction(m_Project, relativePath), m_Project);
+        }
+
+        /// <summary>
+        /// Lets the user choose an image inside the images directory. Returns its
+        /// path relative to that directory, or null if cancelled or refused.
+        /// </summary>
+        private async System.Threading.Tasks.Task<String> SelectImageFile()
+        {
+            String imagesDirectory = Ares.Settings.Settings.Instance.ImagesDirectory;
+            String fileName = await Ui.OpenFile(this, StringResources.SelectIdleImage,
+                StringResources.ImageFilesFilter + "|" + Ares.ModelInfo.ImageFiles.FileDialogPattern, imagesDirectory);
+            if (fileName == null)
+                return null;
+            String relativePath;
+            if (!Ares.ModelInfo.ImageFiles.TryGetRelativePath(imagesDirectory, fileName, out relativePath))
+            {
+                await MessageBoxes.Show(this, String.Format(StringResources.ImageOutsideImagesDirectory, imagesDirectory),
+                    StringResources.Ares, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return null;
+            }
+            return relativePath;
         }
 
         private void AddWebRadio()
@@ -1141,7 +1210,8 @@ namespace Ares.Editor
             if (element is IModeElement)
             {
                 IElement inner = (element as IModeElement).StartElement;
-                IModeElement modeElement = (inner is IWebRadioElement) ? element as IModeElement : null;
+                // these editors rename the mode element along with the element
+                IModeElement modeElement = (inner is IWebRadioElement || inner is IImageEffect) ? element as IModeElement : null;
                 ElementEditors.Editors.ShowEditor(inner, modeElement, m_Project, DockPanel);
             }
             else
@@ -2303,6 +2373,7 @@ namespace Ares.Editor
                 }
             }
             UpdatePasteItems(menu);
+            removeIdleImageMenuItem.IsEnabled = m_Project != null && Actions.SetProjectIdleImageAction.IsChange(m_Project, String.Empty);
         }
 
         /// <summary>

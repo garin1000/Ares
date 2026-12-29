@@ -75,3 +75,15 @@ Editor with a project, a music and a sounds library.
 1. Music Explorer and Sounds Explorer list the same folders and files as before (music also `.pls`/`.m3u`, sounds not); the filters "used/unused in the project" still work.
 2. Drag a music file and a sound file into a project: the file elements are music or sound as before.
 3. Play a file from each explorer; "Open in editor", copy to the clipboard and dropping files onto a folder of each explorer use the right library.
+
+## IMG8: Image elements in the Editor (step 29, "Image display: image elements in the Editor")
+
+Editor with a project; images folder with a few pictures (landscape and portrait). Setting a file by drag & drop needs the Image File Explorer (step 30); until then use a project from the 3.4 image branch, which has image elements with files.
+
+1. Project Explorer, context menu of a mode and of a sequential/parallel/choice container: "Add Image" ("Bild hinzufügen") adds "New Image" with a pink picture icon, lets you rename it and then opens its editor. A link to it shows the icon with the reference badge. Music lists, background sounds and macros have no such entry.
+2. Editor of an image element: name, image file (empty box with the hint "Drag an image here from the Image File Explorer"), Layer, Scaling, Maximum size, "Hide all overlays", preview below. Renaming in the editor renames the tree node.
+3. Background: maximum size disabled, "Hide all overlays" enabled; Overlay: the other way round.
+4. With a file: the preview has the shape of the configured image screen (grey outside the screen area) and shows Fit/Fill/Stretch, overlay with its maximum size (type 35 in the size box: one undo step back to the old size).
+5. Each change of layer, scaling or hiding overlays is one undo step; Undo/Redo update the boxes and the preview.
+6. Project node's context menu: "Set Idle Image..." opens a file dialog in the images folder (filter "Images"); a file outside the folder gives the message "The image must be in the images directory ..."; "Remove Idle Image" is enabled only while the project has one; both can be undone. Missing idle image files appear in the error list.
+7. German: "Bild", "Ebene", "Hintergrund"/"Einblendung", "Skalierung", "Ruhebild festlegen...", "Ruhebild entfernen".

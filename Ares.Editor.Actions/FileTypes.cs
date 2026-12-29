@@ -72,6 +72,15 @@ namespace Ares.Editor.Actions
             return soundFileType == SoundFileType.Music ? FileType.Music : FileType.Sound;
         }
 
+        /// <summary>
+        /// Whether dragged items may set the file of an image element: exactly
+        /// one image file.
+        /// </summary>
+        public static bool MaySetImageFile(int draggedCount, FileType firstItemType, bool firstItemIsFile)
+        {
+            return draggedCount == 1 && firstItemType == FileType.Image && firstItemIsFile;
+        }
+
         /// <summary>Patterns of the files listed in a directory of this type.</summary>
         public static String[] GetFilePatterns(FileType fileType)
         {

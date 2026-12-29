@@ -530,4 +530,16 @@ You should adapt some settings first.</value>
   <data name="PleaseSelectOnlyEntriesOfTheSameType" xml:space="preserve">
     <value>Please select only entries of the same type!</value>
   </data>
+  <data name="NewImage" xml:space="preserve">
+    <value>New Image</value>
+  </data>
+  <data name="ImageFilesFilter" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="SelectIdleImage" xml:space="preserve">
+    <value>Choose Idle Image</value>
+  </data>
+  <data name="ImageOutsideImagesDirectory" xml:space="preserve">
+    <value>The image must be in the images directory ({0}). You can change the directory in the settings.</value>
+  </data>
 </root>

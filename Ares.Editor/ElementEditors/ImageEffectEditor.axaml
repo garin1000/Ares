@@ -1,0 +1,15 @@
+<e:EditorBase xmlns="https://github.com/avaloniaui"
+              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+              xmlns:p="using:Ares.Editor"
+              xmlns:e="using:Ares.Editor.ElementEditors"
+              x:Class="Ares.Editor.ElementEditors.ImageEffectEditor">
+  <HeaderedContentControl Header="{x:Static p:UIStrings.ImageEffectEditor_groupBox1}" Theme="{StaticResource GroupBox}" Margin="10">
+    <DockPanel>
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,0,0,6">
+        <TextBlock Text="{x:Static p:UIStrings.ImageEffectEditor_nameLabel}" VerticalAlignment="Center" />
+        <TextBox x:Name="nameBox" Grid.Column="1" />
+      </Grid>
+      <e:ImageEffectControl x:Name="imageControl" />
+    </DockPanel>
+  </HeaderedContentControl>
+</e:EditorBase>

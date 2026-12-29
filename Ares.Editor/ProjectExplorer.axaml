@@ -28,6 +28,8 @@
             <MenuItem x:Name="sortModesByKeyAscMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortModesByKeyAscMenuItem}" />
             <MenuItem x:Name="sortModesByKeyDescMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_sortModesByKeyDescMenuItem}" />
           </MenuItem>
+          <MenuItem x:Name="setIdleImageMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_setIdleImageMenuItem}" />
+          <MenuItem x:Name="removeIdleImageMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_removeIdleImageMenuItem}" />
           <MenuItem x:Name="toolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem1}" />
           <MenuItem x:Name="importToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_importToolStripMenuItem1}" />
           <MenuItem x:Name="pasteToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_pasteToolStripMenuItem}" InputGesture="Ctrl+V" Tag="Paste" />
@@ -56,6 +58,7 @@
           <MenuItem x:Name="addSequentialPlaylistToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addSequentialPlaylistToolStripMenuItem}" />
           <MenuItem x:Name="addBackgroundSoundsToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addBackgroundSoundsToolStripMenuItem}" />
           <MenuItem x:Name="webRadioMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_webRadioMenuItem}" />
+          <MenuItem x:Name="addImageMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addImageMenuItem}" />
           <MenuItem x:Name="toolStripMenuItem14" Header="{x:Static p:UIStrings.ProjectExplorer_toolStripMenuItem14}" />
           <Separator />
           <MenuItem x:Name="addParallelElementToolStripMenuItem" Header="{x:Static p:UIStrings.ProjectExplorer_addParallelElementToolStripMenuItem}" />
@@ -84,6 +87,7 @@
           <MenuItem x:Name="addSequentialPlaylistToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addSequentialPlaylistToolStripMenuItem1}" />
           <MenuItem x:Name="addBackgroundSoundsToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addBackgroundSoundsToolStripMenuItem1}" />
           <MenuItem x:Name="webRadioItem2" Header="{x:Static p:UIStrings.ProjectExplorer_webRadioItem2}" />
+          <MenuItem x:Name="addImageMenuItem2" Header="{x:Static p:UIStrings.ProjectExplorer_addImageMenuItem}" />
           <Separator />
           <MenuItem x:Name="addParallelElementToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addParallelElementToolStripMenuItem1}" />
           <MenuItem x:Name="addSequentialElementToolStripMenuItem1" Header="{x:Static p:UIStrings.ProjectExplorer_addSequentialElementToolStripMenuItem1}" />
