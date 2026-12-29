@@ -92,7 +92,7 @@ namespace Ares.CommonGUI
             }
         }
 
-        private static bool PostToDispatcher(Action action)
+        internal static bool PostToDispatcher(Action action)
         {
             Ui.Post(action);
             return true;

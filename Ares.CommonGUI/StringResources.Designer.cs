@@ -97,6 +97,15 @@ namespace Ares.CommonGUI {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Image display error: {0}.
+        /// </summary>
+        internal static string ImageDisplayError {
+            get {
+                return ResourceManager.GetString("ImageDisplayError", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Key {0} is used for modes {1} and {2}.
         /// </summary>
         internal static string DuplicateModeKey {

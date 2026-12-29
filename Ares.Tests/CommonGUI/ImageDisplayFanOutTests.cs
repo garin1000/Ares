@@ -19,7 +19,6 @@
  Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
  */
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
@@ -481,41 +480,6 @@ namespace Ares.Tests.CommonGUI
             catch (ObjectDisposedException)
             {
                 return true;
-            }
-        }
-
-        /// <summary>Stands for the UI thread's dispatcher: posts wait until the test pumps.</summary>
-        private class UiQueue
-        {
-            private readonly ConcurrentQueue<Action> m_Actions = new ConcurrentQueue<Action>();
-            private volatile bool m_Closed;
-            private volatile bool m_Throwing;
-
-            public bool Post(Action action)
-            {
-                if (m_Throwing)
-                    throw new InvalidOperationException("dispatcher shut down");
-                if (m_Closed)
-                    return false;
-                m_Actions.Enqueue(action);
-                return true;
-            }
-
-            public void Pump()
-            {
-                Action action;
-                while (m_Actions.TryDequeue(out action))
-                    action();
-            }
-
-            public void Close()
-            {
-                m_Closed = true;
-            }
-
-            public void ThrowOnPost()
-            {
-                m_Throwing = true;
             }
         }
 

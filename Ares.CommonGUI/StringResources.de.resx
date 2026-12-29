@@ -159,4 +159,7 @@
   <data name="ImageFileTooLarge" xml:space="preserve">
     <value>Bild ist zu groß ({1} x {2} Pixel): {0}</value>
   </data>
+  <data name="ImageDisplayError" xml:space="preserve">
+    <value>Fehler in der Bildanzeige: {0}</value>
+  </data>
 </root>
