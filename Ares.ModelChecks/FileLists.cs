@@ -206,6 +206,10 @@ namespace Ares.ModelInfo
             }
         }
 
+        public void VisitImageEffect(IImageEffect imageEffect)
+        {
+        }
+
         public void VisitMusicByTags(IMusicByTags musicByTags)
         {
             foreach (String file in musicByTags.GetAllMatchingFiles())

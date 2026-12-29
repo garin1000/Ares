@@ -218,6 +218,11 @@ namespace Ares.Data
             }
         }
 
+        public void VisitImageEffect(IImageEffect imageEffect)
+        {
+            // images are not sound files
+        }
+
         public void VisitMusicByTags(IMusicByTags musicByTags)
         {
             // needs not be considered here, because the File Element Searcher is only used

@@ -171,4 +171,69 @@ namespace Ares.Data
         /// </summary>
         int FadeTime { get; set; }
     }
+
+    /// <summary>
+    /// Layer on which an image is shown.
+    /// </summary>
+    public enum ImageLayer
+    {
+        /// <summary>
+        /// Full-screen image; replaces the current background.
+        /// </summary>
+        Background,
+        /// <summary>
+        /// Image drawn on top of the background until it is stopped.
+        /// </summary>
+        Overlay
+    }
+
+    /// <summary>
+    /// How an image is fitted into its area.
+    /// </summary>
+    public enum ImageFitMode
+    {
+        /// <summary>
+        /// Whole image visible, black bars where the aspect ratio differs.
+        /// </summary>
+        Fit,
+        /// <summary>
+        /// Area completely covered, the image is cropped.
+        /// </summary>
+        Fill,
+        /// <summary>
+        /// Image stretched to the area, ignoring the aspect ratio.
+        /// </summary>
+        Stretch
+    }
+
+    /// <summary>
+    /// Shows an image on the image screen.
+    /// </summary>
+    public interface IImageEffect : IElement
+    {
+        /// <summary>
+        /// Image file, relative to the images directory.
+        /// </summary>
+        String FilePath { get; set; }
+
+        /// <summary>
+        /// Background or overlay.
+        /// </summary>
+        ImageLayer Layer { get; set; }
+
+        /// <summary>
+        /// How the image is fitted into its area.
+        /// </summary>
+        ImageFitMode FitMode { get; set; }
+
+        /// <summary>
+        /// Overlays only: maximum size as a share of the screen, 1 to 100.
+        /// </summary>
+        int MaximumSizePercent { get; set; }
+
+        /// <summary>
+        /// Backgrounds only: whether showing the background stops the overlays.
+        /// </summary>
+        bool HidesOverlays { get; set; }
+    }
 }

@@ -101,6 +101,11 @@ namespace Ares.Data
         /// Creates a music by tags element
         /// </summary>
         IMusicByTags CreateMusicByTags(String title);
+
+        /// <summary>
+        /// Creates an image effect
+        /// </summary>
+        IImageEffect CreateImageEffect(String title);
     }
 
     class ElementFactory : IElementFactory
@@ -184,6 +189,11 @@ namespace Ares.Data
         public IMusicByTags CreateMusicByTags(String title)
         {
             return new MusicByTags(GetNextID(), title);
+        }
+
+        public IImageEffect CreateImageEffect(String title)
+        {
+            return new ImageEffect(GetNextID(), title);
         }
 
         internal ElementFactory()
@@ -329,6 +339,10 @@ namespace Ares.Data
             else if (reader.IsStartElement("MusicByTags"))
             {
                 return new MusicByTags(reader);
+            }
+            else if (reader.IsStartElement("ImageEffect"))
+            {
+                return new ImageEffect(reader);
             }
             else
             {

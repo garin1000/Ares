@@ -112,6 +112,11 @@ namespace Ares.ModelInfo
             // no need to follow the reference, referenced element will be checked through its 'default' path
         }
 
+        public void VisitImageEffect(IImageEffect imageEffect)
+        {
+            // images contain no references
+        }
+
         public void VisitMusicByTags(IMusicByTags musicByTags)
         {
             // ignore missing tags here, because there is no way to remove them in the GUI anyway

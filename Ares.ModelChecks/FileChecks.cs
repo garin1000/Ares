@@ -130,5 +130,9 @@ namespace Ares.ModelInfo
         {
             // don't need to check, files are determined dynamically
         }
+
+        public void VisitImageEffect(IImageEffect imageEffect)
+        {
+        }
     }
 }
