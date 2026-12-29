@@ -88,7 +88,7 @@ namespace Ares.ModelInfo
                             continue;
                         bool isTagsDbFile;
                         // the first pass only looks: no temp file for the tags database
-                        String fileName = GetTargetFileName(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, out isTagsDbFile);
+                        String fileName = GetTargetFileName(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, Settings.Settings.Instance.ImagesDirectory, out isTagsDbFile);
                         if (fileName == String.Empty)
                         {
                             if (hasInnerFile)
@@ -291,7 +291,7 @@ namespace Ares.ModelInfo
 
         private String GetFileName(ZipEntry entry, out bool isTagsDBFile)
         {
-            String fileName = GetTargetFileName(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, out isTagsDBFile);
+            String fileName = GetTargetFileName(entry.Name, Settings.Settings.Instance.MusicDirectory, Settings.Settings.Instance.SoundDirectory, Settings.Settings.Instance.ImagesDirectory, out isTagsDBFile);
             return isTagsDBFile ? System.IO.Path.GetTempFileName() : fileName;
         }
 
@@ -300,6 +300,23 @@ namespace Ares.ModelInfo
         /// String.Empty for the project file (at the root of the package), 
         /// null for the tags database (isTagsDBFile is set).
         /// </summary>
+        /// <summary>
+        /// As GetTargetFileName without images directory; entries in "Images/" go into
+        /// the images directory. Only image files may go there: the images directory
+        /// defaults to a folder in the user's pictures.
+        /// </summary>
+        public static String GetTargetFileName(String entryName, String musicDirectory, String soundDirectory, String imagesDirectory, out bool isTagsDBFile)
+        {
+            if (IsInDirectory(entryName, Exporter.IMAGES_DIR))
+            {
+                isTagsDBFile = false;
+                if (String.IsNullOrEmpty(imagesDirectory) || !ImageFiles.IsImageFile(entryName))
+                    throw new ArgumentException(StringResources.InvalidImportFile);
+                return GetPathInside(imagesDirectory, entryName.Substring(Exporter.IMAGES_DIR.Length + 1));
+            }
+            return GetTargetFileName(entryName, musicDirectory, soundDirectory, out isTagsDBFile);
+        }
+
         public static String GetTargetFileName(String entryName, String musicDirectory, String soundDirectory, out bool isTagsDBFile)
         {
             isTagsDBFile = false;
@@ -361,6 +378,27 @@ namespace Ares.ModelInfo
 
         public static String MUSIC_DIR = "Music";
         public static String SOUND_DIR = "Sounds";
+        public static String IMAGES_DIR = "Images";
+
+        /// <summary>
+        /// Package entries for the image files of a project or of exported
+        /// elements: entry name ("Images/...") and full path of the file.
+        /// Images outside the images directory are left out: the import couldn't place them.
+        /// </summary>
+        public static IList<KeyValuePair<String, String>> CollectImageEntries(Object data)
+        {
+            String imagesDirectory = Settings.Settings.Instance.ImagesDirectory;
+            List<KeyValuePair<String, String>> entries = new List<KeyValuePair<String, String>>();
+            foreach (String path in new Ares.ModelInfo.FileLists().GetAllImagePaths(data))
+            {
+                String relativePath;
+                if (!ImageFiles.TryGetRelativePath(imagesDirectory, path, out relativePath))
+                    continue;
+                String entryName = ZipEntry.CleanName(System.IO.Path.Combine(IMAGES_DIR, relativePath));
+                entries.Add(new KeyValuePair<String, String>(entryName, path));
+            }
+            return entries;
+        }
 
         public static void Export(IProgressMonitor monitor, Object data, String innerFileName, String exportFileName, Action<Exception> finishedAction)
         {
@@ -493,6 +531,16 @@ namespace Ares.ModelInfo
                 {
                     musicFiles.Add(element.FilePath);
                 }
+            }
+
+            // entries for the image files
+            foreach (KeyValuePair<String, String> imageEntry in CollectImageEntries(data.Data))
+            {
+                ZipEntry imageFileEntry = new ZipEntry(imageEntry.Key);
+                SetZipEntryAttributes(imageFileEntry, imageEntry.Value, out size);
+                zipEntries[imageFileEntry] = imageEntry.Value;
+                zipSizes[imageFileEntry] = size;
+                overallSize += size;
             }
 
             // export tags database
