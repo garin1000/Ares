@@ -27,7 +27,8 @@ export function onCommandError(handler: (error: unknown) => void): void {
   errorHandler = handler;
 }
 
-async function send(method: string, path: string, body?: unknown): Promise<void> {
+/** Resolves to false when the command failed (after the error handler ran). */
+async function send(method: string, path: string, body?: unknown): Promise<boolean> {
   try {
     const response = await fetch(apiUrl(path), {
       method,
@@ -35,8 +36,10 @@ async function send(method: string, path: string, body?: unknown): Promise<void>
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
     if (!response.ok) throw new CommandError(response.status);
+    return true;
   } catch (e) {
     errorHandler(e);
+    return false;
   }
 }
 

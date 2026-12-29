@@ -85,7 +85,7 @@ const en = {
   hideImages: 'Hide all images',
   showImages: 'Show images',
   imageScreen: 'Screen',
-  screenNotAttached: 'Chosen screen (not attached)',
+  screenNotAttached: 'Chosen screen (not available)',
   noImageScreen: 'No screen chosen',
   noSelectableScreen: 'No screen available: the images need a screen other than the primary one and the one showing the Player.',
 };
@@ -177,7 +177,7 @@ const de: Record<TextKey, string> = {
   hideImages: 'Alle Bilder ausblenden',
   showImages: 'Bilder anzeigen',
   imageScreen: 'Bildschirm',
-  screenNotAttached: 'Gewählter Bildschirm (nicht angeschlossen)',
+  screenNotAttached: 'Gewählter Bildschirm (nicht verfügbar)',
   noImageScreen: 'Kein Bildschirm gewählt',
   noSelectableScreen: 'Kein Bildschirm verfügbar: Die Bilder brauchen einen anderen Bildschirm als den Hauptbildschirm und den, auf dem der Player ist.',
 };

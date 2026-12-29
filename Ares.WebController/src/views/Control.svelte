@@ -13,11 +13,27 @@
 
   const images = $derived(data.images);
   const imageScreens = $derived(images?.screens.filter((s) => s.selectable) ?? []);
+  // the player finds the chosen screen also after the monitors moved (other id): trust its flag
+  const selectedScreen = $derived(imageScreens.find((s) => s.selected));
   // the chosen screen may be unplugged or show the Player's window now: it stays chosen
-  const chosenScreenMissing = $derived(!!images?.screen && !imageScreens.some((s) => s.id === images.screen));
+  const chosenScreenMissing = $derived(!!images?.screen && !selectedScreen);
+  const screenValue = $derived(selectedScreen?.id ?? images?.screen ?? '');
+
+  let showImagesBox: HTMLInputElement | undefined = $state();
 
   function screenLabel(width: number, height: number, name: string): string {
     return `${name || t('imageScreen')} (${width} × ${height})`;
+  }
+
+  // no event follows a failed request: show the player's state again
+  async function setShowImages(box: HTMLInputElement) {
+    if (!(await api.setImageDisplay(box.checked))) box.checked = images?.enabled ?? false;
+  }
+
+  async function setImageScreen(select: HTMLSelectElement) {
+    // the box, not the state: a toggle's event may not have arrived yet
+    const enabled = showImagesBox?.checked ?? images?.enabled ?? false;
+    if (!(await api.setImageDisplay(enabled, select.value))) select.value = screenValue;
   }
 </script>
 
@@ -36,19 +52,17 @@
 {#if images?.available}
   <section class="card">
     <h2>{t('images')}</h2>
-    <div class="transport">
-      <button onclick={api.hideImages} aria-label={t('hideImages')} title={t('hideImages')}><Icon name="hideImage" size={32} /></button>
-    </div>
+    <button class="wide" onclick={api.hideImages}><Icon name="hideImage" size={24} /> {t('hideImages')}</button>
     <label class="check">
-      <input type="checkbox" checked={images.enabled} onchange={(e) => api.setImageDisplay(e.currentTarget.checked)} />
+      <input type="checkbox" bind:this={showImagesBox} checked={images.enabled} onchange={(e) => setShowImages(e.currentTarget)} />
       <span>{t('showImages')}</span>
     </label>
-    {#if imageScreens.length === 0 && !images.screen}
+    {#if imageScreens.length === 0}
       <p class="hint">{t('noSelectableScreen')}</p>
     {:else}
       <label class="field">
         <span>{t('imageScreen')}</span>
-        <select value={images.screen} onchange={(e) => api.setImageDisplay(images.enabled, e.currentTarget.value)}>
+        <select value={screenValue} onchange={(e) => setImageScreen(e.currentTarget)}>
           {#if !images.screen}
             <option value="" disabled>{t('noImageScreen')}</option>
           {:else if chosenScreenMissing}
