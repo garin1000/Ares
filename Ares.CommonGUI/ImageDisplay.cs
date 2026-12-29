@@ -50,13 +50,16 @@ namespace Ares.CommonGUI
     /// <summary>Whether the images are shown, and on which of the screens.</summary>
     public sealed class ImageScreenChoice
     {
-        public ImageScreenChoice(bool enabled, IList<ImageScreenOption> screens)
+        public ImageScreenChoice(bool enabled, String screenId, IList<ImageScreenOption> screens)
         {
             Enabled = enabled;
+            ScreenId = screenId ?? String.Empty;
             Screens = screens;
         }
 
         public bool Enabled { get; private set; }
+        /// <summary>Id of the chosen screen, also if it isn't attached now; empty for none.</summary>
+        public String ScreenId { get; private set; }
         public IList<ImageScreenOption> Screens { get; private set; }
     }
 
@@ -124,7 +127,7 @@ namespace Ares.CommonGUI
                 screens.Add(new ImageScreenOption(candidate.Id, candidate.Name, candidate.Bounds.Width, candidate.Bounds.Height,
                     candidate.IsPrimary, ScreenSelection.IsSelectable(candidate, excludedScreenId), candidate == selected));
             }
-            return new ImageScreenChoice(enabled, screens);
+            return new ImageScreenChoice(enabled, screenId, screens);
         }
 
         /// <summary>

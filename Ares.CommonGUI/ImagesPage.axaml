@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:Ares.CommonGUI"
+             x:Class="Ares.CommonGUI.ImagesPage">
+  <StackPanel Spacing="8" Margin="8">
+    <StackPanel Orientation="Horizontal" Spacing="8">
+      <CheckBox x:Name="showCheckBox" Content="{x:Static c:UIStrings.ImagesPage_showCheckBox}" VerticalAlignment="Center" />
+      <ComboBox x:Name="screenBox" MinWidth="260" VerticalAlignment="Center" />
+    </StackPanel>
+    <TextBlock x:Name="noScreenHint" Text="{x:Static c:UIStrings.ImagesPage_noScreenHint}" TextWrapping="Wrap" IsVisible="False" />
+  </StackPanel>
+</UserControl>

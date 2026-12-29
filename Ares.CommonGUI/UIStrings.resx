@@ -70,6 +70,15 @@
   <data name="SettingsDialog_label2" xml:space="preserve">
     <value>Sound Files:</value>
   </data>
+  <data name="ImagesPage_title" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="ImagesPage_showCheckBox" xml:space="preserve">
+    <value>Show images on:</value>
+  </data>
+  <data name="ImagesPage_noScreenHint" xml:space="preserve">
+    <value>No screen available: the images need a screen other than the primary one and the one showing the Player.</value>
+  </data>
   <data name="SettingsDialog_imagesLabel" xml:space="preserve">
     <value>Image Files:</value>
   </data>

@@ -20,4 +20,14 @@ Possible once the GUI Player opens the window (step 22). Windows with two monito
 Editor or Player, Settings, page General.
 
 1. The folder group shows a third row "Image Files:" ("Bilddateien:" in German) with the images folder (default `Pictures\Ares`), aligned with the music and sound rows; a long path is shortened at the front.
-2. "..." opens the folder picker at the current images folder; choosing another folder shows it in the row; OK, reopen the dialog: the new folder is shown. Cancel keeps the old one.
+2. "..." opens the folder picker at the current images folder (if it exists); choosing another folder shows it in the row; OK, reopen the dialog: the new folder is shown. Cancel keeps the old one.
+
+## IMG3: Images page of the Player's settings (step 21, "Image display: images page of the Player's settings")
+
+Possible once the GUI Player adds the page (step 22). Player, Settings, page "Images" ("Bilder").
+
+1. With two monitors: "Show images on:" with a list that offers only the second monitor as "name (width x height)"; the primary monitor is not offered. Check box and list sit on one line.
+2. Move the Player window onto the second monitor and open the settings: that monitor isn't offered, the hint "No screen available: ..." is shown (wrapped, not cut off) and the list is disabled.
+3. Choose the monitor, check the box, OK: the images appear there; reopen: the choice is shown. Uncheck, OK: the images disappear; reopen: the monitor is still selected.
+4. With only one monitor: the list is empty and disabled, the hint is shown.
+5. German UI: "Bilder zeigen auf:" and the German hint.

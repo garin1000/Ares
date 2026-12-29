@@ -210,6 +210,22 @@ namespace Ares.Tests.CommonGUI
             });
         }
 
+        /// <summary>An unplugged screen stays chosen; the settings page and the controllers need its id.</summary>
+        [TestMethod]
+        public void GetScreens_ChosenIdAlsoWhenNotAttached()
+        {
+            Run(() =>
+            {
+                CreateDisplay();
+                m_Display.SetDisplay(true, "unplugged|0,0,10x10");
+
+                ImageScreenChoice choice = m_Display.GetScreens();
+
+                Assert.AreEqual("unplugged|0,0,10x10", choice.ScreenId);
+                Assert.IsFalse(Find(choice, Second.Id).IsSelected);
+            });
+        }
+
         [TestMethod]
         public void ExcludedScreen_NotSelectableNorSelected()
         {
