@@ -338,6 +338,44 @@ namespace Ares.Players.Web
             Send("images", state);
         }
 
+        /// <returns>204 if the player has an image display, else 409</returns>
+        internal int CheckImagesAvailable()
+        {
+            lock (m_Sync)
+            {
+                return m_Client is IImageControlClient && m_State.Images.Available ? StatusCodes.Status204NoContent : StatusCodes.Status409Conflict;
+            }
+        }
+
+        /// <summary>
+        /// Checks a screen choice of PUT /api/images/display against the
+        /// reported screens: a selectable screen, or the chosen one (also
+        /// when it isn't attached now); none given keeps the chosen one.
+        /// </summary>
+        /// <returns>204, 409 without an image display, 404 for an unknown screen, 400 for one that can't show the images</returns>
+        internal int CheckImageDisplayRequest(String screenId, out String screenToShow)
+        {
+            screenToShow = null;
+            if (CheckImagesAvailable() != StatusCodes.Status204NoContent)
+                return StatusCodes.Status409Conflict;
+            lock (m_Sync)
+            {
+                ImagesState images = m_State.Images;
+                if (screenId == null || screenId == images.Screen)
+                {
+                    screenToShow = images.Screen;
+                    return StatusCodes.Status204NoContent;
+                }
+                ImageScreenState screen = images.Screens.FirstOrDefault(s => s.Id == screenId);
+                if (screen == null)
+                    return StatusCodes.Status404NotFound;
+                if (!screen.Selectable)
+                    return StatusCodes.Status400BadRequest;
+                screenToShow = screen.Id;
+                return StatusCodes.Status204NoContent;
+            }
+        }
+
         #endregion
 
         #region Playing callbacks

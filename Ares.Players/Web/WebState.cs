@@ -193,6 +193,13 @@ namespace Ares.Players.Web
         public int Time { get; set; }
     }
 
+    public sealed class ImageDisplayRequest
+    {
+        public bool Enabled { get; set; }
+        /// <summary>Screen id from the state's images.screens; null keeps the chosen screen</summary>
+        public String Screen { get; set; }
+    }
+
     public sealed class ProjectList
     {
         public List<String> Files { get; set; } = new List<String>();

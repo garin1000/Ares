@@ -65,4 +65,15 @@ namespace Ares.Players
         public String ScreenId { get; private set; }
         public IList<ImageScreenInfo> Screens { get; private set; }
     }
+
+    /// <summary>
+    /// Implemented additionally by a network client (player host) with an
+    /// image display; called on network threads.
+    /// </summary>
+    public interface IImageControlClient
+    {
+        /// <summary>Stores the choice (also in the settings) and reports the new state (InformClientOfImages).</summary>
+        void SetImageDisplay(bool enabled, String screenId);
+        void HideAllImages();
+    }
 }

@@ -88,6 +88,8 @@ All commands answer `204 No Content`, `400` for invalid input and `404` for unkn
 | `GET /api/projects` | | `{ "files": [ "Drachenhort.ares", "Oneshot.apkg" ] }`: projects in the folder of the current project |
 | `PUT /api/project` | `{ "value": "Drachenhort.ares" }` | Opens (or, for `.apkg`, imports) a project from that list |
 | `PUT /api/audioStream` | `{ "value": true }` | Turns the audio stream (`GET /api/audio`) on or off; stored in the settings |
+| `PUT /api/images/display` | `{ "enabled": true, "screen": "DELL U2415\|2560,0,1920x1200" }` | Shows the images (or not) on this screen (an id from `images.screens` that is `selectable`, or the chosen `images.screen`; without `screen` the chosen one stays); stored in the settings. `409` without an image display, `404` for an unknown screen, `400` for one that can't show the images |
+| `POST /api/images/hide` | | Hides all images (background and overlays); the elements showing an overlay end. `409` without an image display |
 
 ## Audio stream
 

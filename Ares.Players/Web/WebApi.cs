@@ -175,6 +175,32 @@ namespace Ares.Players.Web
                 return Results.NoContent();
             }).WithName("SetAudioStream");
 
+            api.MapPut("/images/display", (ImageDisplayRequest request) =>
+            {
+                String screen;
+                int status = network.CheckImageDisplayRequest(request.Screen, out screen);
+                if (status != StatusCodes.Status204NoContent)
+                    return Results.StatusCode(status);
+                // the player stores the choice in its settings, commits them and reports the new state
+                ((IImageControlClient)client).SetImageDisplay(request.Enabled, screen);
+                return Results.NoContent();
+            })
+                .Produces(StatusCodes.Status204NoContent)
+                .Produces(StatusCodes.Status409Conflict)
+                .WithName("SetImageDisplay");
+
+            api.MapPost("/images/hide", () =>
+            {
+                int status = network.CheckImagesAvailable();
+                if (status != StatusCodes.Status204NoContent)
+                    return Results.StatusCode(status);
+                ((IImageControlClient)client).HideAllImages();
+                return Results.NoContent();
+            })
+                .Produces(StatusCodes.Status204NoContent)
+                .Produces(StatusCodes.Status409Conflict)
+                .WithName("HideImages");
+
             api.MapGet("/projects", () => TypedResults.Ok(new ProjectList { Files = GetProjectFiles(client) }))
                 .WithName("GetProjects");
 

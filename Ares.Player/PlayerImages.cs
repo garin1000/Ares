@@ -31,7 +31,7 @@ namespace Ares.Player
     /// The image screen of the Player. The screen showing the Player's window
     /// never shows the images.
     /// </summary>
-    partial class Player
+    partial class Player : IImageControlClient
     {
         private ImageDisplay m_ImageDisplay;
 
@@ -91,6 +91,25 @@ namespace Ares.Player
         }
 
         private void HideImagesButton_Click(object sender, RoutedEventArgs e)
+        {
+            HideAllImages();
+        }
+
+        /// <summary>From a controller (network thread).</summary>
+        public void SetImageDisplay(bool enabled, String screenId)
+        {
+            Ui.Post(() =>
+            {
+                ImageDisplay display = m_ImageDisplay;
+                if (display == null || m_Closed)
+                    return;
+                display.SetDisplay(enabled, screenId);
+                InformClientOfImages();
+            });
+        }
+
+        /// <summary>From the button, the menu or a controller (any thread).</summary>
+        public void HideAllImages()
         {
             Ares.Playing.PlayingModule.ProjectPlayer.HideAllImages();
         }

@@ -98,25 +98,5 @@ namespace Ares.Tests.Players
                 return state.RootElement.GetProperty("images").Clone();
             }
         }
-
-        private sealed class FakeNetworkClient : INetworkClient
-        {
-            public void KeyReceived(int key) { }
-            public void VolumeReceived(Ares.Playing.VolumeTarget target, int value) { }
-            public void ClientDataChanged(bool listenAgainAfterDisconnect) { }
-            public String GetProjectsDirectory() { return String.Empty; }
-            public void ProjectShallChange(String newProjectFile) { }
-            public void PlayOtherMusic(Int32 elementId) { }
-            public void SwitchElement(Int32 elementId) { }
-            public void SetMusicRepeat(bool repeat) { }
-            public void SwitchTag(Int32 categoryId, Int32 tagId, bool tagIsActive) { }
-            public void DeactivateAllTags() { }
-            public void SetTagCategoryCombination(Ares.Data.TagCategoryCombination categoryCombination) { }
-            public void SetMusicTagsFading(Int32 fadeTime, bool onlyOnChange) { }
-            public void SetPlayMusicOnAllSpeakers(bool onAllSpeakers) { }
-            public void SetFadingOnPreviousNext(int option, int fadeTime) { }
-            public void ChangeMode(String title) { }
-            public void StateRequested() { }
-        }
     }
 }

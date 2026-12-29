@@ -42,3 +42,14 @@ Windows with two monitors, a project with image elements (background and overlay
 4. Start the Editor, change something in its settings (e.g. the volume), switch the Player's images off in its settings page: the Player keeps its choice; close the Editor, then the Player, start the Player again: the choice is still the Player's (not the Editor's older copy).
 5. Choose an image file that can't be decoded (rename a text file to `.png`, use it in an element): the Player's messages window shows "Image display error: ..." (German: "Fehler in der Bildanzeige: ..."); with the web controller connected, it shows the error too.
 6. Close the Player while an image is shown: the image window closes, the process ends (Task Manager), the choice is saved.
+
+## IMG5: Image commands of the web API (step 25, "Image display: image commands in the web API")
+
+GUI Player with two monitors and web network on (port 11113), then the command line player. `curl` from a terminal.
+
+1. `curl http://localhost:11113/api/state`: `images.available` is `true`, `screens` lists both monitors with their ids; the primary one has `selectable: false`.
+2. `curl -X PUT -H "Content-Type: application/json" -d "{\"enabled\":true,\"screen\":\"<id of the second monitor>\"}" http://localhost:11113/api/images/display`: 204, the images appear there; the Player's settings page shows the choice; `/api/events` (open in a browser tab) sent an `images` event.
+3. The same with `{"enabled":false}` (no screen): 204, the images disappear, the screen stays chosen (`images.screen`).
+4. With the primary monitor's id: 400; with `"screen":"x"`: 404.
+5. `curl -X POST http://localhost:11113/api/images/hide` while an overlay is shown: 204, all images are hidden.
+6. Command line player: `/api/state` has `images.available: false`; both commands answer 409.
