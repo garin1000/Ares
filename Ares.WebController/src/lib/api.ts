@@ -58,6 +58,9 @@ export const api = {
   setPreviousNextFading: (mode: FadingMode, time: number) => send('PUT', 'previousNextFading', { mode, time }),
   openProject: (fileName: string) => send('PUT', 'project', { value: fileName }),
   setAudioStream: (value: boolean) => send('PUT', 'audioStream', { value }),
+  /** Without a screen the player keeps the chosen one. */
+  setImageDisplay: (enabled: boolean, screen?: string) => send('PUT', 'images/display', { enabled, screen }),
+  hideImages: () => send('POST', 'images/hide'),
 
   async getProjects(): Promise<string[]> {
     try {

@@ -81,6 +81,13 @@ const en = {
   privacyPolicy: 'Privacy policy',
   menu: 'Menu',
   close: 'Close',
+  images: 'Images',
+  hideImages: 'Hide all images',
+  showImages: 'Show images',
+  imageScreen: 'Screen',
+  screenNotAttached: 'Chosen screen (not attached)',
+  noImageScreen: 'No screen chosen',
+  noSelectableScreen: 'No screen available: the images need a screen other than the primary one and the one showing the Player.',
 };
 
 export type TextKey = keyof typeof en;
@@ -166,6 +173,13 @@ const de: Record<TextKey, string> = {
   privacyPolicy: 'Datenschutzerklärung',
   menu: 'Menü',
   close: 'Schließen',
+  images: 'Bilder',
+  hideImages: 'Alle Bilder ausblenden',
+  showImages: 'Bilder anzeigen',
+  imageScreen: 'Bildschirm',
+  screenNotAttached: 'Gewählter Bildschirm (nicht angeschlossen)',
+  noImageScreen: 'Kein Bildschirm gewählt',
+  noSelectableScreen: 'Kein Bildschirm verfügbar: Die Bilder brauchen einen anderen Bildschirm als den Hauptbildschirm und den, auf dem der Player ist.',
 };
 
 let texts: Record<TextKey, string> = de;

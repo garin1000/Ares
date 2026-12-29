@@ -7,6 +7,7 @@ import { isShown } from './settings.svelte';
 const PARTS = [
   'activeMode', 'activeElements', 'music', 'musicList', 'volume', 'repeat',
   'tagCategories', 'tags', 'musicOnAllSpeakers', 'previousNextFading', 'importProgress', 'audioStream',
+  'images',
 ] as const satisfies readonly (keyof PlayerState)[];
 
 /** The player pings every 20 s; without any event for this long the connection is renewed. */

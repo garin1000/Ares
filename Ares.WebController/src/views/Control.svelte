@@ -10,6 +10,15 @@
   const activeTitles = $derived(
     data.modes.flatMap((m) => m.elements).filter((e) => data.activeElements.includes(e.id)).map((e) => e.title),
   );
+
+  const images = $derived(data.images);
+  const imageScreens = $derived(images?.screens.filter((s) => s.selectable) ?? []);
+  // the chosen screen may be unplugged or show the Player's window now: it stays chosen
+  const chosenScreenMissing = $derived(!!images?.screen && !imageScreens.some((s) => s.id === images.screen));
+
+  function screenLabel(width: number, height: number, name: string): string {
+    return `${name || t('imageScreen')} (${width} × ${height})`;
+  }
 </script>
 
 <section class="card">
@@ -23,6 +32,36 @@
       aria-label={t('repeat')} title={t('repeat')}><Icon name="repeat" size={32} /></button>
   </div>
 </section>
+
+{#if images?.available}
+  <section class="card">
+    <h2>{t('images')}</h2>
+    <div class="transport">
+      <button onclick={api.hideImages} aria-label={t('hideImages')} title={t('hideImages')}><Icon name="hideImage" size={32} /></button>
+    </div>
+    <label class="check">
+      <input type="checkbox" checked={images.enabled} onchange={(e) => api.setImageDisplay(e.currentTarget.checked)} />
+      <span>{t('showImages')}</span>
+    </label>
+    {#if imageScreens.length === 0 && !images.screen}
+      <p class="hint">{t('noSelectableScreen')}</p>
+    {:else}
+      <label class="field">
+        <span>{t('imageScreen')}</span>
+        <select value={images.screen} onchange={(e) => api.setImageDisplay(images.enabled, e.currentTarget.value)}>
+          {#if !images.screen}
+            <option value="" disabled>{t('noImageScreen')}</option>
+          {:else if chosenScreenMissing}
+            <option value={images.screen}>{t('screenNotAttached')}</option>
+          {/if}
+          {#each imageScreens as s (s.id)}
+            <option value={s.id}>{screenLabel(s.width, s.height, s.name)}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
+  </section>
+{/if}
 
 <section class="card">
   <h2>{t('volume')}</h2>

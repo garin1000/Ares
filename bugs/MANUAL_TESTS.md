@@ -53,3 +53,15 @@ GUI Player with two monitors and web network on (port 11113), then the command l
 4. With the primary monitor's id: 400; with `"screen":"x"`: 404.
 5. `curl -X POST http://localhost:11113/api/images/hide` while an overlay is shown: 204, all images are hidden.
 6. Command line player: `/api/state` has `images.available: false`; both commands answer 409.
+
+## IMG6: Images in the web controller (step 26, "Image display: images in the web controller")
+
+GUI Player with two monitors, web controller in a browser (phone size and desktop size, light and dark), then the Foundry tab if available.
+
+1. Player page: a card "Images" ("Bilder") between "Now playing" and "Volume" with a hide button (crossed-out picture icon), "Show images" and a screen list with the second monitor as "name (width × height)"; the primary monitor isn't offered.
+2. Hide button while an overlay is shown: all images disappear in the Player's image window.
+3. Uncheck / check "Show images": the image window disappears / comes back; the Player's settings page shows the same state; a second browser tab follows at once.
+4. Move the Player window onto the second monitor: the list no longer offers it and shows "Chosen screen (not attached)"; with only that monitor left, the hint "No screen available: ..." appears instead of the list. Move the window back: the monitor is offered and selected again.
+5. Command line player: no "Images" card.
+6. German browser: "Bilder", "Bilder anzeigen", "Bildschirm", "Alle Bilder ausblenden" (button tooltip).
+7. Foundry tab (GM): the card looks right in the light and dark theme. Note: `npm run foundry:build` fails on Windows (upstream bug in `foundry/vite.config.ts`, fixed later on master); build the module on Linux.

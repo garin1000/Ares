@@ -15,6 +15,12 @@ export interface TagState { active: number[]; combination: TagCombination; fadeT
 export type FadingMode = 'none' | 'fade' | 'crossFade';
 export interface FadingState { mode: FadingMode; time: number }
 export interface ImportProgressState { percent: number; info: string }
+export interface ImageScreenState {
+  id: string; name: string; width: number; height: number;
+  primary: boolean; selectable: boolean; selected: boolean;
+}
+/** The image display (GUI Player only; `available` is false in the command line player). */
+export interface ImagesState { available: boolean; enabled: boolean; screen: string; screens: ImageScreenState[] }
 
 export interface PlayerState {
   player: PlayerInfo;
@@ -33,6 +39,7 @@ export interface PlayerState {
   importProgress: ImportProgressState | null;
   /** Whether GET /api/audio streams the player's output (for the Foundry VTT module). */
   audioStream: boolean;
+  images: ImagesState;
 }
 
 export type VolumeTarget = keyof VolumeState;
