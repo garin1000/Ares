@@ -27,9 +27,9 @@ using AresSettings = Ares.Settings.Settings;
 namespace Ares.Tests.Settings
 {
     /// <summary>
-    /// Settings is a process-wide singleton: each test saves the current values
-    /// to a temp directory first and reads them back afterwards. Only temp
-    /// directories are used, never the real settings file.
+    /// Settings is a process-wide singleton: each test loads the settings of
+    /// the test run again afterwards (TestSettings). Only temp directories are
+    /// used, never the real settings file.
     /// </summary>
     [TestClass]
     public class ImageSettingsTests
@@ -37,23 +37,20 @@ namespace Ares.Tests.Settings
         private static readonly string Root = OperatingSystem.IsWindows() ? @"C:\" : "/";
 
         private string m_TempDir;
-        private string m_BackupDir;
         private string m_TestDir;
 
         [TestInitialize]
         public void SaveCurrentSettings()
         {
             m_TempDir = Path.Combine(Path.GetTempPath(), "AresImageSettingsTests_" + Guid.NewGuid().ToString("N"));
-            m_BackupDir = Path.Combine(m_TempDir, "backup");
             m_TestDir = Path.Combine(m_TempDir, "test");
             Directory.CreateDirectory(m_TestDir);
-            AresSettings.Instance.WriteToFile(m_BackupDir);
         }
 
         [TestCleanup]
         public void RestoreSettings()
         {
-            AresSettings.Instance.ReadFromFile(m_BackupDir);
+            TestSettings.Load();
             Directory.Delete(m_TempDir, true);
         }
 

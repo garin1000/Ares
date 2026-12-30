@@ -48,6 +48,13 @@ namespace Ares.Tests
             directoryTests.RelativeFolders_AreResolvedAgainstSettingsFolder_AndStayRelativeWhenSaved();
             directoryTests.TearDown();
             Folders_AreTheTemporaryFoldersOfTheTestRun();
+
+            // leaves the settings on the defaults (the user's folders) until its cleanup
+            Ares.Tests.Settings.ImageSettingsTests imageTests = new Ares.Tests.Settings.ImageSettingsTests();
+            imageTests.SaveCurrentSettings();
+            imageTests.Defaults_ImagesDirectoryWrittenToTheFile();
+            imageTests.RestoreSettings();
+            Folders_AreTheTemporaryFoldersOfTheTestRun();
         }
     }
 }
