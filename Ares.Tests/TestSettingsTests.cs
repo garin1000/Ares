@@ -32,6 +32,7 @@ namespace Ares.Tests
 
             Assert.AreEqual(TestSettings.MusicDirectory, settings.MusicDirectory);
             Assert.AreEqual(TestSettings.SoundDirectory, settings.SoundDirectory);
+            Assert.AreEqual(TestSettings.ImagesDirectory, settings.ImagesDirectory);
         }
 
         [TestMethod]

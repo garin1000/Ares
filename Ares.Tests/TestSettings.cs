@@ -27,8 +27,8 @@ namespace Ares.Tests
 {
     /// <summary>
     /// The settings of the test run: loaded from a temporary folder, with temporary
-    /// music and sounds folders, so that no test reaches the user's settings or library
-    /// (the defaults are the user's music folder).
+    /// music, sounds and images folders, so that no test reaches the user's settings or
+    /// library (the defaults are the user's music folder and Pictures/Ares).
     /// </summary>
     [TestClass]
     public static class TestSettings
@@ -38,6 +38,7 @@ namespace Ares.Tests
         public static String SettingsDirectory => Path.Combine(Root, "Ares");
         public static String MusicDirectory => Path.Combine(Root, "Music");
         public static String SoundDirectory => Path.Combine(Root, "Sounds");
+        public static String ImagesDirectory => Path.Combine(Root, "Images");
 
         [AssemblyInitialize]
         public static void InitializeRun(TestContext context)
@@ -46,6 +47,7 @@ namespace Ares.Tests
             Directory.CreateDirectory(SettingsDirectory);
             Directory.CreateDirectory(MusicDirectory);
             Directory.CreateDirectory(SoundDirectory);
+            Directory.CreateDirectory(ImagesDirectory);
             Load();
         }
 
@@ -59,6 +61,7 @@ namespace Ares.Tests
                 "<Settings Version=\"1\">\r\n" +
                 "  <MusicDirectory>" + SecurityElement.Escape(MusicDirectory) + "</MusicDirectory>\r\n" +
                 "  <SoundsDirectory>" + SecurityElement.Escape(SoundDirectory) + "</SoundsDirectory>\r\n" +
+                "  <Images Directory=\"" + SecurityElement.Escape(ImagesDirectory) + "\" />\r\n" +
                 "</Settings>\r\n");
             Assert.IsTrue(Ares.Settings.Settings.Instance.InitializeWithoutSharedMemory(SettingsDirectory), "test settings not loaded");
         }
