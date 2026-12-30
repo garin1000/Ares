@@ -39,6 +39,7 @@ namespace Ares.Tests.ModelChecks
         private String m_Root;
         private String m_OldMusicDirectory;
         private String m_OldSoundDirectory;
+        private String m_OldImagesDirectory;
 
         [TestInitialize]
         public void SetUp()
@@ -48,8 +49,10 @@ namespace Ares.Tests.ModelChecks
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             m_OldMusicDirectory = settings.MusicDirectory;
             m_OldSoundDirectory = settings.SoundDirectory;
+            m_OldImagesDirectory = settings.ImagesDirectory;
             settings.MusicDirectory = Path.Combine(m_Root, "Music");
             settings.SoundDirectory = Path.Combine(m_Root, "Sounds");
+            settings.ImagesDirectory = Path.Combine(m_Root, "Images");
         }
 
         [TestCleanup]
@@ -58,6 +61,7 @@ namespace Ares.Tests.ModelChecks
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             settings.MusicDirectory = m_OldMusicDirectory;
             settings.SoundDirectory = m_OldSoundDirectory;
+            settings.ImagesDirectory = m_OldImagesDirectory;
             if (Directory.Exists(m_Root))
                 Directory.Delete(m_Root, true);
         }
@@ -85,6 +89,27 @@ namespace Ares.Tests.ModelChecks
             Assert.AreEqual("<Project />", File.ReadAllText(target));
             Assert.AreEqual("music", File.ReadAllText(Path.Combine(m_Root, "Music", "Rock", "a.mp3")));
             Assert.AreEqual("sound", File.ReadAllText(Path.Combine(m_Root, "Sounds", "door.wav")));
+        }
+
+        [TestMethod]
+        public void PackageWithAnImagesFolderEntry_IsImported()
+        {
+            String package = Path.Combine(m_Root, "Tavern.apkg");
+            using (ZipArchive zip = ZipFile.Open(package, ZipArchiveMode.Create))
+            {
+                WriteEntry(zip, "Tavern.ares", "<Project />");
+                zip.CreateEntry("Images/");
+                zip.CreateEntry("Images/maps/");
+                WriteEntry(zip, "Images/maps/tavern.png", "image");
+            }
+            String target = Path.Combine(m_Root, "Imported", "Tavern.ares");
+            Directory.CreateDirectory(Path.GetDirectoryName(target));
+
+            Exception error = Import(package, target);
+
+            Assert.IsNull(error, error?.ToString());
+            Assert.AreEqual("<Project />", File.ReadAllText(target));
+            Assert.AreEqual("image", File.ReadAllText(Path.Combine(m_Root, "Images", "maps", "tavern.png")));
         }
 
         private static void WriteEntry(ZipArchive zip, String name, String content)

@@ -126,6 +126,16 @@ namespace Ares.Tests.ModelChecks
         }
 
         [TestMethod]
+        public void CollectImageEntries_ExportedMode()
+        {
+            IProject project = CreateProject(CreateImage("map.png"));
+            IList<IXmlWritable> modes = new List<IXmlWritable>();
+            modes.Add(project.GetModes()[0]);
+
+            CollectionAssert.AreEqual(new[] { "Images/map.png" }, EntryNames(Exporter.CollectImageEntries(modes)));
+        }
+
+        [TestMethod]
         public void ImageEntry_GoesIntoTheImagesDirectory()
         {
             Assert.AreEqual(Path.Combine(ImagesDir, "maps", "tavern.jpg"), Target("Images/maps/tavern.jpg"));

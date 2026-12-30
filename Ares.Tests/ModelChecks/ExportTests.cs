@@ -41,6 +41,7 @@ namespace Ares.Tests.ModelChecks
         private String m_Root;
         private String m_OldMusicDirectory;
         private String m_OldSoundDirectory;
+        private String m_OldImagesDirectory;
         private CultureInfo m_OldUICulture;
 
         [TestInitialize]
@@ -49,11 +50,14 @@ namespace Ares.Tests.ModelChecks
             m_Root = Path.Combine(Path.GetTempPath(), "AresTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(Path.Combine(m_Root, "Music"));
             Directory.CreateDirectory(Path.Combine(m_Root, "Sounds"));
+            Directory.CreateDirectory(Path.Combine(m_Root, "Images"));
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             m_OldMusicDirectory = settings.MusicDirectory;
             m_OldSoundDirectory = settings.SoundDirectory;
+            m_OldImagesDirectory = settings.ImagesDirectory;
             settings.MusicDirectory = Path.Combine(m_Root, "Music");
             settings.SoundDirectory = Path.Combine(m_Root, "Sounds");
+            settings.ImagesDirectory = Path.Combine(m_Root, "Images");
             // the export runs on a worker thread: its messages follow the default culture
             m_OldUICulture = CultureInfo.DefaultThreadCurrentUICulture;
             CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("en-US");
@@ -66,6 +70,7 @@ namespace Ares.Tests.ModelChecks
             Ares.Settings.Settings settings = Ares.Settings.Settings.Instance;
             settings.MusicDirectory = m_OldMusicDirectory;
             settings.SoundDirectory = m_OldSoundDirectory;
+            settings.ImagesDirectory = m_OldImagesDirectory;
             if (Directory.Exists(m_Root))
                 Directory.Delete(m_Root, true);
         }
@@ -88,6 +93,23 @@ namespace Ares.Tests.ModelChecks
             Assert.AreEqual("The file " + missingFile + " doesn't exist. No package was written.", error.Message);
             Assert.IsFalse(File.Exists(package), "package written");
             Assert.IsFalse(File.Exists(package + ".part"), "temporary package left");
+        }
+
+        [TestMethod]
+        public void MissingIdleImage_IsNamedAndNoPackageIsWritten()
+        {
+            IProject project = DataModule.ProjectManager.CreateProject("Tavern");
+            project.IdleImageFilePath = "idle.png";
+            String innerFile = Path.Combine(m_Root, "Tavern.ares");
+            File.WriteAllText(innerFile, "<Project />");
+            String package = Path.Combine(m_Root, "Tavern.apkg");
+
+            Exception error = Export(project, innerFile, package);
+
+            String missingFile = Path.Combine(m_Root, "Images", "idle.png");
+            Assert.IsNotNull(error, "export succeeded");
+            Assert.AreEqual("The file " + missingFile + " doesn't exist. No package was written.", error.Message);
+            Assert.IsFalse(File.Exists(package), "package written");
         }
 
         private static Exception Export(Object data, String innerFile, String package)
