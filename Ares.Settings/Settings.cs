@@ -244,8 +244,8 @@ namespace Ares.Settings
         public event EventHandler<SettingsEventArgs> SettingsChanged;
 
         private const String SettingsChannelPrefix = "Settings.";
-        private const String GetCommand = "GET";
-        private const String SetCommand = "SET";
+        internal const String GetCommand = "GET";
+        internal const String SetCommand = "SET";
 
         public static readonly string PlayerID = "Player";
         public static readonly string EditorID = "Editor";
@@ -808,9 +808,11 @@ namespace Ares.Settings
 
         internal bool CompareForFundamentalChange(SettingsData other)
         {
-            if (other.SoundDirectory != this.SoundDirectory)
+            // the other application sends its folders as stored (portable: relative to the
+            // settings folder); compare the folders this application will use
+            if (ResolveDirectory(other.SoundDirectory) != this.SoundDirectory)
                 return true;
-            if (other.MusicDirectory != this.MusicDirectory)
+            if (ResolveDirectory(other.MusicDirectory) != this.MusicDirectory)
                 return true;
             if (other.ImagesDirectory != this.ImagesDirectory)
                 return true;
@@ -861,7 +863,8 @@ namespace Ares.Settings
             return true;
         }
 
-        private String HandleSettingsRequest(String command, String payload)
+        // internal for the tests (the other application's requests through the channel)
+        internal String HandleSettingsRequest(String command, String payload)
         {
             if (command == GetCommand)
             {

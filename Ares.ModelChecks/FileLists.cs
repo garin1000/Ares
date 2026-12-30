@@ -32,7 +32,7 @@ namespace Ares.ModelInfo
 
     public class FileLists : IElementVisitor
     {
-        private Dictionary<String, IFileElement> m_Files = new Dictionary<string, IFileElement>();
+        private Dictionary<String, IFileElement> m_Files;
         private DuplicateRemoval m_RemoveDuplicates;
         private HashSet<IElement> m_References = new HashSet<IElement>();
         private List<String> m_ImagePaths = new List<String>();
@@ -41,13 +41,19 @@ namespace Ares.ModelInfo
         private bool m_CollectImagesOnly;
 
         public FileLists()
+            : this(DuplicateRemoval.PathBased)
         {
-            m_RemoveDuplicates = DuplicateRemoval.PathBased;
         }
 
         public FileLists(DuplicateRemoval removeDuplicates)
+            : this(removeDuplicates, !OperatingSystem.IsWindows())
+        {
+        }
+
+        internal FileLists(DuplicateRemoval removeDuplicates, bool caseSensitivePaths)
         {
             m_RemoveDuplicates = removeDuplicates;
+            m_Files = new Dictionary<string, IFileElement>(caseSensitivePaths ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase);
         }
 
         public IList<IFileElement> GetAllFiles(Object parents)
@@ -85,6 +91,14 @@ namespace Ares.ModelInfo
                 if (element != null)
                 {
                     element.Visit(this);
+                }
+                IMode mode = writable as IMode;
+                if (mode != null)
+                {
+                    foreach (IModeElement modeElement in mode.GetElements())
+                    {
+                        modeElement.Visit(this);
+                    }
                 }
             }
             return new List<IFileElement>(m_Files.Values);
@@ -170,7 +184,7 @@ namespace Ares.ModelInfo
                             path = Ares.Settings.Settings.Instance.SoundDirectory;
                         }
                         path = System.IO.Path.Combine(path, fileElement.FilePath);
-                        path = System.IO.Path.GetFullPath(path).ToUpperInvariant();
+                        path = System.IO.Path.GetFullPath(path);
                         if (!m_Files.ContainsKey(path))
                         {
                             m_Files.Add(path, fileElement);
