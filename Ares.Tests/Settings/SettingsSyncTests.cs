@@ -26,8 +26,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Ares.Tests.Settings
 {
     /// <summary>
-    /// Settings that Editor and Player send each other: only a real change of the music or
-    /// sounds folder (and the network or output device) counts as fundamental (the Player
+    /// Settings that Editor and Player send each other: only a real change of the music,
+    /// sounds or images folder (and the network or output device) counts as fundamental (the Player
     /// then stops everything, reloads the tags database and restarts the network).
     /// </summary>
     [TestClass]
@@ -48,6 +48,7 @@ namespace Ares.Tests.Settings
                 "<Settings Version=\"1\">\r\n" +
                 "  <MusicDirectory>../Music</MusicDirectory>\r\n" +
                 "  <SoundsDirectory>../Sounds</SoundsDirectory>\r\n" +
+                "  <Images Directory=\"../Images\" />\r\n" +
                 "</Settings>\r\n");
             Assert.IsTrue(Ares.Settings.Settings.Instance.InitializeWithoutSharedMemory(m_SettingsDir));
         }
@@ -81,6 +82,15 @@ namespace Ares.Tests.Settings
         {
             JsonNode data = JsonNode.Parse(Ares.Settings.Settings.Instance.HandleSettingsRequest(Ares.Settings.Settings.GetCommand, String.Empty));
             data["SoundDirectory"] = Path.Combine(m_Root, "OtherSounds");
+
+            Assert.IsTrue(ApplyFromOther(data.ToJsonString()));
+        }
+
+        [TestMethod]
+        public void OtherImagesFolder_IsAFundamentalChange()
+        {
+            JsonNode data = JsonNode.Parse(Ares.Settings.Settings.Instance.HandleSettingsRequest(Ares.Settings.Settings.GetCommand, String.Empty));
+            data["ImagesDirectory"] = "../OtherImages";
 
             Assert.IsTrue(ApplyFromOther(data.ToJsonString()));
         }

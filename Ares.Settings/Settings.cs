@@ -814,7 +814,7 @@ namespace Ares.Settings
                 return true;
             if (ResolveDirectory(other.MusicDirectory) != this.MusicDirectory)
                 return true;
-            if (other.ImagesDirectory != this.ImagesDirectory)
+            if (ResolveDirectory(other.ImagesDirectory) != this.ImagesDirectory)
                 return true;
             if (other.WebTcpPort != this.WebTcpPort)
                 return true;
