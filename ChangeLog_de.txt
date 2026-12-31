@@ -1,4 +1,4 @@
-Version 4.2.0
+Erweiterung Bildanzeige (basiert auf 4.1.1)
 ----------------------------------------------------------------------------------
 - Editor/Player: Bildanzeige: das neue Element "Bild" zeigt ein Bild auf einem
   zweiten Bildschirm, als Hintergrund oder darüber eingeblendet (z.B. eine Karte
